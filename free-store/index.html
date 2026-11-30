@@ -369,6 +369,7 @@ body.hidepanel .panel{display:none}
 .phone.flash{animation:pflash 1s ease}
 @keyframes pflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px #4862EE}}
 @media (prefers-reduced-motion:reduce){.ls-spin,.lseq li.on i,.ls-live,.lseq i.cf,.phone.flash{animation:none}.lseq i.cf{display:none}}
+.vipnote{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;color:#4862EE}
 .nxrow{display:flex;align-items:center;gap:12px}
 .nxrow .pbtn{flex:1}
 .skipl{font-size:13px;font-weight:500;color:#668091;cursor:pointer;padding:10px 4px}
@@ -870,8 +871,8 @@ body.hidepanel .panel{display:none}
     if (lf && lf.added > 0) chips = '<div class="gchips">' + Object.keys(lf.per).map(function (g) { return '<span>' + CL[g].name + ' <b>+' + lf.per[g] + '</b></span>'; }).join("") + '</div>';
     if (n >= F_MAX) {
       cls = " full"; title = "Your store is full";
-      msg = n + " of " + F_MAX + " Fashion products, the free plan limit. Shoppers see a full store.";
-      btns = '<button class="gbtn ol" data-vip="1">Want more? Go VIP</button>';
+      msg = n + " of " + F_MAX + " Fashion products, the free plan limit. Shoppers see a full store.<br><span class=\"vipnote\">To add more than " + F_MAX + ", you need to become a VIP member.</span>";
+      btns = "";   // no VIP button during setup: there's no dashboard yet, so just the message
     } else if (st.fillNote === "short" && lf) {
       cls = " warn"; title = (lf.added ? "Added " + sarees(lf.added) : "No more sarees") + ", that's all your crafts have";
       msg = lf.others ? "To reach " + lf.target + ", add kurtis, dress materials and more from the list below." : "Your crafts have nothing else to add. Swap in a saree-rich craft to reach " + lf.target + ".";
