@@ -318,6 +318,42 @@ body.hidepanel .panel{display:none}
 .bnav img{width:24px;height:24px}
 .bnav p{margin:0;padding-top:8px;font-size:12px;font-weight:300;color:#668091}
 .bnav p.on{color:#192438}
+.bnav div[data-step]{cursor:pointer}
+/* info icon + popup (new) */
+.ib{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border:1.5px solid #4862EE;border-radius:50%;background:#fff;color:#4862EE;font-size:11px;font-weight:600;line-height:1;font-family:Georgia,serif;font-style:italic;cursor:pointer;vertical-align:-3px;padding:0;flex:none}
+.astk .hrow{display:flex;align-items:flex-start;gap:4px}
+.astk .hrow label{flex:1}
+.astk + .astk{margin-top:10px}
+.sheet ul{margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;color:#2C2C2C}
+.sheet .eg{background:#F4F5FF;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:#192438;margin:0 0 12px}
+/* Settings (partner-ui Settings.jsx + MenuCards) */
+.sth{font-size:24px;font-weight:500;color:#192438;padding:16px 16px 4px}
+.mlist{padding:16px 16px 0}
+.mc{display:flex;align-items:center;gap:8px;width:100%;background:#ECEFF2;border:0;border-radius:8px;padding:8px;margin:0 0 8px;font:400 14px/1.4 inherit;font-family:inherit;color:#192438;text-align:left;min-height:40px}
+.mc img{width:24px;height:24px;flex:none}
+.mc.nw{position:relative;display:block;background:#fff;border:1.5px solid #4862EE;padding:10px 12px}
+.mc.nw .r{display:flex;align-items:center;gap:8px;padding:8px 0}
+.mc.nw .r + .r{border-top:1px solid #ECEFF2}
+.mc.nw .r .t{flex:1;min-width:0}
+.mc.nw b{display:block;font-weight:400;font-size:14px}
+.mc.nw small{display:block;font-size:11.5px;color:#668091;line-height:1.4}
+.mc.nw h5{margin:0;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+/* "Did you know?" loader (new) */
+.fact{position:absolute;inset:0;z-index:20;background:#F9FAFB;display:flex;flex-direction:column;justify-content:center;padding:28px;text-align:left;border:0;width:100%;font-family:inherit;cursor:pointer;animation:fin .25s ease}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.fact .ph{width:100%;aspect-ratio:4/3;border-radius:16px;object-fit:cover;background:#E9EDFB;margin-bottom:22px}
+.fact .k{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#C73F21;margin-bottom:8px}
+.fact .f{font-size:21px;font-weight:500;line-height:1.3;color:#192438;margin:0 0 18px}
+.fact .ld{display:flex;align-items:center;gap:10px;font-size:13px;color:#668091}
+.fact .dots{display:flex;gap:4px}
+.fact .dots i{width:6px;height:6px;border-radius:50%;background:#4862EE;animation:bl 1s infinite}
+.fact .dots i:nth-child(2){animation-delay:.15s}.fact .dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+.fact .bar{height:4px;border-radius:4px;background:#DDE3FC;margin-top:16px;overflow:hidden}
+.fact .bar i{display:block;height:100%;background:#4862EE;animation:grow var(--d,2200ms) linear forwards}
+@keyframes grow{from{width:0}to{width:100%}}
+.fact .skip{margin-top:10px;font-size:11px;color:#859BAB}
+@media (prefers-reduced-motion:reduce){.fact,.fact .dots i,.fact .bar i{animation:none}.fact .bar i{width:100%}}
 </style>
 
 <div class="intro">
@@ -363,6 +399,22 @@ body.hidepanel .panel{display:none}
         <button data-sell="0">Reset<span>All back</span></button>
       </div>
       <span class="note" id="salenote"></span>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">New arrivals (auto-add to 100)</div>
+      <div class="pos g2" id="arrivals">
+        <button data-arr="10">New stock arrives<span>+10 in your clusters</span></button>
+        <button data-arr="0">Reset<span>Back to launch count</span></button>
+      </div>
+      <span class="note" id="arrnote"></span>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">"Did you know?" loaders</div>
+      <div class="pos g2" id="factsw">
+        <button data-fx="1">On<span>Craft facts while loading</span></button>
+        <button data-fx="0">Off<span>Plain, no wait</span></button>
+      </div>
+      <span class="note">Shown after picking clusters, on "Fill to 50/100" and on Launch. Facts are drafts, to be checked.</span>
     </div>
     <div class="pcard">
       <div class="eyebrow">Limit meter</div>
@@ -548,7 +600,18 @@ body.hidepanel .panel{display:none}
   // ── State ──
   var SCREENS = { home: "Store home", shop: "Women's Fashion list", sale: "List after sales" }, SORDER = ["home", "shop", "sale"];
   var st = { screen: "home", view: "new", meter: "a", gate: "a", pick: "a", jrule: "a", autoAt: "a", step: "clusters",
-    cl: [], sel: [], jsel: [], osel: [], auto: false, live: false, sold: 0, tile: "All", showN: 20, sheet: false };
+    cl: [], sel: [], jsel: [], osel: [], auto: false, adds: false, live: false, sold: 0, tile: "All", showN: 20, sheet: false,
+    info: null, fact: null, facts: true, arrived: 0 };
+
+  // "Did you know?" loader facts. DRAFT: to be checked before going in the real app.
+  var FACTS = [
+    ["India has more than 3,000 craft forms, most passed down within families.", 0],
+    ["A handwoven Kanjeevaram silk saree can take 10 to 20 days to make.", 2],
+    ["Handloom gives work to about 35 lakh people. Most of them are women.", 4],
+    ["In Ikat, the threads are dyed before weaving, so the pattern appears as the cloth is woven.", 1],
+    ["More than 600 Indian products carry a GI tag, which proves where a craft comes from.", 6],
+    ["Pashmina comes from Changthangi goats that live above 4,000 metres in Ladakh.", 8]
+  ];
 
   function needF() { return Math.max(0, F_MIN - st.sel.length); }
   function jewelOpen() { return st.sel.length >= F_MIN; }
@@ -562,7 +625,7 @@ body.hidepanel .panel{display:none}
     return "";
   }
   function steps() { return ["clusters", "products"].concat(st.autoAt === "a" ? ["auto"] : []); }
-  var STEP_NAME = { clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard" };
+  var STEP_NAME = { clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings" };
   var PRE_STEPS = 2;   // Step 1 (profile) and Step 2 (store) are today's screens, unchanged
 
   function fill(kind, target) {
@@ -591,11 +654,11 @@ body.hidepanel .panel{display:none}
   if (q.get("cl")) setClusters(q.get("cl").split(".").map(Number).filter(function (n) { return n >= 0 && n < CL.length; }));
   if (q.get("fc")) fill("f", +q.get("fc"));
   if (q.get("jc")) fill("j", +q.get("jc"));
-  st.auto = q.get("auto") === "1"; st.live = q.get("live") === "1" && canLaunch(); st.sold = Math.min(3, +q.get("sold") || 0);
+  st.auto = q.get("auto") === "1"; st.adds = q.get("adds") === "1"; st.facts = q.get("facts") !== "0"; st.live = q.get("live") === "1" && canLaunch(); st.sold = Math.min(3, +q.get("sold") || 0);
   if (q.has("hidepanel")) document.body.classList.add("hidepanel");
   function syncUrl() {
     var p = new URLSearchParams({ screen: st.screen, view: st.view, meter: st.meter, gate: st.gate, pick: st.pick, jrule: st.jrule, autoAt: st.autoAt, step: st.step, tile: st.tile,
-      cl: st.cl.join("."), fc: st.sel.length, jc: st.jsel.length, auto: st.auto ? 1 : 0, live: st.live ? 1 : 0, sold: st.sold });
+      cl: st.cl.join("."), fc: st.sel.length, jc: st.jsel.length, auto: st.auto ? 1 : 0, adds: st.adds ? 1 : 0, facts: st.facts ? 1 : 0, live: st.live ? 1 : 0, sold: st.sold });
     if (document.body.classList.contains("hidepanel")) p.set("hidepanel", "");
     var url = location.pathname + "?" + p.toString().replace(/hidepanel=(&|$)/, "hidepanel$1");
     $("#link").value = location.origin + url;
@@ -799,31 +862,71 @@ body.hidepanel .panel{display:none}
     return h;
   }
   function autoBox(mini) {
-    return '<div class="astk' + (mini ? " mini" : "") + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><label><input type="checkbox" id="auto"' + (st.auto ? " checked" : "") + '><span class="cbx' + (st.auto ? " on" : "") + '">' + (st.auto ? CHECK : "") + '</span><span class="h">Auto stock your storefront?</span></label>' +
+    return '<div class="astk' + (mini ? " mini" : "") + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><div class="hrow"><label><input type="checkbox" id="auto"' + (st.auto ? " checked" : "") + '><span class="cbx' + (st.auto ? " on" : "") + '">' + (st.auto ? CHECK : "") + '</span><span class="h">Auto stock your storefront?</span></label>' + ibtn("auto") + '</div>' +
       '<p class="why">When a product sells out, we add a similar one from your craft clusters in its place, so your store never looks empty or broken.</p>' +
       (mini ? "" : '<ul><li>Same cluster and category as the piece that sold</li><li>Counts within your 100</li><li>Remove any auto-added product anytime</li><li>Turn it off anytime from your dashboard</li></ul>' +
         '<p class="consent">By ticking this, you allow Wcommerce to add products to your store on your behalf.</p>' +
         '<div class="ba"><div class="x"><b style="font-weight:500">Off</b><span class="g"><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i></i></span>Out of stock gaps</div>' +
         '<div class="y"><b style="font-weight:500">On</b><span class="g"><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i></i></span>Gaps filled</div></div>') + '</div>';
   }
+  // Second opt-in: new inventory from the partner's clusters is added until Fashion reaches 100
+  function addsBox(mini) {
+    var left = F_MAX - st.sel.length;
+    return '<div class="astk' + (mini ? " mini" : "") + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><div class="hrow"><label><input type="checkbox" id="adds"' + (st.adds ? " checked" : "") + '><span class="cbx' + (st.adds ? " on" : "") + '">' + (st.adds ? CHECK : "") + '</span><span class="h">Add new arrivals until you reach 100?</span></label>' + ibtn("adds") + '</div>' +
+      '<p class="why">When new pieces come in from your craft clusters, we add them to your store' + (left > 0 ? ' (' + left + ' more to reach 100)' : '') + '.</p>' +
+      (mini ? "" : '<ul><li>Only from your ' + (st.cl.length || "") + ' craft cluster' + (st.cl.length === 1 ? "" : "s") + '</li><li>Stops at 100, the free plan limit</li><li>Remove any added product anytime</li><li>Change it anytime in Settings</li></ul>' +
+        '<p class="consent">By ticking this, you allow Wcommerce to add new products to your store on your behalf.</p>') + '</div>';
+  }
+  function ibtn(k) { return '<button type="button" class="ib" data-info="' + k + '" aria-label="How it works">i</button>'; }
+  var INFO = {
+    auto: ["Auto-Stock: how it works", ["A shopper buys a piece and it sells out.", "Within the day, we add a similar piece from the same craft cluster and category.", "Your product count stays the same, so the store never shows gaps.", "You get a notification, and can remove the new piece anytime."],
+      "Example: your Dharmavaram silk saree sells. Another Dharmavaram saree takes its place."],
+    adds: ["New arrivals: how it works", ["Artisans in your craft clusters add new pieces every week.", "We add them to your store, newest first, until you have 100 Fashion products.", "At 100 we stop. Going VIP removes the limit.", "Untick anything you don't want; it won't come back."],
+      "Example: you launch with 60. Over the next weeks, 40 new pieces are added and your store grows to 100."]
+  };
+  function infoSheet() {
+    var x = INFO[st.info]; if (!x) return "";
+    return '<button class="scrim" id="scrim" aria-label="Close"></button><div class="sheet" role="dialog" aria-label="' + x[0] + '"><div class="grip"></div><span class="newtag" style="top:14px;right:16px">NEW</span>' +
+      '<h3>' + x[0] + '</h3><ul>' + x[1].map(function (l) { return '<li>' + l + '</li>'; }).join("") + '</ul><div class="eg">' + x[2] + '</div>' +
+      '<button class="pbtn" id="infook">Got it</button></div>';
+  }
   function pAuto() {
-    return progress("auto", "Keep your store full") + '<p class="subtx">Most pieces are one of a kind. Choose what happens when one sells out.</p>' + autoBox(false);
+    return progress("auto", "Keep your store full") + '<p class="subtx">Most pieces are one of a kind. Choose how your store stays full.</p>' + autoBox(false) + addsBox(false);
+  }
+  function pSettings() {
+    var S = [["My Account", "My Account.png"], ["About You"], ["Delegate Access"], ["Message Settings", "Notifications.png"], ["Contact Store Settings"], ["Custom Domain"], ["My Bank Account", "Banking.png"], ["Privacy Policy", "Privacy Policy.png"], ["Terms &amp; Conditions", "Terms & Conditions.png"], ["Logout", "logout.svg"]];
+    function row(x) { return '<div class="mc">' + (x[1] ? '<img src="' + NAV + encodeURI(x[1]) + '" alt="">' : '<span style="width:24px;height:24px;display:grid;place-items:center;color:#21314a">•</span>') + '<span>' + x[0] + '</span></div>'; }
+    var h = '<div class="sth">Settings</div><div class="dh"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>Satish Madiraju</small></div></div><div class="mlist">';
+    h += S.slice(0, 4).map(row).join("");
+    h += '<div class="mc nw"><span class="newtag" style="top:-7px;right:10px">NEW</span><h5>Keep my store full</h5>' +
+      '<div class="r"><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>Replace sold-out pieces with similar ones</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>' +
+      '<div class="r"><div class="t"><b>Add new arrivals' + ibtn("adds") + '</b><small>' + (st.sel.length >= F_MAX ? "Paused · you have 100 (free plan limit)" : "Add new pieces until you have 100 · " + (F_MAX - st.sel.length) + " to go") + '</small></div><button class="sw" data-tg="adds" role="switch" aria-checked="' + st.adds + '" aria-label="Add new arrivals"></button></div></div>';
+    h += S.slice(4).map(row).join("") + '</div>';
+    return h;
   }
   function pDash() {
     var h = '<div class="dh"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>By Satish Madiraju</small></div></div>';
     h += '<div class="toast"><i>✓</i>Your store is live on the free plan</div>';
     h += '<div class="dcard"><span class="newtag" style="top:-6px;right:12px">NEW</span><h4>Free Plan Limits</h4>' + meter("f") + meter("j") + '</div>';
-    h += '<div class="drow" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><div class="t"><b>Auto-Stock</b><small>' + (st.auto ? "On · sold-out pieces get replaced" : "Off · sold-out pieces leave gaps") + '</small></div><button class="sw" id="dash-auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>';
+    if (st.arrived) h += '<div class="toast" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><i>+</i>' + st.arrived + ' new arrivals added to your store' + (st.sel.length >= F_MAX ? ' · you are at 100' : '') + '</div>';
+    h += '<div class="drow" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>' + (st.auto ? "On · sold-out pieces get replaced" : "Off · sold-out pieces leave gaps") + '</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>';
+    h += '<div class="drow" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><div class="t"><b>Add new arrivals' + ibtn("adds") + '</b><small>' + (!st.adds ? "Off · new pieces are not added" : st.sel.length >= F_MAX ? "On · paused at 100" : "On · " + (F_MAX - st.sel.length) + " more until 100") + '</small></div><button class="sw" data-tg="adds" role="switch" aria-checked="' + st.adds + '" aria-label="Add new arrivals"></button></div>';
     h += '<div class="drow" data-step="products" role="button" tabindex="0" style="cursor:pointer"><div class="t"><b>Craft clusters</b><small>' + st.cl.map(function (g) { return CL[g].name; }).join(", ") + '</small></div><span style="color:#668091">›</span></div>';
     h += '<div class="drow"><div class="t"><b>Want more than 100?</b><small>Go VIP for unlimited products</small></div><span style="color:#668091">›</span></div>';
     return h;
   }
   function bnav() {
-    var I = [["Home", "active_home.png"], ["Products", "products.png"], ["Insights", "insights.svg"], ["Orders", "ordersicon.png"], ["Settings", "settings.png"]];
-    return '<div class="bnav">' + I.map(function (x, i) { return '<div><span class="' + (i ? "" : "on") + '"><img src="' + NAV + x[1] + '" alt=""></span><p class="' + (i ? "" : "on") + '">' + x[0] + '</p></div>'; }).join("") + '</div>';
+    var I = [["Home", "active_home.png", "dash"], ["Products", "products.png"], ["Insights", "insights.svg"], ["Orders", "ordersicon.png"], ["Settings", "settings.png", "settings"]];
+    return '<div class="bnav">' + I.map(function (x) { var on = x[2] === st.step;
+      return '<div' + (x[2] ? ' data-step="' + x[2] + '" role="button" tabindex="0"' : "") + '><span class="' + (on ? "on" : "") + '"><img src="' + NAV + x[1] + '" alt=""></span><p class="' + (on ? "on" : "") + '">' + x[0] + '</p></div>'; }).join("") + '</div>';
+  }
+  function factView() {
+    var f = FACTS[st.fact.i % FACTS.length], c = CL[f[1]];
+    return '<button class="fact" id="fact" style="--d:' + FACT_MS + 'ms" aria-live="polite"><span class="newtag" style="top:14px;right:16px">NEW</span><img class="ph" src="' + img(c.img, 600) + '" alt="">' +
+      '<div class="k">Did you know?</div><div class="f">' + f[0] + '</div><div class="ld"><span class="dots"><i></i><i></i><i></i></span>' + st.fact.msg + '</div><div class="bar"><i></i></div><div class="skip">Tap to skip</div></button>';
   }
   function bar(step) {
-    if (step === "dash") return bnav();
+    if (step === "dash" || step === "settings") return bnav();
     if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length ? st.cl.length + " of 5 clusters picked · about " + st.cl.length * 22 + " pieces" : "Pick at least 1 to continue") + '</div><button class="pbtn" data-step="products"' + (st.cl.length ? "" : " disabled") + '>Continue</button></div>';
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
@@ -857,14 +960,14 @@ body.hidepanel .panel{display:none}
   function renderPartner(keep) {
     var sc = $("#pscroll"), y = sc ? sc.scrollTop : 0;
     if (st.step === "auto" && st.autoAt === "b") st.step = "products";
-    if (st.step === "dash" && !st.live) st.step = "products";
+    if ((st.step === "dash" || st.step === "settings") && !st.live) st.step = "products";
     if (st.tile !== "All" && st.tile !== "Jewelry" && !poolFor(st.tile).length) st.tile = "All";
-    var body = { clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash }[st.step]();
-    $("#partner").innerHTML = '<div class="pscroll" id="pscroll">' + body + '</div>' + bar(st.step) + sheet();
+    var body = { clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings }[st.step]();
+    $("#partner").innerHTML = '<div class="pscroll" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
     var pad = ($(".pbar") || $(".bnav")).offsetHeight + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
     if (keep) $("#pscroll").scrollTop = y;
-    var S = steps().concat(st.live ? ["dash"] : []);
+    var S = steps().concat(st.live ? ["dash", "settings"] : []);
     $("#pctl").innerHTML = S.map(function (s) {
       return '<button type="button" role="tab" data-step="' + s + '" aria-selected="' + (s === st.step) + '">' + STEP_NAME[s] + '</button>';
     }).join("");
@@ -879,6 +982,9 @@ body.hidepanel .panel{display:none}
     var has = shopItems().some(function (x) { return x.kind === "f"; });
     $("#soldline").textContent = st.sold + " of " + SOLD_AT.length + " sold";
     $('#sales [data-sell="1"]').disabled = !has || st.sold >= SOLD_AT.length;
+    $('#arrivals [data-arr="10"]').disabled = !st.live || !st.adds || st.sel.length >= F_MAX;
+    $("#arrnote").innerHTML = !st.live ? "Launch the store first." : !st.adds ? "Turn on <b>Add new arrivals</b> (dashboard or Settings) to try it." : st.sel.length >= F_MAX ? "At 100: new arrivals stop (free plan limit)." : st.arrived + " added so far · " + (F_MAX - st.sel.length) + " until 100.";
+    Array.prototype.forEach.call($("#factsw").children, function (b) { b.classList.toggle("on", (b.dataset.fx === "1") === st.facts); });
     $("#salenote").innerHTML = !has ? "Add products first." : st.auto ? "<b>Auto-Stock on:</b> each sold piece is replaced by a similar one." : "<b>Auto-Stock off:</b> sold pieces stay as \"Out of stock\". Turn it on in the partner app to compare.";
   }
   function all(keep) { renderPhone(); renderPartner(keep); renderPanel(); syncUrl(); }
@@ -889,6 +995,28 @@ body.hidepanel .panel{display:none}
     renderPartner(); renderPanel(); syncUrl();
   }
   function launch() { st.live = true; st.sheet = false; st.step = "dash"; st.screen = "home"; all(); }
+  // "Did you know?" loader: shown while a slow step runs (like Zomato's food facts)
+  var FACT_MS = 2200, factN = 0, factT = null, newN = 0;
+  function withFact(msg, done) {
+    if (!st.facts) { done(); return; }
+    st.fact = { i: factN++, msg: msg, done: done }; st.sheet = false; renderPartner(true);
+    factT = setTimeout(endFact, FACT_MS);
+  }
+  function endFact() { if (!st.fact) return; clearTimeout(factT); var d = st.fact.done; st.fact = null; d(); }
+  // New inventory arrives in the partner's clusters; with "Add new arrivals" on, it fills up to 100
+  function arrive(n) {
+    if (!st.adds || !st.live || !st.cl.length) return 0;
+    var add = Math.min(n, F_MAX - st.sel.length), fresh = [];
+    for (var i = 0; i < add; i++) {   // brand-new pieces from the partner's own clusters, newest first
+      var c = CL[st.cl[newN % st.cl.length]], type = TSEQ[newN % TSEQ.length], T = TYPES[type];
+      var it = { id: "n" + newN, kind: "f", g: c.i, tile: T[0], ccat: T[1], type: type, loom: "✓ Handloom", fresh: true,
+        name: COLOURS[(newN * 5) % COLOURS.length] + " " + c.name + " " + type, mrp: T[2], price: T[3],
+        img: type === "Saree" ? c.img : catImg(T[1]), code: "CUST0" + (2100 + newN) };
+      ITEMS[it.id] = it; FASHION.push(it); fresh.push(it.id); newN++;
+    }
+    st.sel = fresh.reverse().concat(st.sel);
+    return add;
+  }
 
   // ── Events ──
   function seg(id, key, attr, after) { $(id).addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; st.sheet = false; if (after) after(); all(true); }); }
@@ -903,7 +1031,7 @@ body.hidepanel .panel{display:none}
     var n = +b.dataset.pre;
     // Presets need enough pieces: top up to 5 clusters, starting with the ones that have live pieces.
     [2, 9, 8, 6, 1].forEach(function (g) { if (st.cl.length < MAX_CL && st.cl.indexOf(g) < 0) st.cl.push(g); });
-    st.sel = []; st.jsel = []; st.live = false; st.sold = 0; st.sheet = false;
+    st.sel = []; st.jsel = []; st.live = false; st.sold = 0; st.sheet = false; st.arrived = 0; arrBase = null;
     fill("f", n); if (n === 80) fill("j", 60);
     st.step = "products"; st.tile = "All"; st.showN = 20;
     all();
@@ -913,21 +1041,36 @@ body.hidepanel .panel{display:none}
     st.sold = b.dataset.sell === "0" ? 0 : Math.min(SOLD_AT.length, st.sold + 1);
     st.screen = "sale"; all(true); $("#page").scrollTop = 0;
   });
+  var arrBase = null;
+  $("#arrivals").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || b.disabled) return;
+    if (b.dataset.arr === "0") { if (arrBase) { st.sel = arrBase.slice(); } arrBase = null; st.arrived = 0; }
+    else { if (!arrBase) arrBase = st.sel.slice(); st.arrived += arrive(10); }
+    st.step = "dash"; st.screen = "home"; all();
+  });
+  $("#factsw").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st.facts = b.dataset.fx === "1"; all(true); });
   $("#s-prev").onclick = function () { st.screen = SORDER[(SORDER.indexOf(st.screen) + SORDER.length - 1) % SORDER.length]; all(true); };
   $("#s-next").onclick = function () { st.screen = SORDER[(SORDER.indexOf(st.screen) + 1) % SORDER.length]; all(true); };
   $("#copy").onclick = function () { var i = $("#link"); try { navigator.clipboard.writeText(i.value).then(function () { $("#copy").textContent = "Copied"; }, function () { i.select(); }); } catch (e) { i.select(); } };
   $("#pctl").addEventListener("click", function (e) { var b = e.target.closest("[data-step]"); if (b) go(b.dataset.step); });
   $("#phone").addEventListener("click", function (e) { var t = e.target.closest("[data-goto]"); if (t) { st.screen = t.dataset.goto; all(); $("#page").scrollTop = 0; } });
-  $("#partner").addEventListener("change", function (e) { if (e.target.id === "auto") { st.auto = e.target.checked; all(true); } });
+  $("#partner").addEventListener("change", function (e) { if (e.target.id === "auto" || e.target.id === "adds") { st[e.target.id] = e.target.checked; all(true); } });
   $("#partner").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-all],[role=button][data-step]")) { e.preventDefault(); e.target.click(); } });
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#dash-auto");
+    var t = e.target.closest("[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
     if (!t || t.disabled) return;
-    if (t.dataset.step) { go(t.dataset.step); return; }
-    if (t.id === "scrim") { st.sheet = false; renderPartner(true); return; }
-    if (t.id === "launch") { if (st.gate === "b") { st.sheet = true; renderPartner(true); } else if (canLaunch()) launch(); return; }
-    if (t.id === "golive") { if (canLaunch()) launch(); return; }
-    if (t.id === "dash-auto") { st.auto = !st.auto; all(true); return; }
+    if (t.id === "fact") { endFact(); return; }
+    if (t.dataset.info) { e.preventDefault(); st.info = t.dataset.info; renderPartner(true); return; }
+    if (t.id === "scrim" || t.id === "infook") { st.sheet = false; st.info = null; renderPartner(true); return; }
+    if (t.dataset.tg) { st[t.dataset.tg] = !st[t.dataset.tg]; all(true); return; }
+    if (t.dataset.step) {
+      var s = t.dataset.step;
+      if (st.step === "clusters" && s === "products") withFact("Finding pieces from your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + "…", function () { go(s); });
+      else go(s);
+      return;
+    }
+    if (t.id === "launch") { if (st.gate === "b") { st.sheet = true; renderPartner(true); } else if (canLaunch()) withFact("Launching your store…", launch); return; }
+    if (t.id === "golive") { if (canLaunch()) withFact("Launching your store…", launch); return; }
     if (t.dataset.cl) {
       var g = +t.dataset.cl, i = st.cl.indexOf(g);
       if (i >= 0) setClusters(st.cl.filter(function (x) { return x !== g; })); else if (st.cl.length < MAX_CL) setClusters(st.cl.concat([g]));
@@ -945,7 +1088,7 @@ body.hidepanel .panel{display:none}
       if (!allOn) pool.forEach(function (x) { st.osel.push(x.id); });
       all(true); return;
     }
-    if (t.dataset.fill) { var p = t.dataset.fill.split(":"); fill(p[0], +p[1]); all(true); flash(".fcm"); return; }
+    if (t.dataset.fill) { var p = t.dataset.fill.split(":"); withFact("Picking " + p[1] + " pieces for you…", function () { fill(p[0], +p[1]); all(true); flash(".fcm"); }); return; }
     if (t.dataset.more) { st.showN += 20; renderPartner(true); }
   });
 
