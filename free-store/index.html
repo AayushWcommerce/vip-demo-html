@@ -373,15 +373,38 @@ body.hidepanel .panel{display:none}
 .ocard .n b{display:block;font-size:19px;font-weight:400;color:#1F212E;line-height:1;margin-bottom:3px}
 .ocard .n small{font-size:10px;font-weight:300;color:#545454}
 /* info icon + popup (new) */
-.ib{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border:1.5px solid #4862EE;border-radius:50%;background:#fff;color:#4862EE;font-size:11px;font-weight:600;line-height:1;font-family:Georgia,serif;font-style:italic;cursor:pointer;vertical-align:-3px;padding:0;flex:none}
+.ib{display:inline-grid;place-items:center;min-width:24px;min-height:24px;margin:-4px 0 -4px 2px;border:0;background:none;color:#859BAB;font-size:13px;font-style:normal;line-height:1;cursor:pointer;vertical-align:middle;padding:0;flex:none}   /* same ⓘ as FashionCapMeter */
+/* TitleHeader + Contact Store Settings pattern (live dev-partner) */
+.th{display:flex;align-items:center;padding:16px 0 16px 12px}
+.th .bk{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;color:#21314A;cursor:pointer;padding:0}
+.th h1{margin:0;font-size:24px;font-weight:400;color:#21314A}
+.csx{padding:12px 16px 24px}
+.csx .intro{margin:0;font-size:12.5px;line-height:1.5;color:#6B7280}
+.csx .stat{margin-top:12px;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:500;background:#E8F6EC;color:#1B7F3B}
+.csx .stat.off{background:#F3F4F6;color:#6B7280}
+.csx .cd{border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-top:12px}
+.csx .cd .r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.csx .cd b{font-size:13.5px;font-weight:500;color:#21314A;display:flex;align-items:center}
+.csx .cd p{margin:8px 0 0;font-size:12px;line-height:1.5;color:#6B7280}
+.asw{position:relative;width:44px;height:22px;border-radius:100px;border:0;background:rgba(0,0,0,.25);padding:0;flex:none;cursor:pointer}
+.asw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,35,11,.2);transition:left .2s}
+.asw[aria-checked=true]{background:#1677FF}
+.asw[aria-checked=true]::after{left:24px}
+.mc .svgi{width:24px;height:24px;display:grid;place-items:center;color:#21314a;flex:none}
+.mc .svgi svg{width:18px;height:18px}
+.mc .nt{position:static;margin-left:auto;transform:none}
 .astk .hrow{display:flex;align-items:flex-start;gap:4px}
 .astk .hrow label{flex:1}
 .astk + .astk{margin-top:10px}
 .sheet ul{margin:0 0 10px;padding-left:18px;font-size:12.5px;line-height:1.6;color:#2C2C2C}
 .sheet .eg{background:#F4F5FF;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:#192438;margin:0 0 12px}
 /* Settings (partner-ui Settings.jsx + MenuCards) */
-.sth{font-size:24px;font-weight:500;color:#192438;padding:16px 16px 4px}
-.mlist{padding:16px 16px 0}
+.sth{font-size:24px;font-weight:500;color:#192438;padding:16px}
+.mlist{padding:24px 16px 0}
+.hd .ic.big{width:40px;height:40px;border:2px solid #D1D5DB}
+.hd .ic.big svg{width:24px;height:24px}
+.dpx > .fcm{padding:0 2px 22px}
+.dpx > .fcm .newtag{left:auto!important;right:0;top:-16px!important}
 .mc{display:flex;align-items:center;gap:8px;width:100%;background:#ECEFF2;border:0;border-radius:8px;padding:8px;margin:0 0 8px;font:400 14px/1.4 inherit;font-family:inherit;color:#192438;text-align:left;min-height:40px}
 .mc img{width:24px;height:24px;flex:none}
 .mc.nw{position:relative;display:block;background:#fff;border:1.5px solid #4862EE;padding:10px 12px}
@@ -678,7 +701,7 @@ body.hidepanel .panel{display:none}
     return "";
   }
   function steps() { return ["clusters", "products"].concat(st.autoAt === "a" ? ["auto"] : []); }
-  var STEP_NAME = { clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings" };
+  var STEP_NAME = { clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
   var PRE_STEPS = 2;   // Step 1 (profile) and Step 2 (store) are today's screens, unchanged
 
   function fill(kind, target) {
@@ -930,7 +953,7 @@ body.hidepanel .panel{display:none}
       (mini ? "" : '<ul><li>Only from your ' + (st.cl.length || "") + ' craft cluster' + (st.cl.length === 1 ? "" : "s") + '</li><li>Stops at 100, the free plan limit</li><li>Remove any added product anytime</li><li>Change it anytime in Settings</li></ul>' +
         '<p class="consent">By ticking this, you allow Wcommerce to add new products to your store on your behalf.</p>') + '</div>';
   }
-  function ibtn(k) { return '<button type="button" class="ib" data-info="' + k + '" aria-label="How it works">i</button>'; }
+  function ibtn(k) { return '<button type="button" class="ib" data-info="' + k + '" aria-label="How it works">ⓘ</button>'; }
   var INFO = {
     auto: ["Auto-Stock: how it works", ["A shopper buys a piece and it sells out.", "Within the day, we add a similar piece from the same craft cluster and category.", "Your product count stays the same, so the store never shows gaps.", "You get a notification, and can remove the new piece anytime."],
       "Example: your Dharmavaram silk saree sells. Another Dharmavaram saree takes its place."],
@@ -947,15 +970,33 @@ body.hidepanel .panel{display:none}
     return progress("auto", "Keep your store full") + '<p class="subtx">Most pieces are one of a kind. Choose how your store stays full.</p>' + autoBox(false) + addsBox(false);
   }
   function pSettings() {
-    var S = [["My Account", "My Account.png"], ["About You"], ["Delegate Access"], ["Message Settings", "Notifications.png"], ["Contact Store Settings"], ["Custom Domain"], ["My Bank Account", "Banking.png"], ["Privacy Policy", "Privacy Policy.png"], ["Terms &amp; Conditions", "Terms & Conditions.png"], ["Logout", "logout.svg"]];
-    function row(x) { return '<div class="mc">' + (x[1] ? '<img src="' + NAV + encodeURI(x[1]) + '" alt="">' : '<span style="width:24px;height:24px;display:grid;place-items:center;color:#21314a">•</span>') + '<span>' + x[0] + '</span></div>'; }
-    var h = '<div class="sth">Settings</div>' + hdr(false).replace('class="hd"', 'class="hd" style="position:static"') + '<div class="mlist">';
-    h += S.slice(0, 4).map(row).join("");
-    h += '<div class="mc nw"><span class="newtag" style="top:-7px;right:10px">NEW</span><h5>Keep my store full</h5>' +
-      '<div class="r"><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>Replace sold-out pieces with similar ones</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>' +
-      '<div class="r"><div class="t"><b>Add new arrivals' + ibtn("adds") + '</b><small>' + (st.sel.length >= F_MAX ? "Paused · you have 100 (free plan limit)" : "Add new pieces until you have 100 · " + (F_MAX - st.sel.length) + " to go") + '</small></div><button class="sw" data-tg="adds" role="switch" aria-checked="' + st.adds + '" aria-label="Add new arrivals"></button></div></div>';
-    h += S.slice(4).map(row).join("") + '</div>';
-    return h;
+    // SettingsItems (data/index.js), same order, icons and look as live. Only "Keep my store full" is new.
+    var sv = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+    var S = [["My Account", "My Account.png"], ["About You", 0, sv('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')],
+      ["Delegate Access", 0, sv('<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>')],
+      ["Message Settings", "Notifications.png"],
+      ["Contact Store Settings", 0, sv('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>')],
+      ["Keep my store full", 0, sv('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3.3 8 12 13l8.7-5M12 22V13"/>'), "keepfull"],
+      ["Custom Domain", 0, sv('<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>')],
+      ["My Bank Account", "Banking.png"], ["Privacy Policy", "Privacy Policy.png"], ["Terms &amp; Conditions", "Terms & Conditions.png"], ["Logout", "logout.svg"]];
+    function row(x) {
+      return '<div class="mc"' + (x[3] ? ' data-step="' + x[3] + '" role="button" tabindex="0" style="cursor:pointer"' : '') + '>' + (x[1] ? '<img src="' + NAV + encodeURI(x[1]) + '" alt="">' : '<span class="svgi">' + x[2] + '</span>') + '<span>' + x[0] + '</span>' +
+        (x[3] ? '<span class="newtag nt">NEW</span>' : '') + '</div>';
+    }
+    return '<div class="sth">Settings</div>' + hdr(false).replace('class="hd"', 'class="hd" style="position:static;padding-top:0;background:none"') + '<div class="mlist">' + S.map(row).join("") + '</div>';
+  }
+  // New sub-page, built like Contact Store Settings (TitleHeader, intro, status strip, bordered cards with a switch)
+  function pKeepFull() {
+    var n = st.sel.length, full = n >= F_MAX;
+    var card = function (k, title, on, text) {
+      return '<div class="cd"><div class="r"><b>' + title + ibtn(k) + '</b><button class="asw" data-tg="' + k + '" role="switch" aria-checked="' + on + '" aria-label="' + title + '"></button></div><p>' + text + '</p></div>';
+    };
+    return '<div class="th"><button class="bk" data-step="settings" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10.78 19.03a.75.75 0 0 1-1.06 0l-6.25-6.25a.75.75 0 0 1 0-1.06l6.25-6.25a.75.75 0 1 1 1.06 1.06L5.81 11.5h14.44a.75.75 0 0 1 0 1.5H5.81l4.97 4.97a.75.75 0 0 1 0 1.06z"/></svg></button><h1>Keep my store full</h1></div>' +
+      '<div class="csx"><p class="intro">Your free store can have up to 100 Fashion products. Choose what we do for you when a piece sells out or new pieces come in from your craft clusters.</p>' +
+      '<div class="stat' + (full ? "" : " off") + '">' + n + ' of 100 products in your store' + (full ? " · full" : "") + '</div>' +
+      card("auto", "Auto-Stock", st.auto, "When a piece sells out, we add a similar one from the same craft cluster and category.") +
+      card("adds", "Add new arrivals", st.adds, full ? "Paused: you have 100 products, the free plan limit." : "New pieces from " + st.cl.map(function (g) { return CL[g].name; }).join(", ") + " are added until you have 100. " + (F_MAX - n) + " to go.") +
+      '<p class="intro" style="margin-top:12px">By turning these on, you allow Wcommerce to add products to your store on your behalf. Remove any added product anytime.</p></div>';
   }
   function pDash() {
     var I = {   // icons as on the live dashboard (QuickWinCard / ShortcutsGrid)
@@ -972,29 +1013,26 @@ body.hidepanel .panel{display:none}
     var mine = st.sel.length + st.jsel.length + st.osel.length;
     var avail = poolFor("All").filter(function (x) { return listOf(x).indexOf(x.id) < 0; }).length;
     var h = hdr(true) + '<div class="dpx">';
-    h += '<div class="qw" style="margin-top:12px;border-color:#17A34A33;background:#F0FBF4"><span class="newtag" style="top:-6px;right:10px">NEW</span><span class="ico" style="background:#17A34A;font-size:16px">✓</span><div class="t"><b>Your store is live on the free plan</b><small>' + mine + ' products · from ' + st.cl.length + ' craft cluster' + (st.cl.length === 1 ? "" : "s") + '</small></div></div>';
-    h += qw(I.play, "#1F2029", "Download the Wcommerce app", "Sell on the go - 10K+ downloads - 4.6 stars");
+    h += '<div style="height:12px"></div>' + qw(I.play, "#1F2029", "Download the Wcommerce app", "Sell on the go - 10K+ downloads - 4.6 stars");
     h += qw(I.wa, "#25D366", "Join the Brand Academy on WhatsApp", "Daily tips - peer community - new-product alerts");
     h += '<div class="shd"><b>Shortcuts</b></div><div class="sgrid">' + sc(I.users, "#4862EE", "Contact Customers", "Reach your customer list on WhatsApp") + sc(I.tag, "#FC7750", "Store Discounts", "Run promos and coupons") +
       sc(I.bars, "#2BB1D9", "Ads &amp; Analytics", "GA, Google Ads, Meta Pixel") + sc(I.meta, "linear-gradient(135deg,#833AB4 0%,#E1306C 50%,#F77737 100%)", "Meta Catalog", "Sync to Facebook &amp; Instagram") + '</div>';
-    // ProductsRow (existing), then the new free-plan card right under it
+    // ProductsRow (existing); after it the NEW parts: today's FashionCapMeter strip + one QuickWinCard-style link to the new settings page
     h += '<div class="prow2"><div data-step="products" role="button" tabindex="0"><small>My Store Products</small><b>' + mine + '<span>SKUs</span></b></div><div data-step="products" role="button" tabindex="0"><small>Add More Products</small><b>' + avail + '<span>SKUs</span></b></div></div>';
-    h += '<div class="ncard"><span class="newtag" style="top:-7px;right:10px">NEW</span><h4>Free Plan Limits</h4>' + meter("f") + meter("j") +
-      (st.arrived ? '<div class="news">＋ ' + st.arrived + ' new arrivals added this week' + (st.sel.length >= F_MAX ? ' · you are at 100' : '') + '</div>' : '') +
-      '<div class="r" style="margin-top:6px"><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>' + (st.auto ? "On · sold-out pieces get replaced" : "Off · sold-out pieces leave gaps") + '</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>' +
-      '<div class="r"><div class="t"><b>Add new arrivals' + ibtn("adds") + '</b><small>' + (!st.adds ? "Off · new pieces are not added" : st.sel.length >= F_MAX ? "On · paused at 100" : "On · " + (F_MAX - st.sel.length) + " more until 100") + '</small></div><button class="sw" data-tg="adds" role="switch" aria-checked="' + st.adds + '" aria-label="Add new arrivals"></button></div>' +
-      '<div class="r" data-step="clusters" role="button" tabindex="0" style="cursor:pointer"><div class="t"><b>Craft clusters</b><small>' + st.cl.map(function (g) { return CL[g].name; }).join(", ") + '</small></div><span class="go" style="width:22px;height:22px;border-radius:50%;background:#F4F5FF;color:#4862EE;display:grid;place-items:center">›</span></div></div>';
-    h += '<div class="ocard"><div class="h"><b>Orders</b><i>Lifetime totals</i></div><div class="co"><span class="ico"></span><div><b>Send a custom order</b><small>Pre-filled cart - share on WhatsApp or IG DM</small></div></div>' +
+    h += meter("f");
+    var onOff = function (v) { return v ? "on" : "off"; };
+    h += qw(I.box, "#4862EE", "Keep my store full", (st.arrived ? "+" + st.arrived + " new arrivals added · " : "") + "Auto-Stock " + onOff(st.auto) + " · New arrivals " + onOff(st.adds),
+      ' data-step="keepfull" role="button" tabindex="0" style="position:relative;cursor:pointer;margin-bottom:12px"');
+    h += '<div class="ocard"><div class="h"><b>Orders</b><i>Lifetime totals</i></div><div class="co"><span class="ico" style="display:grid;place-items:center;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></span><div><b>Send a custom order</b><small>Pre-filled cart - share on WhatsApp or IG DM</small></div></div>' +
       '<div class="g3">' + ["In Process", "Returns", "Cancelled"].map(function (l) { return '<div class="n"><b>0</b><small>' + l + '</small></div>'; }).join("") + '</div><div class="n"><b>0</b><small>Completed</small></div></div>';
-    h += qw(I.box, "linear-gradient(135deg,#4862EE,#8B5CF6)", "Want more than 100 products?", "Go VIP for unlimited products", ' style="position:relative;margin-bottom:16px"');
-    return h + '</div>';
+    return h + '<div style="height:8px"></div></div>';
   }
   // Header.jsx as on the live dashboard: 44px logo, name 17px, byline, 32px icon buttons
   function hdr(dash) {
     var ic = function (p) { return '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg></span>'; };
     var bell = ic('<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'), share = ic('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
       lang = ic('<path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-9 4 9M14.5 18h5"/>'), pen = ic('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>');
-    return '<div class="hd"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>By Satish Madiraju</small></div>' + (dash ? lang + bell + share : pen + share) + '</div>';
+    return '<div class="hd"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>By Satish Madiraju</small></div>' + (dash ? lang + bell + share : (pen + share).replace(/class="ic"/g, 'class="ic big"')) + '</div>';
   }
   function bnav() {
     var I = [["Home", "active_home.png", "dash"], ["Products", "products.png"], ["Insights", "insights.svg"], ["Orders", "ordersicon.png"], ["Settings", "settings.png", "settings"]];
@@ -1008,6 +1046,7 @@ body.hidepanel .panel{display:none}
   }
   function bar(step) {
     if (step === "dash" || step === "settings") return bnav();
+    if (step === "keepfull") return "";   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
     if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length ? st.cl.length + " of 5 clusters picked · about " + st.cl.length * 22 + " pieces" : "Pick at least 1 to continue") + '</div><button class="pbtn" data-step="products"' + (st.cl.length ? "" : " disabled") + '>Continue</button></div>';
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
@@ -1041,14 +1080,14 @@ body.hidepanel .panel{display:none}
   function renderPartner(keep) {
     var sc = $("#pscroll"), y = sc ? sc.scrollTop : 0;
     if (st.step === "auto" && st.autoAt === "b") st.step = "products";
-    if ((st.step === "dash" || st.step === "settings") && !st.live) st.step = "products";
+    if ((st.step === "dash" || st.step === "settings" || st.step === "keepfull") && !st.live) st.step = "products";
     if (st.tile !== "All" && st.tile !== "Jewelry" && !poolFor(st.tile).length) st.tile = "All";
-    var body = { clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings }[st.step]();
-    $("#partner").innerHTML = '<div class="pscroll' + (st.step === "dash" ? " dsh" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
-    var pad = ($(".pbar") || $(".bnav")).offsetHeight + 16;
+    var body = { clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings, keepfull: pKeepFull }[st.step]();
+    $("#partner").innerHTML = '<div class="pscroll' + (st.live && /^(dash|settings|keepfull)$/.test(st.step) ? " dsh" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
+    var fb = $(".pbar") || $(".bnav"), pad = (fb ? fb.offsetHeight : 0) + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
     if (keep) $("#pscroll").scrollTop = y;
-    var S = steps().concat(st.live ? ["dash", "settings"] : []);
+    var S = steps().concat(st.live ? ["dash", "settings", "keepfull"] : []);
     $("#pctl").innerHTML = S.map(function (s) {
       return '<button type="button" role="tab" data-step="' + s + '" aria-selected="' + (s === st.step) + '">' + STEP_NAME[s] + '</button>';
     }).join("");
@@ -1064,7 +1103,7 @@ body.hidepanel .panel{display:none}
     $("#soldline").textContent = st.sold + " of " + SOLD_AT.length + " sold";
     $('#sales [data-sell="1"]').disabled = !has || st.sold >= SOLD_AT.length;
     $('#arrivals [data-arr="10"]').disabled = !st.live || !st.adds || st.sel.length >= F_MAX;
-    $("#arrnote").innerHTML = !st.live ? "Launch the store first." : !st.adds ? "Turn on <b>Add new arrivals</b> (dashboard or Settings) to try it." : st.sel.length >= F_MAX ? "At 100: new arrivals stop (free plan limit)." : st.arrived + " added so far · " + (F_MAX - st.sel.length) + " until 100.";
+    $("#arrnote").innerHTML = !st.live ? "Launch the store first." : !st.adds ? "Turn on <b>Add new arrivals</b> (Settings › Keep my store full) to try it." : st.sel.length >= F_MAX ? "At 100: new arrivals stop (free plan limit)." : st.arrived + " added so far · " + (F_MAX - st.sel.length) + " until 100.";
     Array.prototype.forEach.call($("#factsw").children, function (b) { b.classList.toggle("on", (b.dataset.fx === "1") === st.facts); });
     $("#salenote").innerHTML = !has ? "Add products first." : st.auto ? "<b>Auto-Stock on:</b> each sold piece is replaced by a similar one." : "<b>Auto-Stock off:</b> sold pieces stay as \"Out of stock\". Turn it on in the partner app to compare.";
   }
