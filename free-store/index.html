@@ -389,6 +389,37 @@ body.hidepanel .panel{display:none}
 .szc.on{border-color:#4862EE;background:#F4F5FF}
 .topn{margin-top:6px!important;color:#B45309!important}
 .vipnote{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;color:#4862EE}
+/* "Complete your setup" (copied from partner-ui NewChecklist.jsx / SetupSteps) */
+.sup{position:relative;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05);outline:1px solid rgba(99,102,241,.1);outline-offset:-1px;margin:12px 0 8px;overflow:hidden}
+.sup .hd2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:linear-gradient(to bottom left,rgba(99,102,241,.2),rgba(99,102,241,.3))}
+.sup .hd2 h2{margin:0;font-size:18px;font-weight:500;color:#111827}
+.sup .hd2 p{margin:4px 0 0;font-size:14px;color:#4B5563}
+.ring{position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid #26D3674D}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dashoffset .8s ease-out}
+.ring span{position:relative;font-size:12px;color:#374151}
+.sup ul{list-style:none;margin:0;padding:16px 16px 16px 8px}
+.sup li{display:flex;gap:4px;position:relative}
+.sup li + li{margin-top:16px}
+.sup .mk{width:40px;flex:none;display:flex;justify-content:center;padding-top:16px;position:relative}
+.sup .mk i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:500;z-index:1;transition:background .3s,color .3s}
+.sup .mk i.d{background:#26D367;color:#fff}
+.sup .mk i.c{background:#D4F6E1;color:#26D367}
+.sup .mk i.l{background:#FFEBE5;color:#192438}
+.sup .mk::after{content:"";position:absolute;left:50%;top:32px;bottom:-32px;width:2.5px;transform:translateX(-50%);background:#FC77501A}
+.sup li.dn .mk::after{background:#26D367}
+.sup li:last-child .mk::after{display:none}
+.sup .cd2{flex:1;border-radius:12px;padding:16px;background:#4862EE0D;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sup .cd2 b{display:block;font-size:16px;font-weight:500;color:#192438;line-height:1.3}
+.sup .cd2 p{margin:4px 0 0;font-size:14px;font-weight:300;color:#475569;line-height:1.35}
+.sup .sbtn{margin-top:16px;padding:10px 16px;background:#4862EE;color:#fff;border:0;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;transition:transform .15s}
+.sup .sbtn:active{transform:scale(.95) translateY(2px)}
+.sup .sdone{display:inline-flex;align-items:center;gap:4px;margin-top:16px;padding:10px;background:#26D3671A;border-radius:8px;font-size:14px;color:#00A83F}
+.sup .mini{display:flex;align-items:center;margin-top:16px;gap:8px}
+.sup .mini .t{width:64px;height:8px;border-radius:16px;background:#EEF2FF;overflow:hidden}
+.sup .mini .t i{display:block;height:100%;border-radius:16px;background:#26D367;transition:width .8s ease-out}
+.sup .mini span{font-size:12px;color:#26D367}
 .nxrow{display:flex;align-items:center;gap:12px}
 .nxrow .pbtn{flex:1}
 .skipl{font-size:13px;font-weight:500;color:#668091;cursor:pointer;padding:10px 4px}
@@ -1362,6 +1393,31 @@ body.hidepanel .panel{display:none}
       card("adds", "Add new arrivals", st.adds, full ? "Paused: you have 100 products, the free plan limit." : "New pieces of what you sell (" + wantedKinds().join(", ").toLowerCase() + ") are added until you have 100. " + (F_MAX - n) + " to go.") +
       '<p class="intro" style="margin-top:12px">By turning these on, you allow Wcommerce to add products to your store on your behalf. Remove any added product anytime.</p></div>';
   }
+  // "Complete your setup" (new for free stores, look copied from NewChecklist.jsx): steps tick off as the partner acts
+  var RING = 2 * Math.PI * 18;
+  function setupSteps() {
+    var n = st.sel.length;
+    return [
+      { k: "live", t: "Your store is live", p: "Shoppers can visit and buy now.", done: st.live },
+      { k: "share", t: "Share your store link", p: "Send it on WhatsApp and Instagram. Most first orders come from people you know.", done: !!st.shared, btn: "Share now" },
+      { k: "auto", t: "Turn on Auto-Stock", p: "Sold-out pieces get replaced, so your store never shows gaps.", done: st.auto, btn: "Turn on" },
+      { k: "fill", t: "Fill your store to 100", p: "More to shop from. It's the free plan limit.", done: n >= F_MAX, btn: "Add products", bar: n },
+      { k: "order", t: "Get your first order", p: "Tip: send a pre-filled cart to a friend with a custom order.", done: false, btn: "Send a custom order" }
+    ];
+  }
+  function setupCard() {
+    var S = setupSteps(), done = S.filter(function (s) { return s.done; }).length, pct = Math.round(done / S.length * 100);
+    var firstOpen = S.filter(function (s) { return !s.done; })[0];
+    return '<div class="sup"><span class="newtag" style="top:8px;right:64px">NEW</span><div class="hd2"><div><h2>Complete your setup</h2><p>' + done + ' of ' + S.length + ' done. Small steps to your first order.</p></div>' +
+      '<div class="ring" data-pct="' + pct + '"><svg width="40" height="40"><circle cx="20" cy="20" r="18" stroke="#26D367" stroke-width="4" fill="transparent" stroke-linecap="round" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING * (1 - pct / 100) + '"/></svg><span>' + pct + '%</span></div></div><ul>' +
+      S.map(function (s, i) {
+        var cls = s.done ? "d" : s === firstOpen ? "c" : "l";
+        var action = s.done ? (s.k === "live" ? "" : '<span class="sdone">✓ Done</span>')
+          : (s.bar !== undefined ? '<div class="mini"><span class="t"><i style="width:' + Math.min(100, s.bar) + '%"></i></span><span>' + s.bar + '/100</span></div>' : '') +
+            (s.btn ? '<button type="button" class="sbtn" data-setup="' + s.k + '">' + s.btn + '</button>' : '');
+        return '<li class="' + (s.done ? "dn" : "") + '"><div class="mk"><i class="' + cls + '">' + (s.done ? "✓" : i + 1) + '</i></div><div class="cd2"><b>' + s.t + '</b><p>' + s.p + '</p>' + action + '</div></li>';
+      }).join("") + '</ul></div>';
+  }
   function pDash() {
     var I = {   // icons as on the live dashboard (QuickWinCard / ShortcutsGrid)
       play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5V3.5c0-.83.46-1.54 1.16-1.9l13.46 10.4L4.16 22.4C3.46 22.04 3 21.33 3 20.5z"/></svg>',
@@ -1376,8 +1432,8 @@ body.hidepanel .panel{display:none}
     function sc(ico, bg, title, sub) { return '<div class="scard"><span class="ico" style="background:' + bg + '">' + ico + '</span><b>' + title + '</b><small>' + sub + '</small></div>'; }
     var mine = st.sel.length + st.jsel.length + st.osel.length;
     var avail = poolFor("All").filter(function (x) { return listOf(x).indexOf(x.id) < 0; }).length;
-    var h = hdr(true) + '<div class="dpx">';
-    h += '<div style="height:12px"></div>' + qw(I.play, "#1F2029", "Download the Wcommerce app", "Sell on the go - 10K+ downloads - 4.6 stars");
+    var h = hdr(true) + '<div class="dpx">' + setupCard();
+    h += qw(I.play, "#1F2029", "Download the Wcommerce app", "Sell on the go - 10K+ downloads - 4.6 stars");
     h += qw(I.wa, "#25D366", "Join the Brand Academy on WhatsApp", "Daily tips - peer community - new-product alerts");
     h += '<div class="shd"><b>Shortcuts</b></div><div class="sgrid">' + sc(I.users, "#4862EE", "Contact Customers", "Reach your customer list on WhatsApp") + sc(I.tag, "#FC7750", "Store Discounts", "Run promos and coupons") +
       sc(I.bars, "#2BB1D9", "Ads &amp; Analytics", "GA, Google Ads, Meta Pixel") + sc(I.meta, "linear-gradient(135deg,#833AB4 0%,#E1306C 50%,#F77737 100%)", "Meta Catalog", "Sync to Facebook &amp; Instagram") + '</div>';
@@ -1577,11 +1633,28 @@ body.hidepanel .panel{display:none}
     o.onclick = function (e) {
       var b = e.target.closest("[data-ls]"); if (!b) return;
       var a = b.dataset.ls;
-      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); snack("🎉 Your store is live: " + totalNow() + " products", false); return; }
+      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); dashArrive(); snack("🎉 Your store is live: " + totalNow() + " products", false); return; }
       if (a === "copy") { try { navigator.clipboard.writeText("https://" + link); } catch (x) {} b.textContent = "Copied"; return; }
       if (a === "share") { b.textContent = "Opens WhatsApp in the app"; return; }
       if (a === "view") { st.screen = "home"; renderPhone(); var p = $("#phone"); if (p) { p.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); } b.textContent = "See the phone ←"; }
     };
+  }
+  // Dashboard motion: the setup ring moves from its old % to the new one; on arrival the counts and limit bar run up
+  function ringPct() { var r = $("#partner .ring"); return r ? +r.dataset.pct : 0; }
+  function animRing(fromPct) {
+    var c = $("#partner .ring circle"); if (!c || calm) return;
+    var to = c.getAttribute("stroke-dashoffset");
+    c.style.transition = "none"; c.setAttribute("stroke-dashoffset", RING * (1 - fromPct / 100)); void c.getBoundingClientRect();
+    c.style.transition = ""; c.setAttribute("stroke-dashoffset", to);
+  }
+  function dashArrive() {
+    if (calm) return;
+    animRing(0);
+    document.querySelectorAll("#partner .prow2 b").forEach(function (b) {
+      var end = parseInt(b.textContent, 10), rest = b.innerHTML.replace(/^\d+/, ""), t0 = performance.now();
+      (function step(t) { var p = Math.min(1, (t - t0) / 900), v = Math.round(end * (1 - Math.pow(1 - p, 3))); b.innerHTML = v + rest; if (p < 1) requestAnimationFrame(step); })(t0);
+    });
+    var bar = $("#partner .fcm .trk i"); if (bar) { var w = bar.style.width; bar.style.transition = "none"; bar.style.width = "0%"; void bar.offsetWidth; bar.style.transition = "width .9s ease-out"; bar.style.width = w; }
   }
   // Update Store on a live store: a short "Saving your changes…" moment, then the dashboard with a toast saying what changed
   function totalNow() { return st.sel.length + st.jsel.length + st.osel.length; }
@@ -1592,7 +1665,7 @@ body.hidepanel .panel{display:none}
       '<h3>Saving your changes…</h3><p class="ls-sub">' + tot + ' products in your store' + (diff ? ' (' + (diff > 0 ? '+' : '') + diff + ')' : '') + '</p></div>';
     $("#partner").appendChild(o);
     setTimeout(function () {
-      o.remove(); st.step = "dash"; st.savedTotal = tot; all();
+      o.remove(); st.step = "dash"; st.savedTotal = tot; all(); dashArrive();
       snack("Store updated: " + tot + " products" + (diff ? " (" + (diff > 0 ? "+" : "") + diff + ")" : ""), false);
     }, calm ? 300 : 1500);
   }
@@ -1674,9 +1747,19 @@ body.hidepanel .panel{display:none}
   $("#partner").addEventListener("change", function (e) { if (e.target.id === "auto" || e.target.id === "adds") { st[e.target.id] = e.target.checked; all(true); } });
   $("#partner").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-all],[role=button][data-step]")) { e.preventDefault(); e.target.click(); } });
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-want],[data-q],[data-size],#build,[data-undo],[data-vip],[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
+    var t = e.target.closest("[data-setup],[data-want],[data-q],[data-size],#build,[data-undo],[data-vip],[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
     if (!t || t.disabled) return;
     if (t.id === "fact") { endFact(); return; }
+    if (t.dataset.setup) {   // "Complete your setup" actions
+      var a = t.dataset.setup, prev = ringPct();
+      if (a === "share") { st.shared = true; try { navigator.clipboard.writeText("https://the-crafts-archive.wcommerce.store"); } catch (x) {} }
+      if (a === "auto") st.auto = true;
+      if (a === "fill") { go("products"); return; }
+      if (a === "order") { snack("Custom order: build a cart and send it on WhatsApp (in the app)", false); return; }
+      all(true); animRing(prev);
+      snack(a === "share" ? "Store link copied: the-crafts-archive.wcommerce.store" : "Auto-Stock is on", false);
+      return;
+    }
     if (t.dataset.want) { st.want[t.dataset.want] = !st.want[t.dataset.want]; renderPartner(true); syncUrl(); return; }
     if (t.dataset.q) { st.q = +t.dataset.q; st.step = "ask"; renderPartner(); syncUrl(); return; }
     if (t.dataset.size) { st.size = +t.dataset.size; renderPartner(true); syncUrl(); return; }
