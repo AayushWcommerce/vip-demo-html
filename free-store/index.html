@@ -746,7 +746,8 @@ body.hidepanel .panel{display:none}
   Object.keys(ITEMS).forEach(function (id, i) { ITEMS[id].code = "CUST0" + (1100 + i); });   // example SKU codes, same shape as live
 
   // ── Rules (sir, 24 Nov) ──
-  var MAX_CL = 5, F_MIN = 50, F_MAX = 100, J_MIN = 50, J_MAX = 100, TODAY_CAP = 25;
+  // clusters: min 3, max 5 (Aayush, 30 Nov)
+  var MIN_CL = 3, MAX_CL = 5, F_MIN = 50, F_MAX = 100, J_MIN = 50, J_MAX = 100, TODAY_CAP = 25;
 
   // ── State ──
   var SCREENS = { home: "Store home", shop: "Women's Fashion list", sale: "List after sales" }, SORDER = ["home", "shop", "sale"];
@@ -770,9 +771,9 @@ body.hidepanel .panel{display:none}
   function jewelShown() { return st.jrule === "b" ? st.jsel.length >= J_MIN : true; }
   function inCraft(g) { return st.sel.filter(function (id) { return ITEMS[id].g === g; }).length; }
   // The "5 per craft" rule was dropped (Aayush, 30 Nov): a small craft gives what it has, the other picked crafts complete the store.
-  function canLaunch() { return st.cl.length >= 1 && st.sel.length >= F_MIN && (st.jrule === "b" || jewelOk()); }
+  function canLaunch() { return st.cl.length >= MIN_CL && st.sel.length >= F_MIN && (st.jrule === "b" || jewelOk()); }
   function launchReason() {
-    if (!st.cl.length) return "Pick at least 1 craft cluster first.";
+    if (st.cl.length < MIN_CL) return "Pick at least " + MIN_CL + " craft clusters first.";
     if (needF()) return "Add " + needF() + " more Fashion product" + (needF() === 1 ? "" : "s") + " to launch (min " + F_MIN + ").";
     if (st.jrule === "a" && !jewelOk()) return "Jewelry needs 0 or 50+. Add " + (J_MIN - st.jsel.length) + " more, or untick them.";
     return "";
@@ -1043,7 +1044,7 @@ body.hidepanel .panel{display:none}
   }
   function pClusters() {
     var n = st.cl.length, full = n >= MAX_CL;
-    var h = progress("clusters", "Pick craft clusters") + '<p class="subtx">Your products come from these. Choose up to 5 of the 14 we source from.</p>' +
+    var h = progress("clusters", "Pick craft clusters") + '<p class="subtx">Your products come from these. Choose 3 to 5 of the 14 we source from.</p>' +
       '<div class="clcount"><span class="newtag" style="top:2px;left:96px">NEW SCREEN</span><span>Craft clusters</span><b class="' + (full ? "warn" : "") + '">' + n + ' of ' + MAX_CL + ' picked</b></div>';
     if (full) h += '<div class="banner">' + LOCK + '<span>That\'s 5. Untick one to swap it out.</span></div>';
     if (st.pick === "a") {
@@ -1092,7 +1093,7 @@ body.hidepanel .panel{display:none}
       '<span class="prow"><span><small>MRP</small><b>' + money(x.mrp, 1) + '</b></span><span><small>B2B Price</small><b>' + money(b2b, 1) + '</b></span><span><small>Margin</small><b>20%</b></span><span><small>Margin Amount</small><b>' + money(x.mrp - b2b, 1) + '</b></span></span></button>';
   }
   function pProducts() {
-    if (!st.cl.length) return progress("products", "Review Products") + '<p class="subtx">Pick at least 1 craft cluster first.</p><div style="padding:16px"><button class="pbtn" data-step="clusters">Pick clusters</button></div>';
+    if (st.cl.length < MIN_CL) return progress("products", "Review Products") + '<p class="subtx">Pick at least ' + MIN_CL + ' craft clusters first.</p><div style="padding:16px"><button class="pbtn" data-step="clusters">Pick clusters</button></div>';
     var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + meters() +
       (st.tile !== "Jewelry" && st.tile !== "Beauty" && st.tile !== "Others" ? mixLine() : "");
     var t = st.tile, pool = poolFor(t);
@@ -1226,7 +1227,9 @@ body.hidepanel .panel{display:none}
   function bar(step) {
     if (step === "dash" || step === "settings") return bnav();
     if (step === "keepfull" || step === "profile" || step === "store") return "";   // buttons sit in the page, like today   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
-    if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length ? st.cl.length + " of 5 clusters picked · " + st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0) + " sarees" : "Pick at least 1 to continue") + '</div><button class="pbtn" data-step="products"' + (st.cl.length ? "" : " disabled") + '>Continue</button></div>';
+    if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length >= MIN_CL ? st.cl.length + " of 5 clusters picked · " + st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0) + " sarees"
+      : st.cl.length ? st.cl.length + " picked · pick " + (MIN_CL - st.cl.length) + " more (min " + MIN_CL + ")" : "Pick " + MIN_CL + " to 5 clusters to continue") +
+      '</div><button class="pbtn" data-step="products"' + (st.cl.length >= MIN_CL ? "" : " disabled") + '>Continue</button></div>';
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
     if (st.live) return '<div class="pbar">' + (count ? '<div class="ttl' + (ok ? "" : " warn") + '">' + (ok ? count : count + " · " + reason) + '</div>' : "") +
@@ -1245,7 +1248,7 @@ body.hidepanel .panel{display:none}
     if (!st.sheet) return "";
     var ok = canLaunch();
     var ck = [
-      [st.cl.length >= 1 ? "y" : "n", "1 to 5 craft clusters", st.cl.length + " picked", "clusters"],
+      [st.cl.length >= MIN_CL ? "y" : "n", "3 to 5 craft clusters", st.cl.length + " picked", "clusters"],
       [st.sel.length >= F_MIN ? "y" : "n", "At least 50 Fashion products", st.sel.length + " added" + (needF() ? " · " + needF() + " to go" : ""), "products:All"]
     ];
     if (st.jrule === "a") ck.push([jewelOk() ? (st.jsel.length ? "y" : "o") : "n", "Jewelry: none, or 50+", st.jsel.length ? st.jsel.length + " added" : "Skipped (optional)", "products:Jewelry"]);
@@ -1348,7 +1351,6 @@ body.hidepanel .panel{display:none}
     renderPartner(); renderPanel(); syncUrl();
   }
   function launch() {
-    st.cl = st.cl.filter(function (g) { return inCraft(g) > 0; });   // a picked craft with 0 pieces is unticked, not blocking
     st.live = true; st.sheet = false; st.step = "dash"; st.screen = "home"; all();
   }
   // "Did you know?" loader: shown while a slow step runs (like Zomato's food facts)
