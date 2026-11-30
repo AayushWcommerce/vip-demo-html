@@ -369,6 +369,10 @@ body.hidepanel .panel{display:none}
 .phone.flash{animation:pflash 1s ease}
 @keyframes pflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px #4862EE}}
 @media (prefers-reduced-motion:reduce){.ls-spin,.lseq li.on i,.ls-live,.lseq i.cf,.phone.flash{animation:none}.lseq i.cf{display:none}}
+.nxrow{display:flex;align-items:center;gap:12px}
+.nxrow .pbtn{flex:1}
+.skipl{font-size:13px;font-weight:500;color:#668091;cursor:pointer;padding:10px 4px}
+.skipl[aria-disabled=true]{opacity:.4;pointer-events:none}
 .gnext{margin-top:14px;padding-top:12px;border-top:1px dashed #D5DDE2}
 .gnext > b{display:block;font-size:13px;font-weight:500;color:#192438}
 .gnx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -1301,6 +1305,14 @@ body.hidepanel .panel{display:none}
       '</div><button class="pbtn" data-step="products"' + (st.cl.length >= MIN_CL ? "" : " disabled") + '>Continue</button></div>';
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
+    // Bonus categories as a guided sequence: Jewelry → Beauty → Others → Continue (all optional, Skip goes straight on)
+    var NEXTB = { Jewelry: "Beauty", Beauty: "Others" };
+    if (step === "products" && jewelOpen() && NEXTB[st.tile]) {
+      var skipTo = st.live ? 'data-step="dash"' : (st.autoAt === "a" ? 'data-step="auto"' : 'id="launch"');
+      var warnJ = st.tile === "Jewelry" && st.jrule === "a" && !jewelOk();
+      return '<div class="pbar">' + (count ? '<div class="ttl' + (warnJ ? " warn" : "") + '">' + count + (warnJ ? " · " + reason : "") + '</div>' : "") +
+        '<div class="nxrow"><a class="skipl" ' + skipTo + (ok ? "" : ' aria-disabled="true"') + '>Skip</a><button class="pbtn" data-tile="' + NEXTB[st.tile] + '">Next: ' + NEXTB[st.tile] + ' →</button></div></div>';
+    }
     if (st.live) return '<div class="pbar">' + (count ? '<div class="ttl' + (ok ? "" : " warn") + '">' + (ok ? count : count + " · " + reason) + '</div>' : "") +
       '<button class="pbtn" data-step="dash"' + (ok ? "" : " disabled") + '>Update Store</button></div>';   // launched store: same as today's Products tab
     var goesLive = step === "auto" || st.autoAt === "b";
@@ -1554,7 +1566,7 @@ body.hidepanel .panel{display:none}
     }
     if (t.dataset.tile) {
       st.tile = t.dataset.tile; st.showN = 20; renderPartner(true); syncUrl();
-      if (t.classList.contains("nx")) { var f = $(".ftr"); if (f) $("#pscroll").scrollTop = f.offsetTop - 8; }   // "Next" buttons jump up to the category
+      if (t.classList.contains("nx") || t.closest(".pbar")) { var f = $(".ftr"); if (f) $("#pscroll").scrollTop = f.offsetTop - 8; }   // "Next" buttons jump up to the category
       return;
     }
     if (t.dataset.pick) {
