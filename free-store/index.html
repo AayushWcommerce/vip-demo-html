@@ -369,6 +369,24 @@ body.hidepanel .panel{display:none}
 .phone.flash{animation:pflash 1s ease}
 @keyframes pflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px #4862EE}}
 @media (prefers-reduced-motion:reduce){.ls-spin,.lseq li.on i,.ls-live,.lseq i.cf,.phone.flash{animation:none}.lseq i.cf{display:none}}
+/* Step 3 questions (new) */
+.askh{display:flex;align-items:center;margin:14px 16px 8px;font-size:12px;color:#668091}
+.askg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.askc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid transparent;border-radius:16px;padding:12px;background:var(--bg);cursor:pointer;font-family:inherit;color:#1F212E;transition:transform .12s,border-color .12s}
+.askc .sv{color:#1F212E;margin-bottom:4px}
+.askc b{font-size:15px;font-weight:500}
+.askc small{font-size:11px;color:#545454}
+.askc em{font-style:normal;font-size:10.5px;color:#668091;margin-top:4px}
+.askc.on{border-color:#4862EE;box-shadow:0 6px 18px rgba(72,98,238,.22)}
+.askc:active{transform:scale(.97)}
+.askc .ok,.szc .ok{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:7px;background:#4862EE;display:grid;place-items:center}
+.sizes{display:grid;gap:10px;padding:0 16px}
+.szc{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left;border:2px solid #E8EAF0;border-radius:16px;padding:14px 16px;background:#fff;cursor:pointer;font-family:inherit;color:#1F212E}
+.szc b{grid-row:span 2;font-size:30px;font-weight:500;color:#4862EE}
+.szc span{font-size:15px;font-weight:500}
+.szc small{font-size:12px;color:#668091}
+.szc.on{border-color:#4862EE;background:#F4F5FF}
+.topn{margin-top:6px!important;color:#B45309!important}
 .vipnote{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;color:#4862EE}
 .nxrow{display:flex;align-items:center;gap:12px}
 .nxrow .pbtn{flex:1}
@@ -801,7 +819,8 @@ body.hidepanel .panel{display:none}
   var SCREENS = { home: "Store home", shop: "Women's Fashion list", sale: "List after sales" }, SORDER = ["home", "shop", "sale"];
   var st = { screen: "home", view: "new", meter: "a", gate: "a", pick: "a", jrule: "a", autoAt: "a", step: "profile",
     cl: [], sel: [], jsel: [], osel: [], auto: false, adds: false, live: false, sold: 0, tile: "All", showN: 20, sheet: false,
-    info: null, fact: null, facts: true, arrived: 0 };
+    info: null, fact: null, facts: true, arrived: 0,
+    want: {}, size: 0, q: 1, built: null };   // Step 3 question flow (sir, 30 Nov): what they want to sell + how full
 
   // "Did you know?" loader facts. DRAFT: to be checked before going in the real app.
   var FACTS = [
@@ -826,40 +845,78 @@ body.hidepanel .panel{display:none}
     if (st.jrule === "a" && !jewelOk()) return "Jewelry needs 0 or 50+. Add " + (J_MIN - st.jsel.length) + " more, or untick them.";
     return "";
   }
-  function steps() { return ["profile", "store", "clusters", "products"].concat(st.autoAt === "a" ? ["auto"] : []); }
-  var STEP_NAME = { profile: "Profile", store: "Store", clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
+  // Step 3 is now questions ("ask"); the craft picker ("clusters") is an optional side door that counts as Step 3 too
+  function steps() { return ["profile", "store", "ask", "products"].concat(st.autoAt === "a" ? ["auto"] : []); }
+  var STEP_NAME = { profile: "Profile", store: "Store", ask: "What you sell", clusters: "Crafts (optional)", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
   var PRE_STEPS = 0;   // Steps 1 (profile) and 2 (store) are now shown too: copies of today's screens, unchanged
 
   // Fill (Aayush, 30 Nov, simple rule): SAREES ONLY, an equal share from each picked cluster. Each turn goes to the
   // cluster with the fewest sarees in the store that still has stock, so a cluster that runs short is made up by the others.
   // Kurtis and other kinds: no rule, partners add them by hand.
+  // What Fill adds: the Fashion kinds the partner chose in Step 3 (sarees first), or sarees only when they picked crafts by hand.
+  var FKINDS = ["Sarees", "Kurtis", "Dress Materials"];
+  function wantedKinds() { var k = FKINDS.filter(function (x) { return st.want[x]; }); return k.length ? k : ["Sarees"]; }
+  function onlySarees() { var k = wantedKinds(); return k.length === 1 && k[0] === "Sarees"; }
   function fillFashion(target) {
     target = Math.min(target, F_MAX);
     st.undoSel = st.sel.slice();
-    var list = st.sel.slice();
-    var stock = {}, have = {};
-    st.cl.forEach(function (g) {
-      stock[g] = FASHION.filter(function (x) { return x.g === g && x.tile === "Sarees" && list.indexOf(x.id) < 0; });
-      have[g] = list.filter(function (id) { return ITEMS[id].g === g && ITEMS[id].tile === "Sarees"; }).length;
-    });
-    while (list.length < target) {
-      var open = st.cl.filter(function (g) { return stock[g].length; });
-      if (!open.length) break;
-      var g = open.reduce(function (a, b) { return have[b] < have[a] ? b : a; });   // ties: the first-picked cluster
-      list.push(stock[g].shift().id); have[g]++;
+    var list = st.sel.slice(), kinds = wantedKinds(), stock = {};
+    st.cl.forEach(function (g) { stock[g] = {}; FKINDS.forEach(function (k) { stock[g][k] = FASHION.filter(function (x) { return x.g === g && x.tile === k && list.indexOf(x.id) < 0; }); }); });
+    var have = function (g, k) { return list.filter(function (id) { return ITEMS[id].g === g && ITEMS[id].tile === k; }).length; };
+    function addKind(k, n) {   // up to n of kind k, each turn to the craft with the fewest of k (so crafts share equally)
+      var c = 0;
+      while (c < n && list.length < target) {
+        var open = st.cl.filter(function (g) { return stock[g][k].length; });
+        if (!open.length) break;
+        var g = open.reduce(function (a, b) { return have(b, k) < have(a, k) ? b : a; });
+        list.push(stock[g][k].shift().id); c++;
+      }
+      return c;
     }
+    var need = target - list.length, per = Math.floor(need / kinds.length), extra = need - per * kinds.length;
+    kinds.forEach(function (k, i) { addKind(k, per + (i < extra ? 1 : 0)); });        // equal share per chosen kind
+    kinds.forEach(function (k) { addKind(k, target - list.length); });                // a short kind is covered by the others
+    var topped = kinds.indexOf("Sarees") < 0 ? addKind("Sarees", target - list.length) : 0;   // still short: sarees top up
     st.sel = list;
     var others = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && list.indexOf(x.id) < 0; }).length;
     st.fillNote = list.length < target ? "short" : "";
-    // what this Fill did, for the "Pick for me" card: per-craft breakdown, shortfall, and an undo
-    var per = {}; list.forEach(function (id) { if (st.undoSel.indexOf(id) < 0) { var g = ITEMS[id].g; per[g] = (per[g] || 0) + 1; } });
-    st.lastFill = { target: target, added: list.length - st.undoSel.length, per: per, others: others };
+    // what this Fill did, for the "Pick for me" card: per-craft and per-kind breakdown, shortfall, and an undo
+    var perG = {}, perK = {};
+    list.forEach(function (id) { if (st.undoSel.indexOf(id) < 0) { var it = ITEMS[id]; perG[it.g] = (perG[it.g] || 0) + 1; perK[it.tile] = (perK[it.tile] || 0) + 1; } });
+    st.lastFill = { target: target, added: list.length - st.undoSel.length, per: perG, kinds: perK, topped: topped, others: others };
+  }
+  // Step 3 "Build my store": pick 3–5 crafts that best supply what they chose, then fill
+  function stockOf(g, k) { return FASHION.filter(function (x) { return x.g === g && x.tile === k; }).length; }
+  function pickCrafts() {
+    var kinds = wantedKinds(), target = st.size || F_MIN, chosen = [];
+    var byKind = {}; kinds.forEach(function (k) { byKind[k] = CL.map(function (c) { return c.i; }).filter(function (g) { return stockOf(g, k) > 0; }).sort(function (a, b) { return stockOf(b, k) - stockOf(a, k); }); });
+    // enough = every chosen kind can fill its equal share (or no other craft has more of it), and at least 3 crafts
+    var share = Math.ceil(target / kinds.length);
+    var kindOk = function (k) { var have = chosen.reduce(function (s, g) { return s + stockOf(g, k); }, 0); return have >= share || !byKind[k].some(function (g) { return chosen.indexOf(g) < 0; }); };
+    var enough = function () { return chosen.length >= MIN_CL && kinds.every(kindOk); };
+    while (chosen.length < MAX_CL && !enough()) {   // take turns: best craft for each chosen kind
+      var added = false;
+      kinds.forEach(function (k) { if (chosen.length >= MAX_CL || enough() || (kindOk(k) && chosen.length)) return; var g = byKind[k].filter(function (x) { return chosen.indexOf(x) < 0; })[0]; if (g !== undefined) { chosen.push(g); added = true; } });
+      if (!added && chosen.length < MIN_CL) break;
+      if (!added) break;
+    }
+    [2, 5, 6, 9, 8].forEach(function (g) { if (chosen.length < MIN_CL && chosen.indexOf(g) < 0) chosen.push(g); });   // at least 3 (saree-rich)
+    st.cl = chosen;
+  }
+  function buildStore() {
+    st.sel = []; st.jsel = []; st.osel = []; st.tile = "All"; st.showN = 20;
+    fillFashion(st.size);
+    if (st.want.Jewelry) fill("j", J_MIN);
+    if (st.want.Beauty) st.osel = OTHER.filter(function (x) { return x.tile === "Beauty"; }).map(function (x) { return x.id; });
+    st.built = { size: st.size };
+    st.undoSel = null;   // the build is the starting point, not an undoable Fill
   }
 
   // "Pick for me" card for Fashion: one message per state, with live numbers and the next useful action
-  function sarees(k) { return k + (k === 1 ? " saree" : " sarees"); }
+  function sarees(k) { return k + (onlySarees() ? (k === 1 ? " saree" : " sarees") : (k === 1 ? " piece" : " pieces")); }
   function guideF(n) {
-    var nc = st.cl.length, saLeft = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && x.tile === "Sarees" && st.sel.indexOf(x.id) < 0; }).length;
+    var wk = wantedKinds();
+    var nc = st.cl.length, saLeft = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && (wk.indexOf(x.tile) >= 0 || x.tile === "Sarees") && st.sel.indexOf(x.id) < 0; }).length;
     var share = Math.floor(F_MIN / Math.max(1, nc)), lf = st.lastFill, cls = "", title, msg, btns, chips = "";
     var withSar = st.cl.filter(function (g) { return FASHION.some(function (x) { return x.g === g && x.tile === "Sarees" && st.sel.indexOf(x.id) < 0; }); }).length;
     var preview = function (T) {   // live preview: what this Fill will do before you tap it
@@ -869,6 +926,15 @@ body.hidepanel .panel{display:none}
     var fill50 = '<button class="gbtn" data-fill="f:50">Fill to 50' + preview(F_MIN) + '</button>', fill100 = '<button class="gbtn ol" data-fill="f:100">Fill to 100' + preview(F_MAX) + '</button>';
     var undo = "";   // Undo now lives in the bottom toast after a Fill
     if (lf && lf.added > 0) chips = '<div class="gchips">' + Object.keys(lf.per).map(function (g) { return '<span>' + CL[g].name + ' <b>+' + lf.per[g] + '</b></span>'; }).join("") + '</div>';
+    if (st.built && lf && lf.added > 0) {   // just built from the Step 3 answers
+      var mixT = Object.keys(lf.kinds).sort(function (a, b) { return (b === "Sarees") - (a === "Sarees") || lf.kinds[b] - lf.kinds[a]; }).map(function (k) { return k + " " + lf.kinds[k]; }).join(" · ");
+      var bonus = (st.jsel.length ? " + " + st.jsel.length + " Jewellery" : "") + (st.osel.length ? " + " + st.osel.length + " Beauty" : "");
+      return '<div class="guide done"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>✨ Your store is ready: ' + n + ' Fashion pieces' + bonus + '</b>' +
+        '<p>' + mixT + ', from ' + st.cl.length + ' crafts we picked for you. Untick anything you don\'t like, or add more below.</p>' + chips +
+        (lf.topped ? '<p class="topn">Only ' + (lf.added - lf.topped) + ' ' + wantedKinds().join(" / ").toLowerCase() + ' in stock, so we added ' + lf.topped + ' sarees to reach ' + lf.target + '.</p>' : '') +
+        (n < F_MAX && saLeft ? '<div class="btns">' + fill100 + '</div>' : '') +
+        '<a class="gundo" data-q="1">Change my answers</a>' + (n >= F_MIN ? nextBlock() : '') + '</div>';
+    }
     if (n >= F_MAX) {
       cls = " full"; title = "Your store is full";
       msg = n + " of " + F_MAX + " Fashion products, the free plan limit. Shoppers see a full store.<br><span class=\"vipnote\">To add more than " + F_MAX + ", you need to become a VIP member.</span>";
@@ -879,13 +945,13 @@ body.hidepanel .panel{display:none}
       var other = FASHION_TILES.filter(function (t) { return t !== "Sarees" && poolFor(t).some(function (x) { return st.sel.indexOf(x.id) < 0; }); })[0];
       btns = lf.others && other ? '<button class="gbtn" data-tile="' + other + '">Browse ' + other.toLowerCase() + '</button>' : '<button class="gbtn" data-step="clusters">Back to clusters</button>';
     } else if (lf && lf.added > 0) {
-      cls = " done"; title = "✓ Done! " + lf.added + " sarees added";
+      cls = " done"; title = "✓ Done! " + sarees(lf.added) + " added";
       msg = n >= F_MIN ? "You can launch now. " + (saLeft ? "Want a fuller store? Fill to 100 adds up to " + sarees(Math.min(F_MAX - n, saLeft)) + " more." : "")
         : "Add " + (F_MIN - n) + " more to launch.";
       btns = n < F_MAX && saLeft ? fill100 : "";
     } else if (n === 0) {
       title = "Let us pick for you";
-      msg = "We'll add sarees evenly from your " + nc + " craft" + (nc > 1 ? "s" : "") + ": about " + share + " from each for 50. Untick anything you don't like.";
+      msg = "We'll add " + (onlySarees() ? "sarees" : wk.join(", ").toLowerCase()) + " evenly from your " + nc + " craft" + (nc > 1 ? "s" : "") + ": about " + share + " from each for 50. Untick anything you don't like.";
       btns = fill50 + fill100;
     } else if (n < F_MIN) {
       title = (F_MIN - n) + " more to launch";
@@ -947,6 +1013,9 @@ body.hidepanel .panel{display:none}
   ["view", "meter", "gate", "pick", "jrule", "autoAt"].forEach(function (k) { if (q.get(k)) st[k] = q.get(k); });
   if (STEP_NAME[q.get("step")]) st.step = q.get("step");
   if (q.get("tile")) st.tile = q.get("tile");
+  var WCODE = { S: "Sarees", K: "Kurtis", D: "Dress Materials", J: "Jewelry", B: "Beauty" };   // Step 3 answers, kept in the link
+  (q.get("w") || "").split("").forEach(function (c) { if (WCODE[c]) st.want[WCODE[c]] = true; });
+  if (q.get("sz")) st.size = +q.get("sz"); if (q.get("q")) st.q = +q.get("q") || 1;
   if (q.get("cl")) setClusters(q.get("cl").split(".").map(Number).filter(function (n) { return n >= 0 && n < CL.length; }));
   if (q.get("fc")) fill("f", +q.get("fc"));
   if (q.get("jc")) fill("j", +q.get("jc"));
@@ -954,7 +1023,8 @@ body.hidepanel .panel{display:none}
   st.auto = q.get("auto") === "1"; st.adds = q.get("adds") === "1"; st.facts = q.get("facts") !== "0"; st.live = q.get("live") === "1" && canLaunch(); st.sold = Math.min(3, +q.get("sold") || 0);
   if (q.has("hidepanel")) document.body.classList.add("hidepanel");
   function syncUrl() {
-    var p = new URLSearchParams({ screen: st.screen, view: st.view, meter: st.meter, gate: st.gate, pick: st.pick, jrule: st.jrule, autoAt: st.autoAt, step: st.step, tile: st.tile,
+    var w = Object.keys(WCODE).filter(function (c) { return st.want[WCODE[c]]; }).join("");
+    var p = new URLSearchParams({ w: w, sz: st.size || "", q: st.q, screen: st.screen, view: st.view, meter: st.meter, gate: st.gate, pick: st.pick, jrule: st.jrule, autoAt: st.autoAt, step: st.step, tile: st.tile,
       cl: st.cl.join("."), fc: st.sel.length, jc: st.jsel.length, auto: st.auto ? 1 : 0, adds: st.adds ? 1 : 0, facts: st.facts ? 1 : 0, live: st.live ? 1 : 0, sold: st.sold });
     if (document.body.classList.contains("hidepanel")) p.set("hidepanel", "");
     var url = location.pathname + "?" + p.toString().replace(/hidepanel=(&|$)/, "hidepanel$1");
@@ -1069,7 +1139,7 @@ body.hidepanel .panel{display:none}
 
   // ══ Partner app (partner-ui) ══
   function progress(step, title) {
-    var S = steps(), idx = S.indexOf(step), total = PRE_STEPS + S.length, n = PRE_STEPS + idx + 1;
+    var S = steps(), idx = S.indexOf(step === "clusters" ? "ask" : step), total = PRE_STEPS + S.length, n = PRE_STEPS + idx + 1;
     return '<div class="pb"><div class="st">Step ' + n + ' of ' + total + '</div><h1>' + title + '</h1><div class="bars">' +
       Array.from({ length: total }).map(function (_, i) { return '<i class="' + (i < n ? "on" : "") + '"></i>'; }).join("") + '</div></div>';
   }
@@ -1109,7 +1179,35 @@ body.hidepanel .panel{display:none}
       '<div class="sug"><div><p>Not sure what to call your brand?<br>Get 3 ideas.</p><span class="tm">✓ trademark-checked</span></div><button type="button" class="sgb">✦ Suggest names</button></div></div>' +
       '<div class="obh" style="margin-top:20px">Your brand logo</div><div class="dlogo"><span>SM</span><i>×</i></div>' +
       '<div class="lnote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.8"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><p>We’ve added a default logo for you. Keep it, upload your own, or use AI logo generator later in Settings.</p></div>' +
-      '<button class="pbtn" data-step="clusters" style="margin-top:24px;height:40px">Create Store</button></div>';
+      '<button class="pbtn" data-step="ask" style="margin-top:24px;height:40px">Create Store</button></div>';
+  }
+  // Step 3 (new, sir 30 Nov): partners don't know crafts, so ask what they want to sell. Two quick questions.
+  var ASK = [
+    { k: "Sarees", sub: "Silk, cotton, handloom" }, { k: "Kurtis", sub: "Kurti sets and tops" }, { k: "Dress Materials", sub: "Unstitched sets" },
+    { k: "Jewelry", sub: "Bonus · 0 or 50–100", bonus: true }, { k: "Beauty", sub: "Bonus · no limit", bonus: true }
+  ];
+  function inStock(k) {
+    if (k === "Jewelry") return JEWEL.length; if (k === "Beauty") return OTHER.filter(function (x) { return x.tile === "Beauty"; }).length;
+    return FASHION.filter(function (x) { return x.tile === k; }).length;
+  }
+  function pAsk() {
+    if (st.q === 2) {
+      return progress("ask", "How full should your store be?") + '<p class="subtx">You can change this later. Free stores can have up to 100 Fashion pieces.</p>' +
+        '<div class="sizes">' + [[50, "Starter", "The minimum to launch. Quick to check."], [100, "Full store", "The free plan limit. More to shop from."]].map(function (s) {
+          var on = st.size === s[0];
+          return '<button type="button" class="szc' + (on ? " on" : "") + '" data-size="' + s[0] + '" aria-pressed="' + on + '"><b>' + s[0] + '</b><span>' + s[1] + '</span><small>' + s[2] + '</small>' + (on ? '<i class="ok">' + CHECK + '</i>' : '') + '</button>';
+        }).join("") + '</div><a class="gundo" style="margin:14px 16px 0" data-q="1">‹ Change what you sell</a>';
+    }
+    var card = function (a) {
+      var on = !!st.want[a.k];
+      return '<button type="button" class="askc' + (on ? " on" : "") + '" data-want="' + a.k + '" aria-pressed="' + on + '" style="--bg:' + (TILE_BG[a.k] || "#F5F5F5") + '">' +
+        '<span class="sv">' + icon(a.k, 28) + '</span><b>' + a.k + '</b><small>' + a.sub + '</small><em>' + inStock(a.k) + ' in stock</em>' + (on ? '<i class="ok">' + CHECK + '</i>' : '') + '</button>';
+    };
+    return progress("ask", "What do you want to sell?") + '<p class="subtx">Pick one or more. We\'ll fill your store with the best pieces for you.</p>' +
+      '<div class="askh"><span class="newtag" style="position:static;display:inline-block;margin-right:6px">NEW SCREEN</span>Fashion · pick at least one</div>' +
+      '<div class="askg">' + ASK.filter(function (a) { return !a.bonus; }).map(card).join("") + '</div>' +
+      '<div class="askh">Bonus · optional</div><div class="askg">' + ASK.filter(function (a) { return a.bonus; }).map(card).join("") + '</div>' +
+      '<a class="gundo" style="margin:16px 16px 0" data-step="clusters">Know your crafts? Choose them yourself ›</a>';
   }
   function sareeLabel(g) {
     if (sareesIn(g)) return sareesIn(g) + " sarees";
@@ -1166,7 +1264,7 @@ body.hidepanel .panel{display:none}
       '<span class="prow"><span><small>MRP</small><b>' + money(x.mrp, 1) + '</b></span><span><small>B2B Price</small><b>' + money(b2b, 1) + '</b></span><span><small>Margin</small><b>20%</b></span><span><small>Margin Amount</small><b>' + money(x.mrp - b2b, 1) + '</b></span></span></button>';
   }
   function pProducts() {
-    if (st.cl.length < MIN_CL) return progress("products", "Review Products") + '<p class="subtx">Pick at least ' + MIN_CL + ' craft clusters first.</p><div style="padding:16px"><button class="pbtn" data-step="clusters">Pick clusters</button></div>';
+    if (st.cl.length < MIN_CL) return progress("products", "Review Products") + '<p class="subtx">Tell us what you want to sell first, and we\'ll build your store.</p><div style="padding:16px"><button class="pbtn" data-q="1">What do you want to sell?</button></div>';
     var bonus = st.tile === "Jewelry" || st.tile === "Beauty" || st.tile === "Others";
     var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + (bonus && jewelOpen() ? bonusStrip() : "") + meters() +
       (st.tile !== "Jewelry" && st.tile !== "Beauty" && st.tile !== "Others" ? mixLine() : "");
@@ -1294,13 +1392,18 @@ body.hidepanel .panel{display:none}
       return '<div' + (x[2] ? ' data-step="' + x[2] + '" role="button" tabindex="0"' : "") + '><span class="' + (on ? "on" : "") + '"><img src="' + NAV + x[1] + '" alt=""></span><p class="' + (on ? "on" : "") + '">' + x[0] + '</p></div>'; }).join("") + '</div>';
   }
   function factView() {
-    var f = FACTS[st.fact.i % FACTS.length], c = CL[f[1]];
+    var f = st.fact.custom || FACTS[st.fact.i % FACTS.length], c = CL[f[1]];
     return '<button class="fact" id="fact" style="--d:' + st.fact.ms + 'ms" aria-live="polite"><span class="newtag" style="top:14px;right:16px">NEW</span><img class="ph" src="' + img(c.img, 600) + '" alt="">' +
-      '<div class="k">Did you know?</div><div class="f">' + f[0] + '</div><div class="ld"><span class="dots"><i></i><i></i><i></i></span>' + st.fact.msg + '</div><div class="bar"><i></i></div><div class="skip">Tap to skip</div></button>';
+      '<div class="k">' + (f[2] || "Did you know?") + '</div><div class="f">' + f[0] + '</div><div class="ld"><span class="dots"><i></i><i></i><i></i></span>' + st.fact.msg + '</div><div class="bar"><i></i></div><div class="skip">Tap to skip</div></button>';
   }
   function bar(step) {
     if (step === "dash" || step === "settings") return bnav();
     if (step === "keepfull" || step === "profile" || step === "store") return "";   // buttons sit in the page, like today   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
+    if (step === "ask") {
+      var fk = FKINDS.filter(function (k) { return st.want[k]; }), all = fk.concat(["Jewelry", "Beauty"].filter(function (k) { return st.want[k]; }));
+      if (st.q === 2) return '<div class="pbar"><div class="ttl">' + all.join(" · ") + (st.size ? " · " + st.size + " pieces" : "") + '</div><button class="pbtn" id="build"' + (st.size ? "" : " disabled") + '>Build my store</button></div>';
+      return '<div class="pbar"><div class="ttl' + (fk.length ? "" : " warn") + '">' + (fk.length ? all.join(" · ") : "Pick Sarees, Kurtis or Dress Materials to continue") + '</div><button class="pbtn" data-q="2"' + (fk.length ? "" : " disabled") + '>Next</button></div>';
+    }
     if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length >= MIN_CL ? st.cl.length + " of 5 clusters picked · " + st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0) + " sarees"
       : st.cl.length ? st.cl.length + " picked · pick " + (MIN_CL - st.cl.length) + " more (min " + MIN_CL + ")" : "Pick " + MIN_CL + " to 5 clusters to continue") +
       '</div><button class="pbtn" data-step="products"' + (st.cl.length >= MIN_CL ? "" : " disabled") + '>Continue</button></div>';
@@ -1346,7 +1449,7 @@ body.hidepanel .panel{display:none}
     if (st.step === "auto" && st.autoAt === "b") st.step = "products";
     if ((st.step === "dash" || st.step === "settings" || st.step === "keepfull") && !st.live) st.step = "products";
     if (st.tile !== "All" && st.tile !== "Jewelry" && !poolFor(st.tile).length) st.tile = "All";
-    var body = { profile: pProfile, store: pStore, clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings, keepfull: pKeepFull }[st.step]();
+    var body = { profile: pProfile, store: pStore, ask: pAsk, clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings, keepfull: pKeepFull }[st.step]();
     $("#partner").innerHTML = '<div class="pscroll' + (st.live && /^(dash|settings|keepfull)$/.test(st.step) ? " dsh" : /^(profile|store)$/.test(st.step) ? " obg" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
     var fb = $(".pbar") || $(".bnav"), pad = (fb ? fb.offsetHeight : 0) + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
@@ -1480,10 +1583,10 @@ body.hidepanel .panel{display:none}
   var factN = 0, factT = null, newN = 0;
   // Time to read a fact: ~0.2 s per word + 0.8 s to notice it, kept between 2.8 s and 4.5 s (12 words ≈ 3.2 s). "Tap to skip" stays.
   function readMs(text) { return Math.max(2800, Math.min(4500, text.split(/\s+/).length * 200 + 800)); }
-  function withFact(msg, done) {
+  function withFact(msg, done, custom) {
     if (!st.facts) { done(); return; }
-    var i = factN++, ms = readMs(FACTS[i % FACTS.length][0]);
-    st.fact = { i: i, msg: msg, done: done, ms: ms }; st.sheet = false; renderPartner(true);
+    var i = factN++, ms = readMs(custom ? custom[0] : FACTS[i % FACTS.length][0]);
+    st.fact = { i: i, msg: msg, done: done, ms: ms, custom: custom }; st.sheet = false; renderPartner(true);
     factT = setTimeout(endFact, ms);
   }
   function endFact() { if (!st.fact) return; clearTimeout(factT); var d = st.fact.done; st.fact = null; d(); }
@@ -1515,7 +1618,7 @@ body.hidepanel .panel{display:none}
     var n = +b.dataset.pre;
     st.sel = []; st.jsel = []; st.osel = []; st.live = false; st.sold = 0; st.sheet = false; st.arrived = 0; arrBase = null;
     st.lastFill = null; st.undoSel = null; st.fillNote = ""; st.tile = "All"; st.showN = 20;
-    if (n === 0) { st.cl = []; st.step = "clusters"; all(); return; }   // New store: nothing pre-selected, the partner picks clusters
+    if (n === 0) { st.cl = []; st.want = {}; st.size = 0; st.q = 1; st.built = null; st.step = "ask"; all(); return; }   // New store: nothing pre-selected, Step 3 questions
     // Other presets keep the partner's clusters; add saree-rich ones only if needed (under 3, or not enough sarees for n)
     var sar = function () { return st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0); };
     [2, 5, 6, 9, 8].forEach(function (g) { if (st.cl.length < MAX_CL && st.cl.indexOf(g) < 0 && (st.cl.length < MIN_CL || sar() < n)) st.cl.push(g); });
@@ -1545,15 +1648,27 @@ body.hidepanel .panel{display:none}
   $("#partner").addEventListener("change", function (e) { if (e.target.id === "auto" || e.target.id === "adds") { st[e.target.id] = e.target.checked; all(true); } });
   $("#partner").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-all],[role=button][data-step]")) { e.preventDefault(); e.target.click(); } });
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-undo],[data-vip],[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
+    var t = e.target.closest("[data-want],[data-q],[data-size],#build,[data-undo],[data-vip],[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
     if (!t || t.disabled) return;
     if (t.id === "fact") { endFact(); return; }
+    if (t.dataset.want) { st.want[t.dataset.want] = !st.want[t.dataset.want]; renderPartner(true); syncUrl(); return; }
+    if (t.dataset.q) { st.q = +t.dataset.q; st.step = "ask"; renderPartner(); syncUrl(); return; }
+    if (t.dataset.size) { st.size = +t.dataset.size; renderPartner(true); syncUrl(); return; }
+    if (t.id === "build") {
+      pickCrafts();   // decide the crafts first, so the loader can tell their story
+      var and = function (a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0]; };
+      var names = st.cl.map(function (g) { return CL[g].name; });
+      var states = st.cl.map(function (g) { return CL[g].place.split(", ").pop(); }).filter(function (s, i, a) { return a.indexOf(s) === i; });
+      var story = ["Your " + and(wantedKinds().map(function (k) { return k.toLowerCase(); })) + " will come from " + and(names) + ": crafts from " + and(states) + ".", st.cl[0], "Your crafts"];
+      withFact("Building your store…", function () { buildStore(); st.step = "products"; all(); }, story);
+      return;
+    }
     if (t.dataset.info) { e.preventDefault(); st.info = t.dataset.info; renderPartner(true); return; }
     if (t.id === "scrim" || t.id === "infook") { st.sheet = false; st.info = null; renderPartner(true); return; }
     if (t.dataset.tg) { st[t.dataset.tg] = !st[t.dataset.tg]; all(true); return; }
     if (t.dataset.step) {
       var s = t.dataset.step;
-      if (st.step === "store" && s === "clusters") withFact("Creating your store…", function () { go(s); });
+      if (st.step === "store" && s === "ask") withFact("Creating your store…", function () { go(s); });
       else if (st.step === "clusters" && s === "products") withFact("Finding pieces from your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + "…", function () { go(s); });
       else go(s);
       return;
@@ -1573,7 +1688,7 @@ body.hidepanel .panel{display:none}
     if (t.dataset.pick) {
       var it = ITEMS[t.dataset.pick], list = listOf(it), k = list.indexOf(it.id);
       if (k >= 0) list.splice(k, 1); else list.push(it.id);
-      st.lastFill = null; st.fillNote = ""; st.undoSel = null;   // hand-picking: the card goes back to showing live counts
+      st.lastFill = null; st.fillNote = ""; st.undoSel = null; st.built = null;   // hand-picking: the card goes back to showing live counts
       all(true); return;
     }
     if (t.dataset.undo) { st.sel = st.undoSel || []; st.undoSel = null; st.lastFill = null; st.fillNote = ""; all(true); flash(".fcm"); return; }
@@ -1584,7 +1699,7 @@ body.hidepanel .panel{display:none}
       if (!allOn) pool.forEach(function (x) { st.osel.push(x.id); });
       all(true); return;
     }
-    if (t.dataset.fill) { var p = t.dataset.fill.split(":"); withFact("Picking " + p[1] + " pieces for you…", function () { var before = st.sel.length; fill(p[0], +p[1]); all(true); if (p[0] === "f") afterFill(before); else flash(".fcm"); }); return; }
+    if (t.dataset.fill) { var p = t.dataset.fill.split(":"); withFact("Picking " + p[1] + " pieces for you…", function () { var before = st.sel.length; st.built = null; fill(p[0], +p[1]); all(true); if (p[0] === "f") afterFill(before); else flash(".fcm"); }); return; }
     if (t.dataset.more) { st.showN += 20; renderPartner(true); }
   });
 
