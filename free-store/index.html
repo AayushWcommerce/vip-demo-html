@@ -965,8 +965,14 @@ body.hidepanel .panel{display:none}
   var SOLD_AT = [0, 2, 3];
   function replacementFor(it, used) {
     var taken = function (x) { return st.sel.indexOf(x.id) >= 0 || used.indexOf(x.id) >= 0; };
+    // Auto-Stock (Aayush, 30 Nov): same cluster + same category first; if none left, the same category from another
+    // of the partner's picked clusters (in pick order). Nothing similar anywhere → the piece stays "Out of stock".
     var pool = FASHION.filter(function (x) { return x.g === it.g && x.ccat === it.ccat && !taken(x); });
-    if (!pool.length) pool = FASHION.filter(function (x) { return x.g === it.g && !taken(x); });
+    if (!pool.length) {
+      var others = st.cl.filter(function (g) { return g !== it.g; });
+      pool = FASHION.filter(function (x) { return others.indexOf(x.g) >= 0 && x.ccat === it.ccat && !taken(x); })
+        .sort(function (a, b) { return others.indexOf(a.g) - others.indexOf(b.g); });
+    }
     return pool[0];
   }
   function phoneSale() {
@@ -1120,7 +1126,7 @@ body.hidepanel .panel{display:none}
   function autoBox(mini) {
     return '<div class="astk' + (mini ? " mini" : "") + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><div class="hrow"><label><input type="checkbox" id="auto"' + (st.auto ? " checked" : "") + '><span class="cbx' + (st.auto ? " on" : "") + '">' + (st.auto ? CHECK : "") + '</span><span class="h">Auto stock your storefront?</span></label>' + ibtn("auto") + '</div>' +
       '<p class="why">When a product sells out, we add a similar one from your craft clusters in its place, so your store never looks empty or broken.</p>' +
-      (mini ? "" : '<ul><li>Same cluster and category as the piece that sold</li><li>Counts within your 100</li><li>Remove any auto-added product anytime</li><li>Turn it off anytime from your dashboard</li></ul>' +
+      (mini ? "" : '<ul><li>Same cluster and category as the piece that sold (or the same category from your other clusters)</li><li>Counts within your 100</li><li>Remove any auto-added product anytime</li><li>Turn it off anytime from your dashboard</li></ul>' +
         '<p class="consent">By ticking this, you allow Wcommerce to add products to your store on your behalf.</p>' +
         '<div class="ba"><div class="x"><b style="font-weight:500">Off</b><span class="g"><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i></i></span>Out of stock gaps</div>' +
         '<div class="y"><b style="font-weight:500">On</b><span class="g"><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i></i></span>Gaps filled</div></div>') + '</div>';
@@ -1135,7 +1141,7 @@ body.hidepanel .panel{display:none}
   }
   function ibtn(k) { return '<button type="button" class="ib" data-info="' + k + '" aria-label="How it works">ⓘ</button>'; }
   var INFO = {
-    auto: ["Auto-Stock: how it works", ["A shopper buys a piece and it sells out.", "Within the day, we add a similar piece from the same craft cluster and category.", "Your product count stays the same, so the store never shows gaps.", "You get a notification, and can remove the new piece anytime."],
+    auto: ["Auto-Stock: how it works", ["A shopper buys a piece and it sells out.", "Within the day, we add a similar piece from the same craft cluster and category.", "If that cluster has none left, we take the same category from your other clusters.", "Your product count stays the same, so the store never shows gaps.", "You get a notification, and can remove the new piece anytime."],
       "Example: your Dharmavaram silk saree sells. Another Dharmavaram saree takes its place."],
     adds: ["New arrivals: how it works", ["Artisans in your craft clusters add new pieces every week.", "We add them to your store, newest first, until you have 100 Fashion products.", "At 100 we stop. Going VIP removes the limit.", "Untick anything you don't want; it won't come back."],
       "Example: you launch with 60. Over the next weeks, 40 new pieces are added and your store grows to 100."]
@@ -1174,7 +1180,7 @@ body.hidepanel .panel{display:none}
     return '<div class="th"><button class="bk" data-step="settings" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10.78 19.03a.75.75 0 0 1-1.06 0l-6.25-6.25a.75.75 0 0 1 0-1.06l6.25-6.25a.75.75 0 1 1 1.06 1.06L5.81 11.5h14.44a.75.75 0 0 1 0 1.5H5.81l4.97 4.97a.75.75 0 0 1 0 1.06z"/></svg></button><h1>Keep my store full</h1></div>' +
       '<div class="csx"><p class="intro">Your free store can have up to 100 Fashion products. Choose what we do for you when a piece sells out or new pieces come in from your craft clusters.</p>' +
       '<div class="stat' + (full ? "" : " off") + '">' + n + ' of 100 products in your store' + (full ? " · full" : "") + '</div>' +
-      card("auto", "Auto-Stock", st.auto, "When a piece sells out, we add a similar one from the same craft cluster and category.") +
+      card("auto", "Auto-Stock", st.auto, "When a piece sells out, we add a similar one from the same craft cluster and category, or from your other clusters if that one has none left.") +
       card("adds", "Add new arrivals", st.adds, full ? "Paused: you have 100 products, the free plan limit." : "New pieces from " + st.cl.map(function (g) { return CL[g].name; }).join(", ") + " are added until you have 100. " + (F_MAX - n) + " to go.") +
       '<p class="intro" style="margin-top:12px">By turning these on, you allow Wcommerce to add products to your store on your behalf. Remove any added product anytime.</p></div>';
   }
