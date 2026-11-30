@@ -389,6 +389,17 @@ body.hidepanel .panel{display:none}
 .szc.on{border-color:#4862EE;background:#F4F5FF}
 .topn{margin-top:6px!important;color:#B45309!important}
 .vipnote{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;color:#4862EE}
+/* dashboard tour (copied from the live Joyride CustomTooltip) */
+.tour{position:absolute;inset:0;z-index:30;overflow:hidden}
+.tspot{position:absolute;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.8);transition:all .3s ease;pointer-events:none}
+.ttip{position:absolute;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#DAE0FC;border-radius:12px;padding:16px;box-shadow:0 10px 15px rgba(0,0,0,.1);border:1px solid #E5E7EB;animation:sup .25s ease}
+.ttip.up{transform:translateY(-100%)}
+.ttip.up{animation:none}
+.ttx{font-size:16px;font-weight:300;line-height:1.25;color:#000;max-width:224px}
+.ttx small{display:block;margin-top:6px;font-size:11px;color:#4B5563}
+.tok{flex:none;padding:8px 16px;font-size:14px;font-weight:300;border:0;border-radius:8px;background:#4862EE;color:#fff;font-family:inherit;cursor:pointer}
+.tarr{position:absolute;top:-8px;width:16px;height:16px;background:#DAE0FC;transform:rotate(45deg);border-left:1px solid #E5E7EB;border-top:1px solid #E5E7EB}
+.ttip.up .tarr{top:auto;bottom:-8px;border:0;border-right:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB}
 /* "Complete your setup" (copied from partner-ui NewChecklist.jsx / SetupSteps) */
 .sup{position:relative;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05);outline:1px solid rgba(99,102,241,.1);outline-offset:-1px;margin:12px 0 8px;overflow:hidden}
 .sup .hd2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:linear-gradient(to bottom left,rgba(99,102,241,.2),rgba(99,102,241,.3))}
@@ -639,6 +650,13 @@ body.hidepanel .panel{display:none}
         <button data-arr="0">Reset<span>Back to launch count</span></button>
       </div>
       <span class="note" id="arrnote"></span>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">Dashboard tour (first visit)</div>
+      <div class="pos g2" id="tourbox">
+        <button data-tour="1">Play tour<span>Spotlight, 5 tips</span></button>
+      </div>
+      <span class="note" id="tournote">Plays once after launch. Same look as the live app's first-login tour.</span>
     </div>
     <div class="pcard">
       <div class="eyebrow">"Did you know?" loaders</div>
@@ -1393,7 +1411,7 @@ body.hidepanel .panel{display:none}
       card("adds", "Add new arrivals", st.adds, full ? "Paused: you have 100 products, the free plan limit." : "New pieces of what you sell (" + wantedKinds().join(", ").toLowerCase() + ") are added until you have 100. " + (F_MAX - n) + " to go.") +
       '<p class="intro" style="margin-top:12px">By turning these on, you allow Wcommerce to add products to your store on your behalf. Remove any added product anytime.</p></div>';
   }
-  // "Complete your setup" (new for free stores, look copied from NewChecklist.jsx): steps tick off as the partner acts
+  // (Replaced by the spotlight tour below, Aayush 30 Nov. Kept unused for reference.)
   var RING = 2 * Math.PI * 18;
   function setupSteps() {
     var n = st.sel.length;
@@ -1432,7 +1450,7 @@ body.hidepanel .panel{display:none}
     function sc(ico, bg, title, sub) { return '<div class="scard"><span class="ico" style="background:' + bg + '">' + ico + '</span><b>' + title + '</b><small>' + sub + '</small></div>'; }
     var mine = st.sel.length + st.jsel.length + st.osel.length;
     var avail = poolFor("All").filter(function (x) { return listOf(x).indexOf(x.id) < 0; }).length;
-    var h = hdr(true) + '<div class="dpx">' + setupCard();
+    var h = hdr(true) + '<div class="dpx"><div style="height:12px"></div>';
     h += qw(I.play, "#1F2029", "Download the Wcommerce app", "Sell on the go - 10K+ downloads - 4.6 stars");
     h += qw(I.wa, "#25D366", "Join the Brand Academy on WhatsApp", "Daily tips - peer community - new-product alerts");
     h += '<div class="shd"><b>Shortcuts</b></div><div class="sgrid">' + sc(I.users, "#4862EE", "Contact Customers", "Reach your customer list on WhatsApp") + sc(I.tag, "#FC7750", "Store Discounts", "Run promos and coupons") +
@@ -1633,11 +1651,45 @@ body.hidepanel .panel{display:none}
     o.onclick = function (e) {
       var b = e.target.closest("[data-ls]"); if (!b) return;
       var a = b.dataset.ls;
-      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); dashArrive(); snack("🎉 Your store is live: " + totalNow() + " products", false); return; }
+      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); dashArrive(); snack("🎉 Your store is live: " + totalNow() + " products", false); if (!st.toured) setTimeout(startTour, calm ? 0 : 1100); return; }
       if (a === "copy") { try { navigator.clipboard.writeText("https://" + link); } catch (x) {} b.textContent = "Copied"; return; }
       if (a === "share") { b.textContent = "Opens WhatsApp in the app"; return; }
       if (a === "view") { st.screen = "home"; renderPhone(); var p = $("#phone"); if (p) { p.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); } b.textContent = "See the phone ←"; }
     };
+  }
+  // Dashboard tour (new): spotlight + tooltip, same look as the live app's Joyride tour (PartnerDashboard.jsx CustomTooltip:
+  // #DAE0FC tooltip, "Okay" #4862EE, overlay rgba(0,0,0,.8), spotlight radius 8). Plays once after launch; "Play tour" in the panel.
+  var TOUR = [
+    [".hd .ic:nth-of-type(3)", "Click to share your store link with your customers."],
+    [".dpx > .fcm", "Your free store can have 100 Fashion products. Add more anytime."],
+    ['.qw[data-step="keepfull"]', "Auto-Stock and New arrivals keep your store full. Change them here."],
+    ['.bnav [data-step="products"]', "Add or remove products here."],
+    [".bnav > div:nth-child(4)", "Your orders show up here."]
+  ];
+  function startTour() {
+    if (st.step !== "dash") { st.step = "dash"; renderPartner(); }
+    tourStep(0);
+  }
+  function tourStep(i) {
+    var old = $("#partner .tour"); if (old) old.remove();
+    if (i >= TOUR.length) { st.toured = true; return; }
+    var p = $("#partner"), el = p.querySelector(TOUR[i][0]);
+    if (!el) { tourStep(i + 1); return; }
+    var sc = $("#pscroll");
+    if (sc.contains(el)) {   // bring the target into the middle of the partner screen
+      var er = el.getBoundingClientRect(), srt = sc.getBoundingClientRect();
+      sc.scrollTop += (er.top - srt.top) - (sc.clientHeight / 2 - er.height / 2);
+    }
+    var pr = p.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 4;
+    var x = r.left - pr.left - pad, y = r.top - pr.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+    var below = y + h + 150 < p.clientHeight, tipTop = below ? y + h + 12 : y - 12;
+    var t = document.createElement("div"); t.className = "tour";
+    t.innerHTML = '<div class="tspot" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"></div>' +
+      '<div class="ttip' + (below ? "" : " up") + '" style="top:' + tipTop + 'px"><span class="tarr" style="left:' + Math.max(18, Math.min(p.clientWidth - 34, x + w / 2 - 16)) + 'px"></span>' +
+      '<div class="ttx">' + TOUR[i][1] + '<small>' + (i + 1) + ' of ' + TOUR.length + '</small></div><button type="button" class="tok">Okay</button></div>' +
+      '<span class="newtag" style="top:10px;right:12px;z-index:31">NEW</span>';
+    t.querySelector(".tok").onclick = function () { tourStep(i + 1); };
+    p.appendChild(t);
   }
   // Dashboard motion: the setup ring moves from its old % to the new one; on arrival the counts and limit bar run up
   function ringPct() { var r = $("#partner .ring"); return r ? +r.dataset.pct : 0; }
@@ -1737,6 +1789,11 @@ body.hidepanel .panel{display:none}
     if (b.dataset.arr === "0") { if (arrBase) { st.sel = arrBase.slice(); } arrBase = null; st.arrived = 0; }
     else { if (!arrBase) arrBase = st.sel.slice(); st.arrived += arrive(10); }
     st.step = "dash"; st.screen = "home"; all();
+  });
+  $("#tourbox").addEventListener("click", function (e) {
+    if (!e.target.closest("button")) return;
+    if (!st.live) { $("#tournote").textContent = "Launch the store first, then play the tour."; return; }
+    $("#partner").scrollIntoView({ behavior: "smooth", block: "center" }); startTour();
   });
   $("#factsw").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st.facts = b.dataset.fx === "1"; all(true); });
   $("#s-prev").onclick = function () { st.screen = SORDER[(SORDER.indexOf(st.screen) + SORDER.length - 1) % SORDER.length]; all(true); };
