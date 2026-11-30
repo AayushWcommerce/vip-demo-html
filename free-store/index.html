@@ -725,8 +725,8 @@ body.hidepanel .panel{display:none}
   function jewelOpen() { return st.sel.length >= F_MIN; }
   function jewelOk() { return st.jsel.length === 0 || st.jsel.length >= J_MIN; }
   function jewelShown() { return st.jrule === "b" ? st.jsel.length >= J_MIN : true; }
-  // Rules (Aayush, 30 Nov): each picked craft needs 5+ pieces (or all it has); a kind is only auto-added if it reaches 6+.
-  var CRAFT_MIN = 5, KIND_MIN = 6;
+  // Rule (Aayush, 30 Nov): each picked craft needs 5+ pieces (or all it has) to launch.
+  var CRAFT_MIN = 5;
   function inCraft(g) { return st.sel.filter(function (id) { return ITEMS[id].g === g; }).length; }
   function craftShort() {
     return st.cl.map(function (g) {
@@ -747,48 +747,27 @@ body.hidepanel .panel{display:none}
   var STEP_NAME = { profile: "Profile", store: "Store", clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
   var PRE_STEPS = 0;   // Steps 1 (profile) and 2 (store) are now shown too: copies of today's screens, unchanged
 
-  // Fill for Fashion: crafts take turns (fair share); inside a craft, kinds follow what that craft makes, sarees first and
-  // weighted up; any kind that would end with fewer than 6 in the store is skipped and the slots go to the others.
+  // Fill (Aayush, 30 Nov, simple rule): SAREES ONLY, an equal share from each picked cluster. Each turn goes to the
+  // cluster with the fewest sarees in the store that still has stock, so a cluster that runs short is made up by the others.
+  // Kurtis and other kinds: no rule, partners add them by hand.
   function fillFashion(target) {
     target = Math.min(target, F_MAX);
-    var base = st.sel.slice(), banned = {}, reserve = {}, list = base;
-    var inMine = function (t) { return FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && x.tile === t; }).length; };
-    for (var pass = 0; pass < 8; pass++) {
-      list = base.slice();
-      Object.keys(reserve).forEach(function (k) {   // a kind that can reach 6 gets topped up to 6 first
-        var need = reserve[k] - list.filter(function (id) { return ITEMS[id].tile === k; }).length, byG = {}, j = 0;
-        st.cl.forEach(function (g) { byG[g] = FASHION.filter(function (x) { return x.g === g && x.tile === k && list.indexOf(x.id) < 0; }); });
-        while (need > 0 && list.length < target && st.cl.some(function (g) { return byG[g].length; })) {
-          var a = byG[st.cl[j++ % st.cl.length]]; if (a.length) { list.push(a.shift().id); need--; }
-        }
-      });
-      var queues = {};
-      st.cl.forEach(function (g) {
-        var items = FASHION.filter(function (x) { return x.g === g && list.indexOf(x.id) < 0 && !banned[x.tile]; });
-        var byKind = {}; items.forEach(function (x) { (byKind[x.tile] = byKind[x.tile] || []).push(x); });
-        var kinds = Object.keys(byKind), w = {}, cur = {}, total = 0, q = [];
-        kinds.forEach(function (k) { w[k] = byKind[k].length * (k === "Sarees" ? 1.5 : 1); cur[k] = 0; total += w[k]; });
-        for (var n = 0; n < items.length; n++) {   // smooth weighted turns: S, S, K, S, D, ... sarees first and most often
-          var best = null;
-          kinds.forEach(function (k) { if (!byKind[k].length) return; cur[k] += w[k]; if (best === null || cur[k] > cur[best] || (cur[k] === cur[best] && k === "Sarees")) best = k; });
-          if (best === null) break;
-          cur[best] -= total; q.push(byKind[best].shift());
-        }
-        queues[g] = q;
-      });
-      var i = 0;
-      while (list.length < target && st.cl.some(function (g) { return queues[g].length; })) {
-        var qq = queues[st.cl[i % st.cl.length]]; i++;
-        if (qq.length) list.push(qq.shift().id);
-      }
-      var cnt = {}; list.forEach(function (id) { var t = ITEMS[id].tile; cnt[t] = (cnt[t] || 0) + 1; });
-      var bad = Object.keys(cnt).filter(function (t) { return cnt[t] < KIND_MIN && list.some(function (id) { return base.indexOf(id) < 0 && ITEMS[id].tile === t; }); });
-      if (!bad.length) break;
-      bad.forEach(function (t) { if (inMine(t) >= KIND_MIN && !reserve[t]) reserve[t] = KIND_MIN; else banned[t] = true; });
+    var list = st.sel.slice();
+    var stock = {}, have = {};
+    st.cl.forEach(function (g) {
+      stock[g] = FASHION.filter(function (x) { return x.g === g && x.tile === "Sarees" && list.indexOf(x.id) < 0; });
+      have[g] = list.filter(function (id) { return ITEMS[id].g === g && ITEMS[id].tile === "Sarees"; }).length;
+    });
+    while (list.length < target) {
+      var open = st.cl.filter(function (g) { return stock[g].length; });
+      if (!open.length) break;
+      var g = open.reduce(function (a, b) { return have[b] < have[a] ? b : a; });   // ties: the first-picked cluster
+      list.push(stock[g].shift().id); have[g]++;
     }
     st.sel = list;
-    st.fillNote = list.length < target ? "Filled " + list.length + ", not " + target + ": the other categories in your crafts have fewer than " + KIND_MIN + " pieces." : "";
+    st.fillNote = list.length < target ? "Filled " + list.length + ", not " + target + ": your clusters have no more sarees. Add kurtis and other pieces by hand." : "";
   }
+
   function mixLine() {
     var cnt = {}; st.sel.forEach(function (id) { var t = ITEMS[id].tile; cnt[t] = (cnt[t] || 0) + 1; });
     var ks = Object.keys(cnt).sort(function (a, b) { return (b === "Sarees") - (a === "Sarees") || cnt[b] - cnt[a]; });
@@ -1040,7 +1019,7 @@ body.hidepanel .panel{display:none}
     if (t !== "Beauty" && t !== "Others") {
       var k = t === "Jewelry" ? "j" : "f", n = k === "f" ? st.sel.length : st.jsel.length;
       h += '<div class="guide"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>Pick for me</b><p>' +
-        (k === "f" ? "A fair share from each of your " + st.cl.length + " craft" + (st.cl.length > 1 ? "s" : "") + ", sarees first. Small categories are added only if they get 6+ pieces. Untick anything you don't want."
+        (k === "f" ? "Adds sarees only, an equal share from each of your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + ". If one runs short, the others make up the rest. Add kurtis and more by hand."
           : "Pieces that pair with your sarees and kurtas. Add 50 to 100.") + '</p>' +
         (k === "f" && st.fillNote ? '<p style="margin-top:6px;color:#B45309">' + st.fillNote + '</p>' : '') + '<div class="btns"><button class="gbtn" data-fill="' + k + ':50"' + (n >= 50 ? " disabled" : "") + '>Fill to 50</button><button class="gbtn ol" data-fill="' + k + ':100"' + (n >= 100 ? " disabled" : "") + '>Fill to 100</button></div></div>';
     }
