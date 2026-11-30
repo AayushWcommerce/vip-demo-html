@@ -1035,7 +1035,7 @@ body.hidepanel .panel{display:none}
     return '<div class="hd"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>By Satish Madiraju</small></div>' + (dash ? lang + bell + share : (pen + share).replace(/class="ic"/g, 'class="ic big"')) + '</div>';
   }
   function bnav() {
-    var I = [["Home", "active_home.png", "dash"], ["Products", "products.png"], ["Insights", "insights.svg"], ["Orders", "ordersicon.png"], ["Settings", "settings.png", "settings"]];
+    var I = [["Home", "active_home.png", "dash"], ["Products", "products.png", "products"], ["Insights", "insights.svg"], ["Orders", "ordersicon.png"], ["Settings", "settings.png", "settings"]];
     return '<div class="bnav">' + I.map(function (x) { var on = x[2] === st.step;
       return '<div' + (x[2] ? ' data-step="' + x[2] + '" role="button" tabindex="0"' : "") + '><span class="' + (on ? "on" : "") + '"><img src="' + NAV + x[1] + '" alt=""></span><p class="' + (on ? "on" : "") + '">' + x[0] + '</p></div>'; }).join("") + '</div>';
   }
