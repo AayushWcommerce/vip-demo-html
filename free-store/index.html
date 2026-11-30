@@ -327,6 +327,26 @@ body.hidepanel .panel{display:none}
 .nin span{font-size:14px;font-weight:300;color:#859BAB}
 .nin .ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#17C964;font-size:14px;border:1.5px solid #17C964;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:10px}
 .nin .cnt{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;color:#6B7280}
+.pscroll.obg{background:#ECEFF2}
+.nin.e{box-shadow:none;padding:8px 12px}
+.nin em{font-style:normal;font-size:16px;font-weight:300;color:#668091}
+.gst{display:block;font-size:12px;font-weight:500;color:#4862EE;margin-bottom:12px;cursor:pointer}
+.esig{margin-top:16px}
+.esig b{display:block;font-size:14px;font-weight:400;color:#7C8590}
+.esig p{margin:4px 0 10px;font-size:13px;color:#545454}
+.esig .pad{height:80px;background:#fff;border:.67px solid #E5E7EB;border-radius:8px}
+.bncard{background:#fff;border-radius:14px;box-shadow:0 -1px 2px rgba(0,0,0,.04)}
+.bncard .nin{margin:0;padding-right:48px}
+.bncard .nin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 14px}
+.sug p{margin:0 0 4px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:12px;line-height:1.35;color:#1F212E}
+.sug .tm{display:inline-block;background:rgba(85,199,81,.1);color:#55C751;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:500}
+.sgb{background:#4862EE;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:400 12px inherit;font-family:inherit;white-space:nowrap}
+.dlogo{position:relative;width:96px;height:96px;border-radius:18px;background:#1E8E5A;display:grid;place-items:center;color:#fff;font-size:40px;font-weight:400}
+.dlogo i{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:#F31260;border:2px solid #fff;font-style:normal;font-size:16px;display:grid;place-items:center;line-height:1}
+.lnote{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:0 4px}
+.lnote svg{flex:none;margin-top:2px}
+.lnote p{margin:0;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:13px;font-weight:300;line-height:1.4;color:#545454}
 .logo{display:flex;gap:14px;align-items:flex-start}
 .logo img{width:96px;height:96px;border-radius:18px;object-fit:cover;flex:none;background:#1B1E33}
 .logo p{margin:0;font-size:13px;line-height:1.5;color:#668091}
@@ -878,15 +898,21 @@ body.hidepanel .panel{display:none}
     opts = opts || {};
     return '<div class="nin' + (opts.grey ? " grey" : "") + '"><small>' + label + '</small><span>' + value + '</span>' + (opts.end || '<i class="ok">✓</i>') + '</div>';
   }
+  // Step 1 as seen live on dev-partner /create-profile (30 Nov, new account): name, address, e-signature, Confirm
   function pProfile() {
-    return progress("profile", "Create a Profile") + '<div class="ob">' +
-      nin("First Name", "Satish") + nin("Last Name", "Madiraju") + nin("Mobile Number", "+91 98765 43210", { grey: true }) +
-      '<button class="pbtn" data-step="store" style="margin-top:24px;height:40px">Create Profile</button></div>';
+    var f = function (l, ph) { return '<div class="nin e">' + (ph ? '<small>' + l + '</small><span>' + ph + '</span>' : '<em>' + l + '</em>') + '</div>'; };
+    return progress("profile", "Create a Profile") + '<div class="ob" style="padding-top:12px"><a class="gst">Need help with GST?</a>' +
+      f("First Name") + f("Last Name") + f("Shop/Door no") + f("Area, Street") + f("Landmark", "E.g. near Apollo Hospital") + f("Pincode") + f("City") + f("State") +
+      '<div class="esig"><b>E-Signature</b><p>This signature will appear on your bills.</p><div class="pad"></div></div>' +
+      '<button class="pbtn" data-step="store" style="margin-top:24px;height:40px">Confirm</button></div>';
   }
+  // Step 2 as seen live on dev-partner /partner/store-creation (30 Nov, new account)
   function pStore() {
     return progress("store", "Create a Store") + '<div class="ob"><div class="obh">Choose your brand name</div>' +
-      nin("Brand Name", "The Crafts Archive", { end: '<i class="cnt">18/50</i>' }) +
-      '<div class="obh" style="margin-top:16px">Your brand logo</div><div class="logo"><img src="' + img(LOGO, 200) + '" alt=""><p>We’ve added a default logo for you. Keep it, upload your own, or use AI logo generator later in Settings.</p></div>' +
+      '<div class="bncard"><div class="nin e"><small style="font-size:14px;font-weight:400">Brand Name</small><span>Your brand name… e.g., Loomly, Bagh &amp; Co., Two Threads</span><i class="cnt">0/50</i></div>' +
+      '<div class="sug"><div><p>Not sure what to call your brand?<br>Get 3 ideas.</p><span class="tm">✓ trademark-checked</span></div><button type="button" class="sgb">✦ Suggest names</button></div></div>' +
+      '<div class="obh" style="margin-top:20px">Your brand logo</div><div class="dlogo"><span>SM</span><i>×</i></div>' +
+      '<div class="lnote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.8"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><p>We’ve added a default logo for you. Keep it, upload your own, or use AI logo generator later in Settings.</p></div>' +
       '<button class="pbtn" data-step="clusters" style="margin-top:24px;height:40px">Create Store</button></div>';
   }
   function pClusters() {
@@ -1110,7 +1136,7 @@ body.hidepanel .panel{display:none}
     if ((st.step === "dash" || st.step === "settings" || st.step === "keepfull") && !st.live) st.step = "products";
     if (st.tile !== "All" && st.tile !== "Jewelry" && !poolFor(st.tile).length) st.tile = "All";
     var body = { profile: pProfile, store: pStore, clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings, keepfull: pKeepFull }[st.step]();
-    $("#partner").innerHTML = '<div class="pscroll' + (st.live && /^(dash|settings|keepfull)$/.test(st.step) ? " dsh" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
+    $("#partner").innerHTML = '<div class="pscroll' + (st.live && /^(dash|settings|keepfull)$/.test(st.step) ? " dsh" : /^(profile|store)$/.test(st.step) ? " obg" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
     var fb = $(".pbar") || $(".bnav"), pad = (fb ? fb.offsetHeight : 0) + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
     if (keep) $("#pscroll").scrollTop = y;
