@@ -1500,12 +1500,15 @@ body.hidepanel .panel{display:none}
   $("#presets").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var n = +b.dataset.pre;
-    // Presets need enough pieces: top up to 5 clusters, starting with the ones that have live pieces.
-    [2, 9, 8, 6, 1].forEach(function (g) { if (st.cl.length < MAX_CL && st.cl.indexOf(g) < 0) st.cl.push(g); });
-    st.sel = []; st.jsel = []; st.live = false; st.sold = 0; st.sheet = false; st.arrived = 0; arrBase = null;
+    st.sel = []; st.jsel = []; st.osel = []; st.live = false; st.sold = 0; st.sheet = false; st.arrived = 0; arrBase = null;
+    st.lastFill = null; st.undoSel = null; st.fillNote = ""; st.tile = "All"; st.showN = 20;
+    if (n === 0) { st.cl = []; st.step = "clusters"; all(); return; }   // New store: nothing pre-selected, the partner picks clusters
+    // Other presets keep the partner's clusters; add saree-rich ones only if needed (under 3, or not enough sarees for n)
+    var sar = function () { return st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0); };
+    [2, 5, 6, 9, 8].forEach(function (g) { if (st.cl.length < MAX_CL && st.cl.indexOf(g) < 0 && (st.cl.length < MIN_CL || sar() < n)) st.cl.push(g); });
     fill("f", n); if (n === 80) fill("j", 60);
     st.lastFill = null; st.undoSel = null; st.fillNote = "";   // presets set a state, they aren't a Fill the partner pressed
-    st.step = "products"; st.tile = "All"; st.showN = 20;
+    st.step = "products";
     all();
   });
   $("#sales").addEventListener("click", function (e) {
