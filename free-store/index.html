@@ -768,21 +768,12 @@ body.hidepanel .panel{display:none}
   function jewelOpen() { return st.sel.length >= F_MIN; }
   function jewelOk() { return st.jsel.length === 0 || st.jsel.length >= J_MIN; }
   function jewelShown() { return st.jrule === "b" ? st.jsel.length >= J_MIN : true; }
-  // Rule (Aayush, 30 Nov): each picked craft needs 5+ pieces (or all it has) to launch.
-  var CRAFT_MIN = 5;
   function inCraft(g) { return st.sel.filter(function (id) { return ITEMS[id].g === g; }).length; }
-  function craftShort() {
-    return st.cl.map(function (g) {
-      var n = inCraft(g), need = Math.min(CRAFT_MIN, FASHION.filter(function (x) { return x.g === g; }).length);
-      return { g: g, n: n, need: need };
-    }).filter(function (c) { return c.n > 0 && c.n < c.need; });   // 0 pieces is fine: that craft is unticked at launch
-  }
-  function canLaunch() { return st.cl.length >= 1 && st.sel.length >= F_MIN && !craftShort().length && (st.jrule === "b" || jewelOk()); }
+  // The "5 per craft" rule was dropped (Aayush, 30 Nov): a small craft gives what it has, the other picked crafts complete the store.
+  function canLaunch() { return st.cl.length >= 1 && st.sel.length >= F_MIN && (st.jrule === "b" || jewelOk()); }
   function launchReason() {
     if (!st.cl.length) return "Pick at least 1 craft cluster first.";
     if (needF()) return "Add " + needF() + " more Fashion product" + (needF() === 1 ? "" : "s") + " to launch (min " + F_MIN + ").";
-    var cs = craftShort()[0];
-    if (cs) return "Add " + (cs.need - cs.n) + " more from " + CL[cs.g].name + " (min " + CRAFT_MIN + " per craft), or untick its pieces.";
     if (st.jrule === "a" && !jewelOk()) return "Jewelry needs 0 or 50+. Add " + (J_MIN - st.jsel.length) + " more, or untick them.";
     return "";
   }
@@ -1255,8 +1246,7 @@ body.hidepanel .panel{display:none}
     var ok = canLaunch();
     var ck = [
       [st.cl.length >= 1 ? "y" : "n", "1 to 5 craft clusters", st.cl.length + " picked", "clusters"],
-      [st.sel.length >= F_MIN ? "y" : "n", "At least 50 Fashion products", st.sel.length + " added" + (needF() ? " · " + needF() + " to go" : ""), "products:All"],
-      [craftShort().length ? "n" : "y", "5+ pieces from each picked craft", craftShort().length ? craftShort().map(function (c) { return CL[c.g].name + " " + c.n + "/" + c.need; }).join(", ") : "Crafts with 0 pieces are unticked at launch", "products:All"]
+      [st.sel.length >= F_MIN ? "y" : "n", "At least 50 Fashion products", st.sel.length + " added" + (needF() ? " · " + needF() + " to go" : ""), "products:All"]
     ];
     if (st.jrule === "a") ck.push([jewelOk() ? (st.jsel.length ? "y" : "o") : "n", "Jewelry: none, or 50+", st.jsel.length ? st.jsel.length + " added" : "Skipped (optional)", "products:Jewelry"]);
     else ck.push([st.jsel.length >= J_MIN ? "y" : "o", "Jewelry shows at 50+", st.jsel.length ? st.jsel.length + " added" + (st.jsel.length < J_MIN ? " · hidden for now" : "") : "Skipped (optional)", "products:Jewelry"]);
