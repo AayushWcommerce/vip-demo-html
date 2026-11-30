@@ -319,6 +319,17 @@ body.hidepanel .panel{display:none}
 .bnav p{margin:0;padding-top:8px;font-size:12px;font-weight:300;color:#668091}
 .bnav p.on{color:#192438}
 .bnav div[data-step]{cursor:pointer}
+/* Steps 1-2: CreateProfile / CreateStore with NextUI Input (inputStyles) */
+.ob{padding:20px 16px 24px}
+.obh{font-size:18px;font-weight:400;color:#192438;margin-bottom:12px}
+.nin{position:relative;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:8px 40px 8px 12px;min-height:56px;margin-bottom:8px;display:flex;flex-direction:column;justify-content:center}
+.nin small{font-size:12px;font-weight:300;color:#192438;line-height:1.3}
+.nin span{font-size:14px;font-weight:300;color:#859BAB}
+.nin .ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#17C964;font-size:14px;border:1.5px solid #17C964;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:10px}
+.nin .cnt{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;color:#6B7280}
+.logo{display:flex;gap:14px;align-items:flex-start}
+.logo img{width:96px;height:96px;border-radius:18px;object-fit:cover;flex:none;background:#1B1E33}
+.logo p{margin:0;font-size:13px;line-height:1.5;color:#668091}
 /* PartnerDashboard (live dev-partner, 30 Nov): Header, QuickWinCard, SectionHeader, ShortcutsGrid, ProductsRow, NewCustomOrderBox */
 .pscroll.dsh{background:#F9FAFB}
 .hd{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:4}
@@ -675,7 +686,7 @@ body.hidepanel .panel{display:none}
 
   // ── State ──
   var SCREENS = { home: "Store home", shop: "Women's Fashion list", sale: "List after sales" }, SORDER = ["home", "shop", "sale"];
-  var st = { screen: "home", view: "new", meter: "a", gate: "a", pick: "a", jrule: "a", autoAt: "a", step: "clusters",
+  var st = { screen: "home", view: "new", meter: "a", gate: "a", pick: "a", jrule: "a", autoAt: "a", step: "profile",
     cl: [], sel: [], jsel: [], osel: [], auto: false, adds: false, live: false, sold: 0, tile: "All", showN: 20, sheet: false,
     info: null, fact: null, facts: true, arrived: 0 };
 
@@ -700,9 +711,9 @@ body.hidepanel .panel{display:none}
     if (st.jrule === "a" && !jewelOk()) return "Jewelry needs 0 or 50+. Add " + (J_MIN - st.jsel.length) + " more, or untick them.";
     return "";
   }
-  function steps() { return ["clusters", "products"].concat(st.autoAt === "a" ? ["auto"] : []); }
-  var STEP_NAME = { clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
-  var PRE_STEPS = 2;   // Step 1 (profile) and Step 2 (store) are today's screens, unchanged
+  function steps() { return ["profile", "store", "clusters", "products"].concat(st.autoAt === "a" ? ["auto"] : []); }
+  var STEP_NAME = { profile: "Profile", store: "Store", clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
+  var PRE_STEPS = 0;   // Steps 1 (profile) and 2 (store) are now shown too: copies of today's screens, unchanged
 
   function fill(kind, target) {
     var list = kind === "f" ? st.sel : st.jsel, cap = kind === "f" ? F_MAX : J_MAX;
@@ -861,6 +872,22 @@ body.hidepanel .panel{display:none}
     if (st.tile === "Jewelry") return meter("j");
     if (st.tile === "Beauty" || st.tile === "Others") return "";
     return st.meter === "b" ? meter("f") + meter("j") : meter("f");
+  }
+  // Step 1 = CreateProfile.jsx, Step 2 = CreateStore.jsx (new-store mode). Copies of today's screens, nothing new.
+  function nin(label, value, opts) {
+    opts = opts || {};
+    return '<div class="nin' + (opts.grey ? " grey" : "") + '"><small>' + label + '</small><span>' + value + '</span>' + (opts.end || '<i class="ok">✓</i>') + '</div>';
+  }
+  function pProfile() {
+    return progress("profile", "Create a Profile") + '<div class="ob">' +
+      nin("First Name", "Satish") + nin("Last Name", "Madiraju") + nin("Mobile Number", "+91 98765 43210", { grey: true }) +
+      '<button class="pbtn" data-step="store" style="margin-top:24px;height:40px">Create Profile</button></div>';
+  }
+  function pStore() {
+    return progress("store", "Create a Store") + '<div class="ob"><div class="obh">Choose your brand name</div>' +
+      nin("Brand Name", "The Crafts Archive", { end: '<i class="cnt">18/50</i>' }) +
+      '<div class="obh" style="margin-top:16px">Your brand logo</div><div class="logo"><img src="' + img(LOGO, 200) + '" alt=""><p>We’ve added a default logo for you. Keep it, upload your own, or use AI logo generator later in Settings.</p></div>' +
+      '<button class="pbtn" data-step="clusters" style="margin-top:24px;height:40px">Create Store</button></div>';
   }
   function pClusters() {
     var n = st.cl.length, full = n >= MAX_CL;
@@ -1046,7 +1073,7 @@ body.hidepanel .panel{display:none}
   }
   function bar(step) {
     if (step === "dash" || step === "settings") return bnav();
-    if (step === "keepfull") return "";   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
+    if (step === "keepfull" || step === "profile" || step === "store") return "";   // buttons sit in the page, like today   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
     if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length ? st.cl.length + " of 5 clusters picked · about " + st.cl.length * 22 + " pieces" : "Pick at least 1 to continue") + '</div><button class="pbtn" data-step="products"' + (st.cl.length ? "" : " disabled") + '>Continue</button></div>';
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
@@ -1082,7 +1109,7 @@ body.hidepanel .panel{display:none}
     if (st.step === "auto" && st.autoAt === "b") st.step = "products";
     if ((st.step === "dash" || st.step === "settings" || st.step === "keepfull") && !st.live) st.step = "products";
     if (st.tile !== "All" && st.tile !== "Jewelry" && !poolFor(st.tile).length) st.tile = "All";
-    var body = { clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings, keepfull: pKeepFull }[st.step]();
+    var body = { profile: pProfile, store: pStore, clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings, keepfull: pKeepFull }[st.step]();
     $("#partner").innerHTML = '<div class="pscroll' + (st.live && /^(dash|settings|keepfull)$/.test(st.step) ? " dsh" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
     var fb = $(".pbar") || $(".bnav"), pad = (fb ? fb.offsetHeight : 0) + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
@@ -1185,7 +1212,8 @@ body.hidepanel .panel{display:none}
     if (t.dataset.tg) { st[t.dataset.tg] = !st[t.dataset.tg]; all(true); return; }
     if (t.dataset.step) {
       var s = t.dataset.step;
-      if (st.step === "clusters" && s === "products") withFact("Finding pieces from your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + "…", function () { go(s); });
+      if (st.step === "store" && s === "clusters") withFact("Creating your store…", function () { go(s); });
+      else if (st.step === "clusters" && s === "products") withFact("Finding pieces from your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + "…", function () { go(s); });
       else go(s);
       return;
     }
