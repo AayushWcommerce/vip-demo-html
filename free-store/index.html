@@ -328,6 +328,8 @@ body.hidepanel .panel{display:none}
 .nin .ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#17C964;font-size:14px;border:1.5px solid #17C964;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:10px}
 .nin .cnt{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;color:#6B7280}
 .pscroll.obg{background:#ECEFF2}
+.clgrid .c-craft .t em.sc{display:inline-block;margin-top:4px;font-style:normal;font-size:10px;font-weight:500;background:rgba(255,255,255,.92);color:#C73F21;border-radius:999px;padding:2px 7px}
+.clgrid .c-craft .t em.sc.none{color:#668091}
 .mix{position:relative;margin:-4px 16px 8px;font-size:11px;line-height:1.5;color:#668091}
 .nin.e{box-shadow:none;padding:8px 12px}
 .nin em{font-style:normal;font-size:16px;font-weight:300;color:#668091}
@@ -655,7 +657,7 @@ body.hidepanel .panel{display:none}
   var CART = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>';
   var HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
-  // Fashion catalogue: 22 pieces per cluster. Dharmavaram starts with the 12 live saree cards; the rest are examples (colour + cluster + type).
+  // Fashion catalogue: real piece counts and kinds per craft (MIX below). Dharmavaram starts with the 12 live saree cards; the rest are examples (colour + cluster + type).
   // type → [partner tile, store category, MRP, price]
   var TYPES = { "Saree": ["Sarees", "Sarees", 2950, 2802.5], "Dress Material": ["Dress Materials", "Dress Materials", 2400, 2280],
     "Kurta Set": ["Kurtis", "Kurti Sets", 3200, 3040], "Kurti Top": ["Kurtis", "Kurti Tops", 1650, 1567.5], "Blouse": ["Blouses", "Blouses", 950, 902.5],
@@ -668,11 +670,28 @@ body.hidepanel .panel{display:none}
     9: [["Nara Brahmani Black Sico Saree", "Saree", 8750, 8312.5, "temp/da7b1beb-7fcc-4971-822c-fb2b9c496cd0_model_34turn.webp"]],
     8: [["Handwoven Maheshwari Silk-Cotton Saree in Crimson", "Saree", 6350, 6032.5, "temp/bcb904a6-42f8-4cec-af8d-f5224fb5a23e_AI%20Fashion%20Models-bd1e2ecc-5570-5558-ac2e-65a610f931ae.webp"]]
   };
+  // Real mix per craft: pieces counted on The Crafts Archive craft pages (30 Nov). Index = CL index.
+  // (Ilkal's 5 dupattas are left out: the partner app has no Dupatta tile.)
+  var MIX = {
+    0: { Saree: 12 }, 1: { "Dress Material": 28 }, 2: { Saree: 61 }, 3: { Saree: 17 }, 4: { Blouse: 6, Saree: 3 },
+    5: { Saree: 45 }, 6: { Saree: 37, "Dress Material": 37 }, 7: { Saree: 8 }, 8: { Saree: 20 },
+    9: { Saree: 22, "Kurta Set": 12, Dress: 5, "Dress Material": 3 }, 10: { Saree: 5 }, 11: { Saree: 10 }, 12: { Saree: 10 },
+    13: { Saree: 19, "Kurti Top": 19 }
+  };
+  function mixSeq(m) {   // interleave the kinds, sarees first, so each craft's list starts with sarees and mixes after
+    var left = {}, ks = Object.keys(m).sort(function (a, b) { return (b === "Saree") - (a === "Saree") || m[b] - m[a]; }), seq = [];
+    ks.forEach(function (k) { left[k] = m[k]; });
+    while (ks.some(function (k) { return left[k]; })) ks.forEach(function (k) { if (left[k]) { seq.push(k); left[k]--; } });
+    return seq;
+  }
+  function sareesIn(g) { return MIX[g].Saree || 0; }
+  function piecesIn(g) { return Object.keys(MIX[g]).reduce(function (s, k) { return s + MIX[g][k]; }, 0); }
   var ITEMS = {}, FASHION = [], JEWEL = [], OTHER = [];
   CL.forEach(function (c) {
-    for (var k = 0; k < 22; k++) {
+    var seq = mixSeq(MIX[c.i]);
+    for (var k = 0; k < seq.length; k++) {
       var live = c.i === 2 && LIVE_SAREES[k], ro = (REAL_OTHER[c.i] || [])[k];
-      var type = live ? "Saree" : ro ? ro[1] : TSEQ[k], T = TYPES[type];
+      var type = live ? "Saree" : ro ? ro[1] : seq[k], T = TYPES[type];
       var it = { id: "f" + c.i + "-" + k, kind: "f", g: c.i, tile: T[0], ccat: T[1], type: type, real: !!(live || ro),
         name: live ? live[1] : ro ? ro[0] : COLOURS[(k + c.i * 3) % COLOURS.length] + " " + c.name + " " + type,
         loom: live ? live[2] : (k % 3 === 1 ? "Powerloom" : "✓ Handloom"),
@@ -765,7 +784,9 @@ body.hidepanel .panel{display:none}
       list.push(stock[g].shift().id); have[g]++;
     }
     st.sel = list;
-    st.fillNote = list.length < target ? "Filled " + list.length + ", not " + target + ": your clusters have no more sarees. Add kurtis and other pieces by hand." : "";
+    var others = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && list.indexOf(x.id) < 0; }).length;
+    st.fillNote = list.length < target ? "Filled " + list.length + ", not " + target + ": your clusters have no more sarees. " +
+      (others ? "Add the other " + others + " pieces by hand." : "Swap in a saree-rich craft (go back to Clusters).") : "";
   }
 
   function mixLine() {
@@ -954,6 +975,10 @@ body.hidepanel .panel{display:none}
       '<div class="lnote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="1.8"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><p>We’ve added a default logo for you. Keep it, upload your own, or use AI logo generator later in Settings.</p></div>' +
       '<button class="pbtn" data-step="clusters" style="margin-top:24px;height:40px">Create Store</button></div>';
   }
+  function sareeLabel(g) {
+    if (sareesIn(g)) return sareesIn(g) + " sarees";
+    var k = Object.keys(MIX[g])[0]; return "No sarees · " + MIX[g][k] + " " + TYPES[k][1].toLowerCase();
+  }
   function pClusters() {
     var n = st.cl.length, full = n >= MAX_CL;
     var h = progress("clusters", "Pick craft clusters") + '<p class="subtx">Your products come from these. Choose up to 5 of the 14 we source from.</p>' +
@@ -961,14 +986,15 @@ body.hidepanel .panel{display:none}
     if (full) h += '<div class="banner">' + LOCK + '<span>That\'s 5. Untick one to swap it out.</span></div>';
     if (st.pick === "a") {
       h += '<div class="clgrid">' + CL.map(function (c) { var on = st.cl.indexOf(c.i) >= 0;
-        return '<button class="c-craft' + (on ? " on" : "") + '" data-cl="' + c.i + '"' + (!on && full ? " disabled" : "") + ' aria-pressed="' + on + '"><img loading="lazy" src="' + img(c.img, 300) + '" alt=""><span class="cbx' + (on ? " on" : "") + '">' + (on ? CHECK : "") + '</span><span class="t"><b>' + esc(c.name) + '</b><small>' + esc(c.place) + '</small></span></button>'; }).join("") + '</div>';
+        return '<button class="c-craft' + (on ? " on" : "") + '" data-cl="' + c.i + '"' + (!on && full ? " disabled" : "") + ' aria-pressed="' + on + '"><img loading="lazy" src="' + img(c.img, 300) + '" alt=""><span class="cbx' + (on ? " on" : "") + '">' + (on ? CHECK : "") + '</span><span class="t"><b>' + esc(c.name) + '</b><small>' + esc(c.place) + '</small><em class="sc' + (sareesIn(c.i) ? "" : " none") + '">' + sareeLabel(c.i) + '</em></span></button>'; }).join("") + '</div>';
     } else {
       h += '<div class="clchips">' + CL.map(function (c) { var on = st.cl.indexOf(c.i) >= 0;
-        return '<button class="l-chip' + (on ? " on" : "") + '" data-cl="' + c.i + '"' + (!on && full ? " disabled" : "") + ' aria-pressed="' + on + '">' + esc(c.name) + '</button>'; }).join("") + '</div>';
+        return '<button class="l-chip' + (on ? " on" : "") + '" data-cl="' + c.i + '"' + (!on && full ? " disabled" : "") + ' aria-pressed="' + on + '">' + esc(c.name) + ' · ' + sareesIn(c.i) + '</button>'; }).join("") + '</div><p class="clnote" style="margin-top:8px">Number = sarees in that craft.</p>';
     }
-    var avail = n * 22;
-    h += n && avail < F_MIN ? '<div class="banner" style="margin-top:14px">' + LOCK + '<span>' + n + ' cluster' + (n > 1 ? "s" : "") + ' = about ' + avail + ' pieces, not enough for the 50 you need to launch. Pick at least 3.</span></div>'
-      : '<p class="clnote">About 22 pieces in each cluster' + (n ? ': ' + n + ' give you about ' + avail + ' to pick from.' : '. Pick at least 3 to reach 50.') + '</p>';
+    var avail = st.cl.reduce(function (s, g) { return s + piecesIn(g); }, 0), sar = st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0);
+    h += n && avail < F_MIN ? '<div class="banner" style="margin-top:14px">' + LOCK + '<span>Your ' + n + ' cluster' + (n > 1 ? "s have" : " has") + ' ' + avail + ' pieces, not enough for the 50 you need to launch. Add a bigger one.</span></div>'
+      : n && sar < F_MIN ? '<div class="banner info" style="margin-top:14px"><span>Only ' + sar + ' sarees in your clusters. "Fill" adds sarees, so you\'ll add the rest by hand. Pick a saree-rich craft to make it easy.</span></div>'
+      : '<p class="clnote">' + (n ? 'Your clusters: ' + sar + ' sarees, ' + avail + ' pieces in all.' : 'Sarees first: the number on each card is its sarees.') + '</p>';
     return h;
   }
   function tileRow() {
@@ -1140,7 +1166,7 @@ body.hidepanel .panel{display:none}
   function bar(step) {
     if (step === "dash" || step === "settings") return bnav();
     if (step === "keepfull" || step === "profile" || step === "store") return "";   // buttons sit in the page, like today   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
-    if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length ? st.cl.length + " of 5 clusters picked · about " + st.cl.length * 22 + " pieces" : "Pick at least 1 to continue") + '</div><button class="pbtn" data-step="products"' + (st.cl.length ? "" : " disabled") + '>Continue</button></div>';
+    if (step === "clusters") return '<div class="pbar"><div class="ttl">' + (st.cl.length ? st.cl.length + " of 5 clusters picked · " + st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0) + " sarees" : "Pick at least 1 to continue") + '</div><button class="pbtn" data-step="products"' + (st.cl.length ? "" : " disabled") + '>Continue</button></div>';
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
     if (st.live) return '<div class="pbar">' + (count ? '<div class="ttl' + (ok ? "" : " warn") + '">' + (ok ? count : count + " · " + reason) + '</div>' : "") +
@@ -1225,7 +1251,7 @@ body.hidepanel .panel{display:none}
     if (!st.adds || !st.live || !st.cl.length) return 0;
     var add = Math.min(n, F_MAX - st.sel.length), fresh = [];
     for (var i = 0; i < add; i++) {   // brand-new pieces from the partner's own clusters, newest first
-      var c = CL[st.cl[newN % st.cl.length]], type = TSEQ[newN % TSEQ.length], T = TYPES[type];
+      var c = CL[st.cl[newN % st.cl.length]], type = sareesIn(c.i) ? "Saree" : Object.keys(MIX[c.i])[0], T = TYPES[type];   // new arrivals follow what the craft makes, sarees first
       var it = { id: "n" + newN, kind: "f", g: c.i, tile: T[0], ccat: T[1], type: type, loom: "✓ Handloom", fresh: true,
         name: COLOURS[(newN * 5) % COLOURS.length] + " " + c.name + " " + type, mrp: T[2], price: T[3],
         img: type === "Saree" ? c.img : catImg(T[1]), code: "CUST0" + (2100 + newN) };
