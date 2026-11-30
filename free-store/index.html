@@ -239,7 +239,7 @@ body.hidepanel .panel{display:none}
 .cbx.dis{background:#F4F4F5;border-color:#E4E4E7}
 .more{display:block;width:100%;height:40px;border:0;background:transparent;color:#4862EE;font-size:13px}
 /* bottom bar (SelectProduct.jsx) */
-.pbar{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 16px;z-index:5}
+.pbar{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 16px;z-index:7}
 .pbar .ttl{font-size:12px;font-weight:400;line-height:1.4;color:#668091;margin-bottom:8px;font-variant-numeric:tabular-nums}
 .pbar .ttl.warn{color:#DC3F3F}
 .pbtn{display:block;width:100%;height:44px;border:0;border-radius:8px;background:#4862EE;color:#fff;font-size:14px;font-weight:400}
@@ -311,7 +311,7 @@ body.hidepanel .panel{display:none}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
 .sw[aria-checked=true]{background:#4862EE}
 .sw[aria-checked=true]::after{left:22px}
-.bnav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;background:#fff;padding:16px}
+.bnav{position:absolute;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-between;align-items:center;background:#fff;padding:16px}
 .bnav div{display:flex;flex-direction:column;align-items:center}
 .bnav span{width:56px;height:28px;border-radius:999px;display:flex;justify-content:center;align-items:center}
 .bnav span.on{background:#F0F3FE}
@@ -351,6 +351,7 @@ body.hidepanel .panel{display:none}
 .lseq li.on i{border-color:#4862EE;border-top-color:transparent;animation:spin .8s linear infinite}
 .lseq li.done i{animation:none;background:#4862EE;border-color:#4862EE}
 .lseq li.done i::after{content:"✓"}
+.ls-sub{margin:0;font-size:13px;color:#668091}
 .ls-fact{margin:18px 0 0;padding:12px;border-radius:12px;background:#fff;border:.67px solid #E8EAF0;font-size:13px;line-height:1.5;color:#2C2C2C}
 .ls-fact b{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#C73F21;margin-bottom:4px}
 .ls-live{text-align:center;animation:cpop .4s cubic-bezier(.2,1.4,.4,1)}
@@ -1514,7 +1515,7 @@ body.hidepanel .panel{display:none}
   function snack(text, withUndo) {
     var old = document.querySelector("#partner .snack"); if (old) old.remove();
     var s = document.createElement("div"); s.className = "snack"; s.setAttribute("role", "status");
-    s.innerHTML = '<span>✓ ' + text + '</span>' + (withUndo ? '<button type="button" data-undo="1">Undo</button>' : "");
+    s.innerHTML = '<span>' + (/^[A-Za-z0-9]/.test(text) ? "✓ " : "") + text + '</span>' + (withUndo ? '<button type="button" data-undo="1">Undo</button>' : "");
     $("#partner").appendChild(s);
     clearTimeout(snackT); snackT = setTimeout(function () { s.classList.add("out"); setTimeout(function () { s.remove(); }, 260); }, 5000);
   }
@@ -1576,11 +1577,24 @@ body.hidepanel .panel{display:none}
     o.onclick = function (e) {
       var b = e.target.closest("[data-ls]"); if (!b) return;
       var a = b.dataset.ls;
-      if (a === "dash") { o.remove(); st.step = "dash"; all(); return; }
+      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); snack("🎉 Your store is live: " + totalNow() + " products", false); return; }
       if (a === "copy") { try { navigator.clipboard.writeText("https://" + link); } catch (x) {} b.textContent = "Copied"; return; }
       if (a === "share") { b.textContent = "Opens WhatsApp in the app"; return; }
       if (a === "view") { st.screen = "home"; renderPhone(); var p = $("#phone"); if (p) { p.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); } b.textContent = "See the phone ←"; }
     };
+  }
+  // Update Store on a live store: a short "Saving your changes…" moment, then the dashboard with a toast saying what changed
+  function totalNow() { return st.sel.length + st.jsel.length + st.osel.length; }
+  function saveSeq() {
+    var tot = totalNow(), before = st.savedTotal == null ? tot : st.savedTotal, diff = tot - before;
+    var o = document.createElement("div"); o.className = "lseq"; o.setAttribute("role", "status");
+    o.innerHTML = '<span class="newtag" style="top:14px;right:16px">NEW</span><div class="ls-in" style="text-align:center"><span class="ls-spin" aria-hidden="true" style="margin:0 auto 16px"></span>' +
+      '<h3>Saving your changes…</h3><p class="ls-sub">' + tot + ' products in your store' + (diff ? ' (' + (diff > 0 ? '+' : '') + diff + ')' : '') + '</p></div>';
+    $("#partner").appendChild(o);
+    setTimeout(function () {
+      o.remove(); st.step = "dash"; st.savedTotal = tot; all();
+      snack("Store updated: " + tot + " products" + (diff ? " (" + (diff > 0 ? "+" : "") + diff + ")" : ""), false);
+    }, calm ? 300 : 1500);
   }
   function flash(sel) { var c = document.querySelector(sel); if (!c) return; c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
   function go(step) {
@@ -1682,6 +1696,7 @@ body.hidepanel .panel{display:none}
       var s = t.dataset.step;
       if (st.step === "store" && s === "ask") withFact("Creating your store…", function () { go(s); });
       else if (st.step === "clusters" && s === "products") withFact("Finding pieces from your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + "…", function () { go(s); });
+      else if (st.live && s === "dash" && (st.step === "products" || st.step === "auto")) saveSeq();   // Update Store / Skip on a live store
       else go(s);
       return;
     }
