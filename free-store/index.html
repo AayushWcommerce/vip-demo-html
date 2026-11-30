@@ -338,6 +338,18 @@ body.hidepanel .panel{display:none}
 .gchips b{display:inline;font-size:11px;margin:0 0 0 2px;font-weight:500;color:#17A34A}
 .gundo{display:inline-block;margin-top:8px;font-size:12px;font-weight:500;color:#4862EE;cursor:pointer}
 /* interactive Fill (new): live preview on buttons, cards tick in, undo toast, milestone celebration */
+.gnext{margin-top:14px;padding-top:12px;border-top:1px dashed #D5DDE2}
+.gnext > b{display:block;font-size:13px;font-weight:500;color:#192438}
+.gnx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.nx{border:0;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;color:#1F212E}
+.nx .l{font-size:12px;font-weight:500}
+.nx small{font-size:10px;color:#545454;text-align:center;line-height:1.25}
+.nx:hover{box-shadow:0 0 0 2px #4862EE}
+.gnext .skip{display:block;margin-top:8px;font-size:11px;color:#668091}
+.bstrip{position:relative;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:8px 16px;background:#F4F5FF}
+.bstrip .h{font-size:11px;color:#668091;white-space:nowrap;margin-right:2px}
+.bs{border:.67px solid #E8EAF0;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-family:inherit;color:#2C2C2C;white-space:nowrap;cursor:pointer}
+.bs.on{background:#4862EE;border-color:#4862EE;color:#fff}
 .gbtn small{display:block;font-size:10.5px;font-weight:400;opacity:.75;margin-top:1px}
 .cc.tickin{animation:tin .4s ease both}
 @keyframes tin{from{transform:scale(.97);background:#EEF1FE}to{transform:none}}
@@ -849,7 +861,26 @@ body.hidepanel .panel{display:none}
       btns = saLeft ? fill100 : "";
     }
     return '<div class="guide' + cls + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>' + title + '</b><p>' + msg + '</p>' + chips +
-      (btns || undo ? '<div class="btns">' + btns + '</div>' + undo : '') + '</div>';
+      (btns || undo ? '<div class="btns">' + btns + '</div>' + undo : '') + (n >= F_MIN ? nextBlock() : '') + '</div>';
+  }
+  // After Fashion reaches 50: guide them on to the optional bonus categories
+  function bonusCount(t) { return t === "Jewelry" ? st.jsel.length : st.osel.filter(function (id) { return ITEMS[id].tile === t; }).length; }
+  function bonusSub(t) {
+    var n = bonusCount(t);
+    if (t === "Jewelry") return n ? n + " added" + (n < J_MIN ? " · " + (J_MIN - n) + " more for 50" : "") : "0 or 50–100";
+    return n ? n + " added" : "No limit";
+  }
+  function nextBlock() {
+    return '<div class="gnext"><b>Next, if you like: bonus categories</b><div class="gnx">' + ["Jewelry", "Beauty", "Others"].map(function (t) {
+      return '<button type="button" class="nx" data-tile="' + t + '" style="background:' + TILE_BG[t] + '"><span class="sv">' + icon(t, 22) + '</span><span class="l">' + t + '</span><small>' + bonusSub(t) + '</small></button>';
+    }).join("") + '</div><small class="skip">Optional. Or tap ' + (st.live ? "Update Store" : "Continue") + ' below.</small></div>';
+  }
+  function bonusStrip() {
+    var tabs = ["All"].concat(["Jewelry", "Beauty", "Others"]);
+    return '<div class="bstrip"><span class="newtag" style="top:-7px;right:16px">NEW</span><span class="h">Bonus · optional</span>' + tabs.map(function (t) {
+      var on = st.tile === t, lbl = t === "All" ? "← Fashion" : t + (bonusCount(t) ? " · " + bonusCount(t) : "");
+      return '<button type="button" class="bs' + (on ? " on" : "") + '" data-tile="' + t + '">' + lbl + '</button>';
+    }).join("") + '</div>';
   }
   function mixLine() {
     var cnt = {}; st.sel.forEach(function (id) { var t = ITEMS[id].tile; cnt[t] = (cnt[t] || 0) + 1; });
@@ -1100,7 +1131,8 @@ body.hidepanel .panel{display:none}
   }
   function pProducts() {
     if (st.cl.length < MIN_CL) return progress("products", "Review Products") + '<p class="subtx">Pick at least ' + MIN_CL + ' craft clusters first.</p><div style="padding:16px"><button class="pbtn" data-step="clusters">Pick clusters</button></div>';
-    var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + meters() +
+    var bonus = st.tile === "Jewelry" || st.tile === "Beauty" || st.tile === "Others";
+    var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + (bonus && jewelOpen() ? bonusStrip() : "") + meters() +
       (st.tile !== "Jewelry" && st.tile !== "Beauty" && st.tile !== "Others" ? mixLine() : "");
     var t = st.tile, pool = poolFor(t);
     if (t === "Jewelry" && !jewelOpen()) {
@@ -1333,8 +1365,8 @@ body.hidepanel .panel{display:none}
   function milestones() {
     var n = st.sel.length;
     if (lastN !== null && st.step === "products") {
-      if (lastN < F_MIN && n >= F_MIN && n < F_MAX) celebrate("🎉", "You can launch now!", n + " Fashion products: your store won't look empty.");
-      else if (lastN < F_MAX && n >= F_MAX) celebrate("🎊", "Your store is full", F_MAX + " of " + F_MAX + ", the free plan limit.");
+      if (lastN < F_MIN && n >= F_MIN && n < F_MAX) celebrate("🎉", "You can launch now!", n + " Fashion products: your store won't look empty. Jewellery, Beauty & more are open too.");
+      else if (lastN < F_MAX && n >= F_MAX) celebrate("🎊", "Your store is full", F_MAX + " of " + F_MAX + " Fashion. Next, add Jewellery, Beauty & more if you like.");
     }
     lastN = n;
   }
@@ -1442,7 +1474,11 @@ body.hidepanel .panel{display:none}
       if (i >= 0) setClusters(st.cl.filter(function (x) { return x !== g; })); else if (st.cl.length < MAX_CL) setClusters(st.cl.concat([g]));
       all(true); return;
     }
-    if (t.dataset.tile) { st.tile = t.dataset.tile; st.showN = 20; renderPartner(true); syncUrl(); return; }
+    if (t.dataset.tile) {
+      st.tile = t.dataset.tile; st.showN = 20; renderPartner(true); syncUrl();
+      if (t.classList.contains("nx")) { var f = $(".ftr"); if (f) $("#pscroll").scrollTop = f.offsetTop - 8; }   // "Next" buttons jump up to the category
+      return;
+    }
     if (t.dataset.pick) {
       var it = ITEMS[t.dataset.pick], list = listOf(it), k = list.indexOf(it.id);
       if (k >= 0) list.splice(k, 1); else list.push(it.id);
