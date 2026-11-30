@@ -1574,6 +1574,8 @@ body.hidepanel .panel{display:none}
     var fb = $(".pbar") || $(".bnav"), pad = (fb ? fb.offsetHeight : 0) + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
     if (keep) $("#pscroll").scrollTop = y;
+    // First time the dashboard shows (per page load), the guide starts by itself, like a first login
+    if (st.step === "dash" && st.live && !st.toured) { st.toured = true; setTimeout(function () { if (st.step === "dash" && !$("#partner .tour") && !$("#partner .lseq")) startTour(); }, calm ? 0 : 900); }
     var S = steps().concat(st.live ? ["dash", "settings", "keepfull"] : []);
     $("#pctl").innerHTML = S.map(function (s) {
       return '<button type="button" role="tab" data-step="' + s + '" aria-selected="' + (s === st.step) + '">' + STEP_NAME[s] + '</button>';
@@ -1685,7 +1687,7 @@ body.hidepanel .panel{display:none}
     o.onclick = function (e) {
       var b = e.target.closest("[data-ls]"); if (!b) return;
       var a = b.dataset.ls;
-      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); dashArrive(); snack("🎉 Your store is live: " + totalNow() + " products", false); if (!st.toured) setTimeout(startTour, calm ? 0 : 1100); return; }
+      if (a === "dash") { o.remove(); st.step = "dash"; st.savedTotal = totalNow(); all(); dashArrive(); snack("🎉 Your store is live: " + totalNow() + " products", false); return; }
       if (a === "copy") { try { navigator.clipboard.writeText("https://" + link); } catch (x) {} b.textContent = "Copied"; return; }
       if (a === "share") { b.textContent = "Opens WhatsApp in the app"; return; }
       if (a === "view") { st.screen = "home"; renderPhone(); var p = $("#phone"); if (p) { p.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); } b.textContent = "See the phone ←"; }
@@ -1816,7 +1818,7 @@ body.hidepanel .panel{display:none}
     var n = +b.dataset.pre;
     st.sel = []; st.jsel = []; st.osel = []; st.live = false; st.sold = 0; st.sheet = false; st.arrived = 0; arrBase = null;
     st.lastFill = null; st.undoSel = null; st.fillNote = ""; st.tile = "All"; st.showN = 20;
-    if (n === 0) { st.cl = []; st.want = {}; st.size = 0; st.q = 1; st.built = null; st.step = "ask"; all(); return; }   // New store: nothing pre-selected, Step 3 questions
+    if (n === 0) { st.cl = []; st.want = {}; st.size = 0; st.q = 1; st.built = null; st.toured = false; st.step = "ask"; all(); return; }   // New store: nothing pre-selected, Step 3 questions
     // Other presets keep the partner's clusters; add saree-rich ones only if needed (under 3, or not enough sarees for n)
     var sar = function () { return st.cl.reduce(function (s, g) { return s + sareesIn(g); }, 0); };
     [2, 5, 6, 9, 8].forEach(function (g) { if (st.cl.length < MAX_CL && st.cl.indexOf(g) < 0 && (st.cl.length < MIN_CL || sar() < n)) st.cl.push(g); });
