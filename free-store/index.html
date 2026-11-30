@@ -736,9 +736,10 @@ body.hidepanel .panel{display:none}
     Blouses: '<path d="M8 3 4.5 5 6 8.5l1.5-.9V16c3 1 6 1 9 0V7.6l1.5.9L19.5 5 16 3"/><path d="M8 3c1.1 2.4 2.6 3.6 4 3.6s2.9-1.2 4-3.6"/>',
     Jewelry: '<path d="M7 4h10l-2 4H9z"/><path d="M9 8c-2 2-2 6 0 8s4 2 6 0 2-6 0-8"/><circle cx="12" cy="18.5" r="1.5"/>',
     Beauty: '<rect x="9" y="3" width="6" height="6" rx="1"/><path d="M9 9l-1 12h8l-1-12"/><path d="M11 13h2"/>',
+    Bundles: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3.3 8 12 13l8.7-5M12 22V13"/><path d="m7.5 5.5 9 5"/>',
     Others: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16"/><circle cx="9" cy="15" r="0.6" fill="currentColor"/><circle cx="12" cy="15" r="0.6" fill="currentColor"/><circle cx="15" cy="15" r="0.6" fill="currentColor"/>'
   };
-  var TILE_BG = { Sarees: "#FEEFEB", Kurtis: "#FFEBB8", "Co-ord Sets": "#B8EAFF", Dresses: "#B8EAFF", "Dress Materials": "#FBD9D2", Blouses: "#E4D7F5", Jewelry: "#E9EDFB", Beauty: "#FCE0E9", Others: "#F5F5F5" };
+  var TILE_BG = { Sarees: "#FEEFEB", Kurtis: "#FFEBB8", "Co-ord Sets": "#B8EAFF", Dresses: "#B8EAFF", "Dress Materials": "#FBD9D2", Blouses: "#E4D7F5", Jewelry: "#E9EDFB", Beauty: "#FCE0E9", Bundles: "#E3F5EA", Others: "#F5F5F5" };
   var FASHION_TILES = ["Sarees", "Kurtis", "Co-ord Sets", "Dresses", "Dress Materials", "Blouses"];
   function icon(name, size) { return '<svg viewBox="0 0 24 24" width="' + (size || 34) + '" height="' + (size || 34) + '" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">' + SVG[name] + '</svg>'; }
   var CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -808,6 +809,15 @@ body.hidepanel .panel{display:none}
       ITEMS[it.id] = it; OTHER.push(it);
     }
   });
+  // Bundles: a bonus outside the 100 (sir, Slack 30 Nov). Example bundles built from our crafts; names and prices are examples.
+  [[2, "Saree + Blouse set", 3600], [5, "Festive pair: 2 silk sarees", 5600], [13, "Kurti + Saree combo", 4200], [6, "Saree + Dress material", 4800],
+   [9, "Kurti set + Dupatta", 3900], [0, "Saree + Blouse set", 4100], [1, "Dress material trio", 6200], [3, "Saree + Blouse set", 3800],
+   [8, "Pair: 2 sarees", 5300], [12, "Saree + Blouse set", 3700], [11, "Saree + Dupatta", 3500], [7, "Saree + Blouse set", 3600]].forEach(function (b, k) {
+    var it = { id: "oN" + k, kind: "o", g: -1, tile: "Bundles", ccat: "Bundles", name: CL[b[0]].name + " " + b[1], mrp: b[2], price: b[2] * 0.95, img: CL[b[0]].img };
+    ITEMS[it.id] = it; OTHER.push(it);
+  });
+  var OTILES = ["Beauty", "Bundles", "Others"];   // unlimited bonus kinds (don't count in the 100)
+  function isO(t) { return OTILES.indexOf(t) >= 0; }
 
   Object.keys(ITEMS).forEach(function (id, i) { ITEMS[id].code = "CUST0" + (1100 + i); });   // example SKU codes, same shape as live
 
@@ -907,7 +917,7 @@ body.hidepanel .panel{display:none}
     st.sel = []; st.jsel = []; st.osel = []; st.tile = "All"; st.showN = 20;
     fillFashion(st.size);
     if (st.want.Jewelry) fill("j", J_MIN);
-    if (st.want.Beauty) st.osel = OTHER.filter(function (x) { return x.tile === "Beauty"; }).map(function (x) { return x.id; });
+    st.osel = OTHER.filter(function (x) { return (x.tile === "Beauty" && st.want.Beauty) || (x.tile === "Bundles" && st.want.Bundles); }).map(function (x) { return x.id; });
     st.built = { size: st.size };
     st.undoSel = null;   // the build is the starting point, not an undoable Fill
   }
@@ -928,7 +938,7 @@ body.hidepanel .panel{display:none}
     if (lf && lf.added > 0) chips = '<div class="gchips">' + Object.keys(lf.per).map(function (g) { return '<span>' + CL[g].name + ' <b>+' + lf.per[g] + '</b></span>'; }).join("") + '</div>';
     if (st.built && lf && lf.added > 0) {   // just built from the Step 3 answers
       var mixT = Object.keys(lf.kinds).sort(function (a, b) { return (b === "Sarees") - (a === "Sarees") || lf.kinds[b] - lf.kinds[a]; }).map(function (k) { return k + " " + lf.kinds[k]; }).join(" · ");
-      var bonus = (st.jsel.length ? " + " + st.jsel.length + " Jewellery" : "") + (st.osel.length ? " + " + st.osel.length + " Beauty" : "");
+      var bonus = (st.jsel.length ? " + " + st.jsel.length + " Jewellery" : "") + OTILES.map(function (t) { var c = bonusCount(t); return c ? " + " + c + " " + t : ""; }).join("");
       return '<div class="guide done"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>✨ Your store is ready: ' + n + ' Fashion pieces' + bonus + '</b>' +
         '<p>' + mixT + ', from ' + st.cl.length + ' crafts we picked for you. Untick anything you don\'t like, or add more below.</p>' + chips +
         (lf.topped ? '<p class="topn">Only ' + (lf.added - lf.topped) + ' ' + wantedKinds().join(" / ").toLowerCase() + ' in stock, so we added ' + lf.topped + ' sarees to reach ' + lf.target + '.</p>' : '') +
@@ -973,12 +983,12 @@ body.hidepanel .panel{display:none}
     return n ? n + " added" : "No limit";
   }
   function nextBlock() {
-    return '<div class="gnext"><b>Next, if you like: bonus categories</b><div class="gnx">' + ["Jewelry", "Beauty", "Others"].map(function (t) {
+    return '<div class="gnext"><b>Next, if you like: bonus categories</b><div class="gnx">' + ["Jewelry"].concat(OTILES).map(function (t) {
       return '<button type="button" class="nx" data-tile="' + t + '" style="background:' + TILE_BG[t] + '"><span class="sv">' + icon(t, 22) + '</span><span class="l">' + t + '</span><small>' + bonusSub(t) + '</small></button>';
     }).join("") + '</div><small class="skip">Optional. Or tap ' + (st.live ? "Update Store" : "Continue") + ' below.</small></div>';
   }
   function bonusStrip() {
-    var tabs = ["All"].concat(["Jewelry", "Beauty", "Others"]);
+    var tabs = ["All", "Jewelry"].concat(OTILES);
     return '<div class="bstrip"><span class="newtag" style="top:-7px;right:16px">NEW</span><span class="h">Bonus · optional</span>' + tabs.map(function (t) {
       var on = st.tile === t, lbl = t === "All" ? "← Fashion" : t + (bonusCount(t) ? " · " + bonusCount(t) : "");
       return '<button type="button" class="bs' + (on ? " on" : "") + '" data-tile="' + t + '">' + lbl + '</button>';
@@ -1013,7 +1023,7 @@ body.hidepanel .panel{display:none}
   ["view", "meter", "gate", "pick", "jrule", "autoAt"].forEach(function (k) { if (q.get(k)) st[k] = q.get(k); });
   if (STEP_NAME[q.get("step")]) st.step = q.get("step");
   if (q.get("tile")) st.tile = q.get("tile");
-  var WCODE = { S: "Sarees", K: "Kurtis", D: "Dress Materials", J: "Jewelry", B: "Beauty" };   // Step 3 answers, kept in the link
+  var WCODE = { S: "Sarees", K: "Kurtis", D: "Dress Materials", J: "Jewelry", B: "Beauty", N: "Bundles" };   // Step 3 answers, kept in the link
   (q.get("w") || "").split("").forEach(function (c) { if (WCODE[c]) st.want[WCODE[c]] = true; });
   if (q.get("sz")) st.size = +q.get("sz"); if (q.get("q")) st.q = +q.get("q") || 1;
   if (q.get("cl")) setClusters(q.get("cl").split(".").map(Number).filter(function (n) { return n >= 0 && n < CL.length; }));
@@ -1156,7 +1166,7 @@ body.hidepanel .panel{display:none}
   }
   function meters() {
     if (st.tile === "Jewelry") return meter("j");
-    if (st.tile === "Beauty" || st.tile === "Others") return "";
+    if (isO(st.tile)) return "";
     return st.meter === "b" ? meter("f") + meter("j") : meter("f");
   }
   // Step 1 = CreateProfile.jsx, Step 2 = CreateStore.jsx (new-store mode). Copies of today's screens, nothing new.
@@ -1184,10 +1194,11 @@ body.hidepanel .panel{display:none}
   // Step 3 (new, sir 30 Nov): partners don't know crafts, so ask what they want to sell. Two quick questions.
   var ASK = [
     { k: "Sarees", sub: "Silk, cotton, handloom" }, { k: "Kurtis", sub: "Kurti sets and tops" }, { k: "Dress Materials", sub: "Unstitched sets" },
-    { k: "Jewelry", sub: "Bonus · 0 or 50–100", bonus: true }, { k: "Beauty", sub: "Bonus · no limit", bonus: true }
+    { k: "Jewelry", sub: "Bonus · 0 or 50–100", bonus: true }, { k: "Beauty", sub: "Bonus · no limit", bonus: true },
+    { k: "Bundles", sub: "Bonus · sets, no limit", bonus: true }
   ];
   function inStock(k) {
-    if (k === "Jewelry") return JEWEL.length; if (k === "Beauty") return OTHER.filter(function (x) { return x.tile === "Beauty"; }).length;
+    if (k === "Jewelry") return JEWEL.length; if (isO(k)) return OTHER.filter(function (x) { return x.tile === k; }).length;
     return FASHION.filter(function (x) { return x.tile === k; }).length;
   }
   function pAsk() {
@@ -1233,7 +1244,7 @@ body.hidepanel .panel{display:none}
   }
   function tileRow() {
     var pool = poolFor;
-    var tiles = ["All"].concat(FASHION_TILES, ["Jewelry", "Beauty", "Others"]);
+    var tiles = ["All"].concat(FASHION_TILES, ["Jewelry"], OTILES);
     return '<div class="ftr"><div class="row" role="tablist">' + tiles.map(function (t) {
       var n = pool(t).length; if (!n && t !== "Jewelry") return "";
       var on = st.tile === t, locked = t === "Jewelry" && !jewelOpen();
@@ -1245,7 +1256,7 @@ body.hidepanel .panel{display:none}
     var f = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0; });
     if (t === "All") return f.concat(jewelOpen() ? JEWEL : [], OTHER);
     if (t === "Jewelry") return jewelOpen() ? JEWEL : [];
-    if (t === "Beauty" || t === "Others") return OTHER.filter(function (x) { return x.tile === t; });
+    if (isO(t)) return OTHER.filter(function (x) { return x.tile === t; });
     return f.filter(function (x) { return x.tile === t; });
   }
   function listOf(x) { return x.kind === "f" ? st.sel : x.kind === "j" ? st.jsel : st.osel; }
@@ -1265,9 +1276,9 @@ body.hidepanel .panel{display:none}
   }
   function pProducts() {
     if (st.cl.length < MIN_CL) return progress("products", "Review Products") + '<p class="subtx">Tell us what you want to sell first, and we\'ll build your store.</p><div style="padding:16px"><button class="pbtn" data-q="1">What do you want to sell?</button></div>';
-    var bonus = st.tile === "Jewelry" || st.tile === "Beauty" || st.tile === "Others";
+    var bonus = st.tile === "Jewelry" || isO(st.tile);
     var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + (bonus && jewelOpen() ? bonusStrip() : "") + meters() +
-      (st.tile !== "Jewelry" && st.tile !== "Beauty" && st.tile !== "Others" ? mixLine() : "");
+      (st.tile !== "Jewelry" && !isO(st.tile) ? mixLine() : "");
     var t = st.tile, pool = poolFor(t);
     if (t === "Jewelry" && !jewelOpen()) {
       return h + '<div class="banner" style="margin-top:12px">' + LOCK + '<span>Jewelry opens once you have 50 Fashion products. You have ' + st.sel.length + '. <b style="font-weight:500">Bonus category:</b> add 50 to 100, or skip it.</span></div>';
@@ -1276,15 +1287,15 @@ body.hidepanel .panel{display:none}
       h += st.jrule === "a" ? '<div class="banner">' + LOCK + '<span>Add ' + (J_MIN - st.jsel.length) + ' more jewelry, or untick them all, to launch.</span></div>'
         : '<div class="banner info"><span>Shoppers see jewelry once you have 50. You can still launch.</span></div>';
     }
-    var isF = t !== "Jewelry" && t !== "Beauty" && t !== "Others";
-    if (t !== "Beauty" && t !== "Others") {
+    var isF = t !== "Jewelry" && !isO(t);
+    if (!isO(t)) {
       var k = t === "Jewelry" ? "j" : "f", n = k === "f" ? st.sel.length : st.jsel.length;
       h += k === "f" ? guideF(n) : '<div class="guide"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>Pick for me</b><p>Pieces that pair with your sarees and kurtas. Add 50 to 100.</p>' +
         '<div class="btns"><button class="gbtn" data-fill="' + k + ':50"' + (n >= 50 ? " disabled" : "") + '>Fill to 50</button><button class="gbtn ol" data-fill="' + k + ':100"' + (n >= 100 ? " disabled" : "") + '>Fill to 100</button></div></div>';
     }
     var inList = pool.filter(function (x) { return listOf(x).indexOf(x.id) >= 0; }).length;
     h += '<div class="selrow"><span class="' + (inList ? "has" : "") + '">' + inList + ' of ' + pool.length + ' selected</span>' +
-      (t === "Beauty" || t === "Others" ? '<label>Select All <span class="cbx' + (inList === pool.length ? " on" : "") + '" data-all="' + t + '" role="checkbox" aria-checked="' + (inList === pool.length) + '" tabindex="0">' + (inList === pool.length ? CHECK : "") + '</span></label>' : "") + '</div>';
+      (isO(t) ? '<label>Select All <span class="cbx' + (inList === pool.length ? " on" : "") + '" data-all="' + t + '" role="checkbox" aria-checked="' + (inList === pool.length) + '" tabindex="0">' + (inList === pool.length ? CHECK : "") + '</span></label>' : "") + '</div>';
     h += '<div class="plist">' + pool.slice(0, st.showN).map(ccard).join("") +
       (pool.length > st.showN ? '<button class="more" data-more="1">Load ' + Math.min(20, pool.length - st.showN) + ' more</button>' : "") + '</div>';
     return h;
@@ -1400,7 +1411,7 @@ body.hidepanel .panel{display:none}
     if (step === "dash" || step === "settings") return bnav();
     if (step === "keepfull" || step === "profile" || step === "store") return "";   // buttons sit in the page, like today   // sub-page: TitleHeader with back arrow, no bottom bar (like Contact Store Settings)
     if (step === "ask") {
-      var fk = FKINDS.filter(function (k) { return st.want[k]; }), all = fk.concat(["Jewelry", "Beauty"].filter(function (k) { return st.want[k]; }));
+      var fk = FKINDS.filter(function (k) { return st.want[k]; }), all = fk.concat(["Jewelry", "Beauty", "Bundles"].filter(function (k) { return st.want[k]; }));
       if (st.q === 2) return '<div class="pbar"><div class="ttl">' + all.join(" · ") + (st.size ? " · " + st.size + " pieces" : "") + '</div><button class="pbtn" id="build"' + (st.size ? "" : " disabled") + '>Build my store</button></div>';
       return '<div class="pbar"><div class="ttl' + (fk.length ? "" : " warn") + '">' + (fk.length ? all.join(" · ") : "Pick Sarees, Kurtis or Dress Materials to continue") + '</div><button class="pbtn" data-q="2"' + (fk.length ? "" : " disabled") + '>Next</button></div>';
     }
@@ -1410,7 +1421,7 @@ body.hidepanel .panel{display:none}
     var total = st.sel.length + st.jsel.length + st.osel.length, ok = canLaunch(), reason = launchReason();
     var count = total ? total + " product" + (total === 1 ? "" : "s") + " in your store" : "";
     // Bonus categories as a guided sequence: Jewelry → Beauty → Others → Continue (all optional, Skip goes straight on)
-    var NEXTB = { Jewelry: "Beauty", Beauty: "Others" };
+    var NEXTB = { Jewelry: "Beauty", Beauty: "Bundles", Bundles: "Others" };
     if (step === "products" && jewelOpen() && NEXTB[st.tile]) {
       var skipTo = st.live ? 'data-step="dash"' : (st.autoAt === "a" ? 'data-step="auto"' : 'id="launch"');
       var warnJ = st.tile === "Jewelry" && st.jrule === "a" && !jewelOk();
@@ -1554,10 +1565,11 @@ body.hidepanel .panel{display:none}
     var link = "the-crafts-archive.wcommerce.store", cols = ["#4862EE", "#C73F21", "#FFE08A", "#17A34A", "#FC7750", "#8B5CF6"], bits = "";
     if (!calm) for (var i = 0; i < 30; i++) bits += '<i class="cf" style="left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + Math.round(Math.random() * 500) + 'ms"></i>';
     var chip = function (n, l) { return n ? '<span>' + n + ' ' + l + '</span>' : ''; };
-    var beauty = st.osel.filter(function (id) { return ITEMS[id].tile === "Beauty"; }).length, others = st.osel.length - beauty;
+    var ocount = function (t) { return st.osel.filter(function (id) { return ITEMS[id].tile === t; }).length; };
+    var beauty = ocount("Beauty"), bundles = ocount("Bundles"), others = ocount("Others");
     o.innerHTML = bits + '<span class="newtag" style="top:14px;right:16px">NEW</span><div class="ls-live"><div class="ls-e">🎉</div><h3>Your store is live!</h3><p>Shoppers can visit and buy from The Crafts Archive now.</p>' +
       '<div class="ls-link"><span>' + link + '</span><button type="button" data-ls="copy">Copy</button></div>' +
-      '<div class="ls-chips">' + chip(st.sel.length, "Fashion") + chip(st.jsel.length, "Jewellery") + chip(beauty, "Beauty") + chip(others, "Others") + '</div>' +
+      '<div class="ls-chips">' + chip(st.sel.length, "Fashion") + chip(st.jsel.length, "Jewellery") + chip(beauty, "Beauty") + chip(bundles, "Bundles") + chip(others, "Others") + '</div>' +
       '<div class="ls-chips s">' + (st.auto ? '<span>✓ Auto-Stock on</span>' : '') + (st.adds ? '<span>✓ New arrivals on</span>' : '') + '<span>' + st.cl.length + ' crafts</span></div>' +
       '<div class="ls-btns"><button type="button" class="gbtn ol" data-ls="view">View my store</button><button type="button" class="gbtn wa" data-ls="share">Share on WhatsApp</button></div>' +
       '<button type="button" class="pbtn" data-ls="dash" style="margin-top:10px">Go to dashboard</button></div>';
