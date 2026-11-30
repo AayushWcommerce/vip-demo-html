@@ -1465,8 +1465,8 @@ body.hidepanel .panel{display:none}
   }
   // "Did you know?" loader: shown while a slow step runs (like Zomato's food facts)
   var factN = 0, factT = null, newN = 0;
-  // Time to read a fact: ~0.3 s per word + 1.2 s to notice it, kept between 3.5 s and 6 s. "Tap to skip" stays.
-  function readMs(text) { return Math.max(3500, Math.min(6000, text.split(/\s+/).length * 300 + 1200)); }
+  // Time to read a fact: ~0.2 s per word + 0.8 s to notice it, kept between 2.8 s and 4.5 s (12 words ≈ 3.2 s). "Tap to skip" stays.
+  function readMs(text) { return Math.max(2800, Math.min(4500, text.split(/\s+/).length * 200 + 800)); }
   function withFact(msg, done) {
     if (!st.facts) { done(); return; }
     var i = factN++, ms = readMs(FACTS[i % FACTS.length][0]);
