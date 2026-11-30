@@ -330,6 +330,30 @@ body.hidepanel .panel{display:none}
 .pscroll.obg{background:#ECEFF2}
 .clgrid .c-craft .t em.sc{display:inline-block;margin-top:4px;font-style:normal;font-size:10px;font-weight:500;background:rgba(255,255,255,.92);color:#C73F21;border-radius:999px;padding:2px 7px}
 .clgrid .c-craft .t em.sc.none{color:#668091}
+.guide.done{background:#F0FBF4;border-color:#17A34A55}
+.guide.warn{background:#FFF8EB;border-color:#F5B54A88}
+.guide.full{background:#F4F5FF;border-color:#4862EE55}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.gchips span{background:#fff;border:.67px solid #E8EAF0;border-radius:999px;padding:3px 9px;font-size:11px;color:#192438}
+.gchips b{display:inline;font-size:11px;margin:0 0 0 2px;font-weight:500;color:#17A34A}
+.gundo{display:inline-block;margin-top:8px;font-size:12px;font-weight:500;color:#4862EE;cursor:pointer}
+/* interactive Fill (new): live preview on buttons, cards tick in, undo toast, milestone celebration */
+.gbtn small{display:block;font-size:10.5px;font-weight:400;opacity:.75;margin-top:1px}
+.cc.tickin{animation:tin .4s ease both}
+@keyframes tin{from{transform:scale(.97);background:#EEF1FE}to{transform:none}}
+.snack{position:absolute;left:12px;right:12px;bottom:86px;z-index:12;display:flex;align-items:center;gap:12px;background:#1F212E;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:sup .25s ease}
+.snack button{margin-left:auto;background:none;border:0;padding:4px;color:#FFE08A;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
+.snack.out{opacity:0;transform:translateY(16px);transition:.25s}
+@keyframes sup{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.cele{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:rgba(25,36,56,.25);border:0;width:100%;padding:0;cursor:pointer;overflow:hidden;font-family:inherit}
+.cele .box{position:relative;z-index:1;background:#fff;border-radius:16px;padding:20px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2);animation:cpop .4s cubic-bezier(.2,1.4,.4,1)}
+.cele .e{font-size:34px;line-height:1}
+.cele b{display:block;font-size:18px;font-weight:500;color:#192438;margin-top:8px}
+.cele small{display:block;font-size:13px;color:#668091;margin-top:4px}
+.cele i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(760px) rotate(600deg);opacity:.5}}
+@keyframes cpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cc.tickin,.snack,.cele .box,.cele i{animation:none}.cele i{display:none}}
 .mix{position:relative;margin:-4px 16px 8px;font-size:11px;line-height:1.5;color:#668091}
 .nin.e{box-shadow:none;padding:8px 12px}
 .nin em{font-style:normal;font-size:16px;font-weight:300;color:#668091}
@@ -771,6 +795,7 @@ body.hidepanel .panel{display:none}
   // Kurtis and other kinds: no rule, partners add them by hand.
   function fillFashion(target) {
     target = Math.min(target, F_MAX);
+    st.undoSel = st.sel.slice();
     var list = st.sel.slice();
     var stock = {}, have = {};
     st.cl.forEach(function (g) {
@@ -785,10 +810,55 @@ body.hidepanel .panel{display:none}
     }
     st.sel = list;
     var others = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && list.indexOf(x.id) < 0; }).length;
-    st.fillNote = list.length < target ? "Filled " + list.length + ", not " + target + ": your clusters have no more sarees. " +
-      (others ? "Add the other " + others + " pieces by hand." : "Swap in a saree-rich craft (go back to Clusters).") : "";
+    st.fillNote = list.length < target ? "short" : "";
+    // what this Fill did, for the "Pick for me" card: per-craft breakdown, shortfall, and an undo
+    var per = {}; list.forEach(function (id) { if (st.undoSel.indexOf(id) < 0) { var g = ITEMS[id].g; per[g] = (per[g] || 0) + 1; } });
+    st.lastFill = { target: target, added: list.length - st.undoSel.length, per: per, others: others };
   }
 
+  // "Pick for me" card for Fashion: one message per state, with live numbers and the next useful action
+  function sarees(k) { return k + (k === 1 ? " saree" : " sarees"); }
+  function guideF(n) {
+    var nc = st.cl.length, saLeft = FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && x.tile === "Sarees" && st.sel.indexOf(x.id) < 0; }).length;
+    var share = Math.floor(F_MIN / Math.max(1, nc)), lf = st.lastFill, cls = "", title, msg, btns, chips = "";
+    var withSar = st.cl.filter(function (g) { return FASHION.some(function (x) { return x.g === g && x.tile === "Sarees" && st.sel.indexOf(x.id) < 0; }); }).length;
+    var preview = function (T) {   // live preview: what this Fill will do before you tap it
+      var need = Math.min(T - n, saLeft); if (need <= 0 || !withSar) return "";
+      return '<small>' + (withSar > 1 ? "about +" + Math.ceil(need / withSar) + " from each craft" : "+" + need + " sarees") + '</small>';
+    };
+    var fill50 = '<button class="gbtn" data-fill="f:50">Fill to 50' + preview(F_MIN) + '</button>', fill100 = '<button class="gbtn ol" data-fill="f:100">Fill to 100' + preview(F_MAX) + '</button>';
+    var undo = "";   // Undo now lives in the bottom toast after a Fill
+    if (lf && lf.added > 0) chips = '<div class="gchips">' + Object.keys(lf.per).map(function (g) { return '<span>' + CL[g].name + ' <b>+' + lf.per[g] + '</b></span>'; }).join("") + '</div>';
+    if (n >= F_MAX) {
+      cls = " full"; title = "Your store is full";
+      msg = n + " of " + F_MAX + " Fashion products, the free plan limit. Shoppers see a full store.";
+      btns = '<button class="gbtn ol" data-vip="1">Want more? Go VIP</button>';
+    } else if (st.fillNote === "short" && lf) {
+      cls = " warn"; title = (lf.added ? "Added " + sarees(lf.added) : "No more sarees") + ", that's all your crafts have";
+      msg = lf.others ? "To reach " + lf.target + ", add kurtis, dress materials and more from the list below." : "Your crafts have nothing else to add. Swap in a saree-rich craft to reach " + lf.target + ".";
+      var other = FASHION_TILES.filter(function (t) { return t !== "Sarees" && poolFor(t).some(function (x) { return st.sel.indexOf(x.id) < 0; }); })[0];
+      btns = lf.others && other ? '<button class="gbtn" data-tile="' + other + '">Browse ' + other.toLowerCase() + '</button>' : '<button class="gbtn" data-step="clusters">Back to clusters</button>';
+    } else if (lf && lf.added > 0) {
+      cls = " done"; title = "✓ Done! " + lf.added + " sarees added";
+      msg = n >= F_MIN ? "You can launch now. " + (saLeft ? "Want a fuller store? Fill to 100 adds up to " + sarees(Math.min(F_MAX - n, saLeft)) + " more." : "")
+        : "Add " + (F_MIN - n) + " more to launch.";
+      btns = n < F_MAX && saLeft ? fill100 : "";
+    } else if (n === 0) {
+      title = "Let us pick for you";
+      msg = "We'll add sarees evenly from your " + nc + " craft" + (nc > 1 ? "s" : "") + ": about " + share + " from each for 50. Untick anything you don't like.";
+      btns = fill50 + fill100;
+    } else if (n < F_MIN) {
+      title = (F_MIN - n) + " more to launch";
+      msg = "You've picked " + n + ". Fill tops up with sarees, evenly from your crafts.";
+      btns = fill50 + fill100;
+    } else {
+      title = "Ready to launch with " + n;
+      msg = saLeft ? "Want a fuller store? Fill to 100 adds up to " + sarees(Math.min(F_MAX - n, saLeft)) + " from your crafts." : "Your crafts have no more sarees to add.";
+      btns = saLeft ? fill100 : "";
+    }
+    return '<div class="guide' + cls + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>' + title + '</b><p>' + msg + '</p>' + chips +
+      (btns || undo ? '<div class="btns">' + btns + '</div>' + undo : '') + '</div>';
+  }
   function mixLine() {
     var cnt = {}; st.sel.forEach(function (id) { var t = ITEMS[id].tile; cnt[t] = (cnt[t] || 0) + 1; });
     var ks = Object.keys(cnt).sort(function (a, b) { return (b === "Sarees") - (a === "Sarees") || cnt[b] - cnt[a]; });
@@ -821,6 +891,7 @@ body.hidepanel .panel{display:none}
   if (q.get("cl")) setClusters(q.get("cl").split(".").map(Number).filter(function (n) { return n >= 0 && n < CL.length; }));
   if (q.get("fc")) fill("f", +q.get("fc"));
   if (q.get("jc")) fill("j", +q.get("jc"));
+  st.lastFill = null; st.undoSel = null; st.fillNote = "";   // a shared link restores counts, not a Fill
   st.auto = q.get("auto") === "1"; st.adds = q.get("adds") === "1"; st.facts = q.get("facts") !== "0"; st.live = q.get("live") === "1" && canLaunch(); st.sold = Math.min(3, +q.get("sold") || 0);
   if (q.has("hidepanel")) document.body.classList.add("hidepanel");
   function syncUrl() {
@@ -1044,10 +1115,8 @@ body.hidepanel .panel{display:none}
     var isF = t !== "Jewelry" && t !== "Beauty" && t !== "Others";
     if (t !== "Beauty" && t !== "Others") {
       var k = t === "Jewelry" ? "j" : "f", n = k === "f" ? st.sel.length : st.jsel.length;
-      h += '<div class="guide"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>Pick for me</b><p>' +
-        (k === "f" ? "Adds sarees only, an equal share from each of your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + ". If one runs short, the others make up the rest. Add kurtis and more by hand."
-          : "Pieces that pair with your sarees and kurtas. Add 50 to 100.") + '</p>' +
-        (k === "f" && st.fillNote ? '<p style="margin-top:6px;color:#B45309">' + st.fillNote + '</p>' : '') + '<div class="btns"><button class="gbtn" data-fill="' + k + ':50"' + (n >= 50 ? " disabled" : "") + '>Fill to 50</button><button class="gbtn ol" data-fill="' + k + ':100"' + (n >= 100 ? " disabled" : "") + '>Fill to 100</button></div></div>';
+      h += k === "f" ? guideF(n) : '<div class="guide"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>Pick for me</b><p>Pieces that pair with your sarees and kurtas. Add 50 to 100.</p>' +
+        '<div class="btns"><button class="gbtn" data-fill="' + k + ':50"' + (n >= 50 ? " disabled" : "") + '>Fill to 50</button><button class="gbtn ol" data-fill="' + k + ':100"' + (n >= 100 ? " disabled" : "") + '>Fill to 100</button></div></div>';
     }
     var inList = pool.filter(function (x) { return listOf(x).indexOf(x.id) >= 0; }).length;
     h += '<div class="selrow"><span class="' + (inList ? "has" : "") + '">' + inList + ' of ' + pool.length + ' selected</span>' +
@@ -1227,7 +1296,61 @@ body.hidepanel .panel{display:none}
     Array.prototype.forEach.call($("#factsw").children, function (b) { b.classList.toggle("on", (b.dataset.fx === "1") === st.facts); });
     $("#salenote").innerHTML = !has ? "Add products first." : st.auto ? "<b>Auto-Stock on:</b> each sold piece is replaced by a similar one." : "<b>Auto-Stock off:</b> sold pieces stay as \"Out of stock\". Turn it on in the partner app to compare.";
   }
-  function all(keep) { renderPhone(); renderPartner(keep); renderPanel(); syncUrl(); }
+  function all(keep) { renderPhone(); renderPartner(keep); renderPanel(); syncUrl(); milestones(); }
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // After a Fill: limit bar grows and the counts run up, new cards tick in one by one, then a toast with Undo
+  function afterFill(before) {
+    var after = st.sel.length, added = after - before;
+    if (added <= 0) return;
+    var bar = document.querySelector("#partner .fcm .trk i"), lbl = document.querySelector("#partner .fcm .tickl.r"), ttl = document.querySelector("#partner .pbar .ttl");
+    if (bar && !calm) {
+      bar.style.transition = "none"; bar.style.width = (before / F_MAX * 100) + "%"; void bar.offsetWidth;
+      bar.style.transition = "width .9s ease-out"; bar.style.width = (Math.min(after, F_MAX) / F_MAX * 100) + "%";
+      var t0 = performance.now(), ttlRest = ttl ? ttl.textContent.replace(/^\d+/, "") : "";
+      (function step(t) {
+        var p = Math.min(1, (t - t0) / 900), v = Math.round(before + (after - before) * (1 - Math.pow(1 - p, 3)));
+        if (lbl) lbl.textContent = v + " / " + F_MAX;
+        if (ttl) ttl.textContent = v + ttlRest;
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+    var fresh = st.sel.filter(function (id) { return (st.undoSel || []).indexOf(id) < 0; });
+    fresh.forEach(function (id, i) {
+      var c = document.querySelector('#partner .cc[data-pick="' + id + '"]');
+      if (c) { c.style.animationDelay = Math.min(i, 30) * 30 + "ms"; c.classList.add("tickin"); }
+    });
+    snack(sarees(added) + " added", true);
+  }
+  var snackT = null;
+  function snack(text, withUndo) {
+    var old = document.querySelector("#partner .snack"); if (old) old.remove();
+    var s = document.createElement("div"); s.className = "snack"; s.setAttribute("role", "status");
+    s.innerHTML = '<span>✓ ' + text + '</span>' + (withUndo ? '<button type="button" data-undo="1">Undo</button>' : "");
+    $("#partner").appendChild(s);
+    clearTimeout(snackT); snackT = setTimeout(function () { s.classList.add("out"); setTimeout(function () { s.remove(); }, 260); }, 5000);
+  }
+  // Milestones: crossing 50 (can launch) and reaching 100 (full) get a short celebration, whatever caused it
+  var lastN = null;
+  function milestones() {
+    var n = st.sel.length;
+    if (lastN !== null && st.step === "products") {
+      if (lastN < F_MIN && n >= F_MIN && n < F_MAX) celebrate("🎉", "You can launch now!", n + " Fashion products: your store won't look empty.");
+      else if (lastN < F_MAX && n >= F_MAX) celebrate("🎊", "Your store is full", F_MAX + " of " + F_MAX + ", the free plan limit.");
+    }
+    lastN = n;
+  }
+  function celebrate(e, title, sub) {
+    setTimeout(function () {
+      var old = document.querySelector("#partner .cele"); if (old) old.remove();
+      var c = document.createElement("button"); c.className = "cele"; c.type = "button"; c.setAttribute("aria-label", title + ". Tap to close");
+      var cols = ["#4862EE", "#C73F21", "#FFE08A", "#17A34A", "#FC7750", "#8B5CF6"], bits = "";
+      if (!calm) for (var i = 0; i < 28; i++) bits += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + Math.round(Math.random() * 400) + 'ms"></i>';
+      c.innerHTML = bits + '<span class="box"><span class="e">' + e + '</span><b>' + title + '</b><small>' + sub + '</small></span>';
+      c.onclick = function () { c.remove(); };
+      $("#partner").appendChild(c);
+      setTimeout(function () { if (c.parentNode) c.remove(); }, 2600);
+    }, calm ? 0 : 950);
+  }
   function flash(sel) { var c = document.querySelector(sel); if (!c) return; c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
   function go(step) {
     var p = step.split(":");
@@ -1276,6 +1399,7 @@ body.hidepanel .panel{display:none}
     [2, 9, 8, 6, 1].forEach(function (g) { if (st.cl.length < MAX_CL && st.cl.indexOf(g) < 0) st.cl.push(g); });
     st.sel = []; st.jsel = []; st.live = false; st.sold = 0; st.sheet = false; st.arrived = 0; arrBase = null;
     fill("f", n); if (n === 80) fill("j", 60);
+    st.lastFill = null; st.undoSel = null; st.fillNote = "";   // presets set a state, they aren't a Fill the partner pressed
     st.step = "products"; st.tile = "All"; st.showN = 20;
     all();
   });
@@ -1300,7 +1424,7 @@ body.hidepanel .panel{display:none}
   $("#partner").addEventListener("change", function (e) { if (e.target.id === "auto" || e.target.id === "adds") { st[e.target.id] = e.target.checked; all(true); } });
   $("#partner").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-all],[role=button][data-step]")) { e.preventDefault(); e.target.click(); } });
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
+    var t = e.target.closest("[data-undo],[data-vip],[data-info],[data-tg],[data-step],[data-cl],[data-pick],[data-fill],[data-tile],[data-all],[data-more],#launch,#golive,#scrim,#infook,#fact");
     if (!t || t.disabled) return;
     if (t.id === "fact") { endFact(); return; }
     if (t.dataset.info) { e.preventDefault(); st.info = t.dataset.info; renderPartner(true); return; }
@@ -1324,15 +1448,18 @@ body.hidepanel .panel{display:none}
     if (t.dataset.pick) {
       var it = ITEMS[t.dataset.pick], list = listOf(it), k = list.indexOf(it.id);
       if (k >= 0) list.splice(k, 1); else list.push(it.id);
+      st.lastFill = null; st.fillNote = ""; st.undoSel = null;   // hand-picking: the card goes back to showing live counts
       all(true); return;
     }
+    if (t.dataset.undo) { st.sel = st.undoSel || []; st.undoSel = null; st.lastFill = null; st.fillNote = ""; all(true); flash(".fcm"); return; }
+    if (t.dataset.vip) { t.textContent = "VIP is in Dashboard › Go VIP"; return; }
     if (t.dataset.all) {
       var pool = poolFor(t.dataset.all), allOn = pool.every(function (x) { return st.osel.indexOf(x.id) >= 0; });
       st.osel = st.osel.filter(function (id) { return ITEMS[id].tile !== t.dataset.all; });
       if (!allOn) pool.forEach(function (x) { st.osel.push(x.id); });
       all(true); return;
     }
-    if (t.dataset.fill) { var p = t.dataset.fill.split(":"); withFact("Picking " + p[1] + " pieces for you…", function () { fill(p[0], +p[1]); all(true); flash(".fcm"); }); return; }
+    if (t.dataset.fill) { var p = t.dataset.fill.split(":"); withFact("Picking " + p[1] + " pieces for you…", function () { var before = st.sel.length; fill(p[0], +p[1]); all(true); if (p[0] === "f") afterFill(before); else flash(".fcm"); }); return; }
     if (t.dataset.more) { st.showN += 20; renderPartner(true); }
   });
 
