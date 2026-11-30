@@ -338,6 +338,37 @@ body.hidepanel .panel{display:none}
 .gchips b{display:inline;font-size:11px;margin:0 0 0 2px;font-weight:500;color:#17A34A}
 .gundo{display:inline-block;margin-top:8px;font-size:12px;font-weight:500;color:#4862EE;cursor:pointer}
 /* interactive Fill (new): live preview on buttons, cards tick in, undo toast, milestone celebration */
+/* launch moment (new) */
+.lseq{position:absolute;inset:0;z-index:20;background:#F9FAFB;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden}
+.ls-in,.ls-live{position:relative;z-index:1;width:100%}
+.ls-spin{display:block;width:40px;height:40px;border-radius:50%;border:3px solid #DDE3FC;border-top-color:#4862EE;animation:spin .9s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lseq h3{margin:0 0 14px;font-size:22px;font-weight:500;color:#192438}
+.lseq ul{list-style:none;margin:0;padding:0}
+.lseq li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;line-height:1.4;color:#859BAB;opacity:.45;transition:opacity .25s,color .25s}
+.lseq li.on{opacity:1;color:#192438}
+.lseq li i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #D5DDE2;margin-top:0;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff;transition:background .25s,border-color .25s}
+.lseq li.on i{border-color:#4862EE;border-top-color:transparent;animation:spin .8s linear infinite}
+.lseq li.done i{animation:none;background:#4862EE;border-color:#4862EE}
+.lseq li.done i::after{content:"✓"}
+.ls-fact{margin:18px 0 0;padding:12px;border-radius:12px;background:#fff;border:.67px solid #E8EAF0;font-size:13px;line-height:1.5;color:#2C2C2C}
+.ls-fact b{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#C73F21;margin-bottom:4px}
+.ls-live{text-align:center;animation:cpop .4s cubic-bezier(.2,1.4,.4,1)}
+.ls-e{font-size:44px;line-height:1}
+.ls-live h3{margin:10px 0 4px}
+.ls-live p{margin:0 0 14px;font-size:13px;color:#668091}
+.ls-link{display:flex;align-items:center;gap:8px;background:#fff;border:.67px solid #E8EAF0;border-radius:10px;padding:8px 8px 8px 12px;font-size:13px;color:#192438;text-align:left}
+.ls-link span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-link button{border:0;background:#F4F5FF;color:#4862EE;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer}
+.ls-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.ls-chips span{background:#fff;border:.67px solid #E8EAF0;border-radius:999px;padding:4px 10px;font-size:12px;color:#192438}
+.ls-chips.s span{background:#F0FBF4;border-color:#17A34A33;color:#1B7F3B;font-size:11px}
+.ls-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.gbtn.wa{background:#25D366;color:#fff;border-color:#25D366}
+.lseq i.cf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.9s ease-in forwards}
+.phone.flash{animation:pflash 1s ease}
+@keyframes pflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px #4862EE}}
+@media (prefers-reduced-motion:reduce){.ls-spin,.lseq li.on i,.ls-live,.lseq i.cf,.phone.flash{animation:none}.lseq i.cf{display:none}}
 .gnext{margin-top:14px;padding-top:12px;border-top:1px dashed #D5DDE2}
 .gnext > b{display:block;font-size:13px;font-weight:500;color:#192438}
 .gnx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
@@ -1382,6 +1413,46 @@ body.hidepanel .panel{display:none}
       setTimeout(function () { if (c.parentNode) c.remove(); }, 2600);
     }, calm ? 0 : 950);
   }
+  // Launch moment (new): a checklist ticks off what we're doing, then "Your store is live" with link, summary and next actions
+  function launchSeq() {
+    var sh = $("#partner .sheet"), sc = $("#partner .scrim"); if (sh) sh.remove(); if (sc) sc.remove();
+    var tot = st.sel.length + st.jsel.length + st.osel.length;
+    var steps = ["Adding " + tot + " products to your store", "Arranging your crafts: " + st.cl.map(function (g) { return CL[g].name; }).join(", ")];
+    if (st.auto) steps.push("Turning on Auto-Stock");
+    if (st.adds) steps.push("Turning on New arrivals (up to 100)");
+    steps.push("Publishing your store");
+    var f = FACTS[factN++ % FACTS.length];
+    var o = document.createElement("div"); o.className = "lseq"; o.setAttribute("role", "status");
+    o.innerHTML = '<span class="newtag" style="top:14px;right:16px">NEW</span><div class="ls-in"><span class="ls-spin" aria-hidden="true"></span><h3>Launching your store…</h3><ul>' +
+      steps.map(function (s) { return '<li><i></i><span>' + s + '</span></li>'; }).join("") + '</ul>' +
+      (st.facts ? '<p class="ls-fact"><b>Did you know?</b> ' + f[0] + '</p>' : '') + '</div>';
+    $("#partner").appendChild(o);
+    var lis = o.querySelectorAll("li"), gap = calm ? 120 : 650;
+    Array.prototype.forEach.call(lis, function (li, i) { setTimeout(function () { li.classList.add("on"); }, gap * i + 200); setTimeout(function () { li.classList.add("done"); }, gap * (i + 1)); });
+    setTimeout(function () { liveCard(o); }, gap * lis.length + 450);
+  }
+  function liveCard(o) {
+    // the store goes live now: the shopper phone behind shows the new store home
+    st.live = true; st.sheet = false; st.screen = "home"; renderPhone(); renderPanel(); syncUrl();
+    var link = "the-crafts-archive.wcommerce.store", cols = ["#4862EE", "#C73F21", "#FFE08A", "#17A34A", "#FC7750", "#8B5CF6"], bits = "";
+    if (!calm) for (var i = 0; i < 30; i++) bits += '<i class="cf" style="left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + Math.round(Math.random() * 500) + 'ms"></i>';
+    var chip = function (n, l) { return n ? '<span>' + n + ' ' + l + '</span>' : ''; };
+    var beauty = st.osel.filter(function (id) { return ITEMS[id].tile === "Beauty"; }).length, others = st.osel.length - beauty;
+    o.innerHTML = bits + '<span class="newtag" style="top:14px;right:16px">NEW</span><div class="ls-live"><div class="ls-e">🎉</div><h3>Your store is live!</h3><p>Shoppers can visit and buy from The Crafts Archive now.</p>' +
+      '<div class="ls-link"><span>' + link + '</span><button type="button" data-ls="copy">Copy</button></div>' +
+      '<div class="ls-chips">' + chip(st.sel.length, "Fashion") + chip(st.jsel.length, "Jewellery") + chip(beauty, "Beauty") + chip(others, "Others") + '</div>' +
+      '<div class="ls-chips s">' + (st.auto ? '<span>✓ Auto-Stock on</span>' : '') + (st.adds ? '<span>✓ New arrivals on</span>' : '') + '<span>' + st.cl.length + ' crafts</span></div>' +
+      '<div class="ls-btns"><button type="button" class="gbtn ol" data-ls="view">View my store</button><button type="button" class="gbtn wa" data-ls="share">Share on WhatsApp</button></div>' +
+      '<button type="button" class="pbtn" data-ls="dash" style="margin-top:10px">Go to dashboard</button></div>';
+    o.onclick = function (e) {
+      var b = e.target.closest("[data-ls]"); if (!b) return;
+      var a = b.dataset.ls;
+      if (a === "dash") { o.remove(); st.step = "dash"; all(); return; }
+      if (a === "copy") { try { navigator.clipboard.writeText("https://" + link); } catch (x) {} b.textContent = "Copied"; return; }
+      if (a === "share") { b.textContent = "Opens WhatsApp in the app"; return; }
+      if (a === "view") { st.screen = "home"; renderPhone(); var p = $("#phone"); if (p) { p.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); } b.textContent = "See the phone ←"; }
+    };
+  }
   function flash(sel) { var c = document.querySelector(sel); if (!c) return; c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
   function go(step) {
     var p = step.split(":");
@@ -1467,8 +1538,8 @@ body.hidepanel .panel{display:none}
       else go(s);
       return;
     }
-    if (t.id === "launch") { if (st.gate === "b") { st.sheet = true; renderPartner(true); } else if (canLaunch()) withFact("Launching your store…", launch); return; }
-    if (t.id === "golive") { if (canLaunch()) withFact("Launching your store…", launch); return; }
+    if (t.id === "launch") { if (st.gate === "b") { st.sheet = true; renderPartner(true); } else if (canLaunch()) launchSeq(); return; }
+    if (t.id === "golive") { if (canLaunch()) { st.sheet = false; launchSeq(); } return; }
     if (t.dataset.cl) {
       var g = +t.dataset.cl, i = st.cl.indexOf(g);
       if (i >= 0) setClusters(st.cl.filter(function (x) { return x !== g; })); else if (st.cl.length < MAX_CL) setClusters(st.cl.concat([g]));
