@@ -431,6 +431,19 @@ body.hidepanel .panel{display:none}
 .sup .mini .t{width:64px;height:8px;border-radius:16px;background:#EEF2FF;overflow:hidden}
 .sup .mini .t i{display:block;height:100%;border-radius:16px;background:#26D367;transition:width .8s ease-out}
 .sup .mini span{font-size:12px;color:#26D367}
+/* compact card (Aayush: card looked too big) */
+.guide.gc .gtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.guide.gc .gtop .gundo{margin:0;flex:none}
+.guide.gc p.g1{margin:4px 0 0;font-size:12.5px;font-weight:500;color:#192438}
+.guide.gc p.g2{margin:2px 0 0;font-size:11.5px;color:#668091}
+.gchips.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}
+.gchips.row span{white-space:nowrap}
+.gnext > b span{font-weight:400;color:#668091}
+.gnx2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;margin-right:-12px;padding-right:12px}
+.gnx2 .nx2{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:500;color:#1F212E;cursor:pointer;font-family:inherit;white-space:nowrap}
+.nx2 .sv{display:inline-grid}
+.nx2 small{font-size:11px;font-weight:400;color:#545454}
+.nx2:hover{box-shadow:0 0 0 2px #4862EE}
 .nxrow{display:flex;align-items:center;gap:12px}
 .nxrow .pbtn{flex:1}
 .skipl{font-size:13px;font-weight:500;color:#668091;cursor:pointer;padding:10px 4px}
@@ -988,12 +1001,13 @@ body.hidepanel .panel{display:none}
     if (lf && lf.added > 0) chips = '<div class="gchips">' + Object.keys(lf.per).map(function (g) { return '<span>' + CL[g].name + ' <b>+' + lf.per[g] + '</b></span>'; }).join("") + '</div>';
     if (st.built && lf && lf.added > 0) {   // just built from the Step 3 answers
       var mixT = Object.keys(lf.kinds).sort(function (a, b) { return (b === "Sarees") - (a === "Sarees") || lf.kinds[b] - lf.kinds[a]; }).map(function (k) { return k + " " + lf.kinds[k]; }).join(" · ");
-      var bonus = (st.jsel.length ? " + " + st.jsel.length + " Jewellery" : "") + OTILES.map(function (t) { var c = bonusCount(t); return c ? " + " + c + " " + t : ""; }).join("");
-      return '<div class="guide done"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>✨ Your store is ready: ' + n + ' Fashion pieces' + bonus + '</b>' +
-        '<p>' + mixT + ', from ' + st.cl.length + ' crafts we picked for you. Untick anything you don\'t like, or add more below.</p>' + chips +
+      // compact: title with the total, one line of counts, one line of mix, one scrolling row of craft chips
+      var parts = ["Fashion " + n].concat(st.jsel.length ? ["Jewellery " + st.jsel.length] : [], OTILES.filter(function (t) { return bonusCount(t); }).map(function (t) { return t + " " + bonusCount(t); }));
+      return '<div class="guide done gc"><span class="newtag" style="top:-6px;right:10px">NEW</span><div class="gtop"><b>✨ Your store is ready: ' + totalNow() + ' products</b><a class="gundo" data-q="1">Change</a></div>' +
+        '<p class="g1">' + parts.join(" · ") + '</p><p class="g2">' + mixT + ' · from ' + st.cl.length + ' crafts</p>' + chips.replace('class="gchips"', 'class="gchips row"') +
         (lf.topped ? '<p class="topn">Only ' + (lf.added - lf.topped) + ' ' + wantedKinds().join(" / ").toLowerCase() + ' in stock, so we added ' + lf.topped + ' sarees to reach ' + lf.target + '.</p>' : '') +
         (n < F_MAX && saLeft ? '<div class="btns">' + fill100 + '</div>' : '') +
-        '<a class="gundo" data-q="1">Change my answers</a>' + (n >= F_MIN ? nextBlock() : '') + '</div>';
+        (n >= F_MIN ? nextBlock() : '') + '</div>';
     }
     if (n >= F_MAX) {
       cls = " full"; title = "Your store is full";
@@ -1033,9 +1047,12 @@ body.hidepanel .panel{display:none}
     return n ? n + " added" : "No limit";
   }
   function nextBlock() {
-    return '<div class="gnext"><b>Next, if you like: bonus categories</b><div class="gnx">' + ["Jewelry"].concat(OTILES).map(function (t) {
-      return '<button type="button" class="nx" data-tile="' + t + '" style="background:' + TILE_BG[t] + '"><span class="sv">' + icon(t, 22) + '</span><span class="l">' + t + '</span><small>' + bonusSub(t) + '</small></button>';
-    }).join("") + '</div><small class="skip">Optional. Or tap ' + (st.live ? "Update Store" : "Continue") + ' below.</small></div>';
+    // compact: one scrolling row of pills (icon · name · count) instead of big tiles
+    return '<div class="gnext"><b>Bonus categories <span>(optional)</span></b><div class="gnx2">' + ["Jewelry"].concat(OTILES).map(function (t) {
+      var c = bonusCount(t);
+      return '<button type="button" class="nx nx2" data-tile="' + t + '" style="background:' + TILE_BG[t] + '"><span class="sv">' + icon(t, 15) + '</span>' + t +
+        '<small>' + (c ? "· " + c : t === "Jewelry" ? "· 0 or 50+" : "· no limit") + '</small></button>';
+    }).join("") + '</div></div>';
   }
   function bonusStrip() {
     var tabs = ["All", "Jewelry"].concat(OTILES);
