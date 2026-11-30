@@ -319,6 +319,59 @@ body.hidepanel .panel{display:none}
 .bnav p{margin:0;padding-top:8px;font-size:12px;font-weight:300;color:#668091}
 .bnav p.on{color:#192438}
 .bnav div[data-step]{cursor:pointer}
+/* PartnerDashboard (live dev-partner, 30 Nov): Header, QuickWinCard, SectionHeader, ShortcutsGrid, ProductsRow, NewCustomOrderBox */
+.pscroll.dsh{background:#F9FAFB}
+.hd{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:4}
+.hd .lg{width:44px;height:44px;border-radius:14px;object-fit:cover;background:#1B1E33;flex:none}
+.hd .t{flex:1;min-width:0;margin-left:8px}
+.hd b{display:block;font-size:17px;font-weight:400;color:#192438;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd small{display:block;font-size:12px;font-weight:300;color:#2C2C2C}
+.hd .ic{width:32px;height:32px;border-radius:8px;border:1px solid #E8EAF0;display:grid;place-items:center;color:#192438;flex:none}
+.hd .ic svg{width:16px;height:16px}
+.dpx{padding:0 16px}
+.qw{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:.67px solid #E8EAF0;border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.qw .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff}
+.qw .ico svg{width:18px;height:18px}
+.qw .t{flex:1;min-width:0}
+.qw b{display:block;font-size:13px;font-weight:400;color:#1F212E;line-height:1.2}
+.qw small{display:block;font-size:11px;font-weight:300;color:#545454;margin-top:2px;line-height:1.3}
+.qw .go{width:22px;height:22px;border-radius:50%;background:#F4F5FF;color:#4862EE;display:grid;place-items:center;flex:none;font-size:13px}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px 8px}
+.shd b{font-size:14px;font-weight:400;color:#1F212E;letter-spacing:-.01em}
+.shd small{display:block;font-size:11px;font-weight:300;color:#545454}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scard{background:#fff;border:.67px solid #E8EAF0;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.scard .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff}
+.scard .ico svg{width:16px;height:16px}
+.scard b{font-size:12px;font-weight:400;color:#1F212E;line-height:1.2}
+.scard small{font-size:10px;color:#545454;line-height:1.35}
+.prow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 0 12px}
+.prow2 > div{background:#fff;border:.67px solid #E8EAF0;border-radius:12px;padding:12px;cursor:pointer}
+.prow2 small{display:block;font-size:11px;font-weight:300;color:#545454;margin-bottom:8px;line-height:1.2}
+.prow2 b{font-size:17px;font-weight:400;color:#1F212E;line-height:1}
+.prow2 b span{font-size:10px;font-weight:500;color:#545454;margin-left:4px}
+.ncard{position:relative;background:#fff;border:1.5px solid #4862EE;border-radius:12px;padding:12px;margin-bottom:12px}
+.ncard h4{margin:0 0 2px;font-size:14px;font-weight:400;color:#1F212E}
+.ncard .fcm{margin-left:0;margin-right:0}
+.ncard .fcm .newtag{display:none}
+.ncard .r{display:flex;align-items:center;gap:10px;padding:10px 0}
+.ncard .r + .r{border-top:1px solid #ECEFF2}
+.ncard .r .t{flex:1;min-width:0}
+.ncard .r b{display:block;font-size:13px;font-weight:400;color:#1F212E}
+.ncard .r small{display:block;font-size:11px;font-weight:300;color:#545454;line-height:1.35}
+.ncard .news{display:flex;align-items:center;gap:8px;background:#F4F5FF;border-radius:9px;padding:8px 10px;font-size:12px;color:#192438;margin-top:8px}
+.ocard{background:#fff;border:.67px solid #E8EAF0;border-radius:16px;padding:12px;margin-bottom:12px}
+.ocard .h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.ocard .h b{font-size:16px;font-weight:400;color:#1F212E}
+.ocard .h i{font-size:11px;color:#545454;font-family:Fraunces,Georgia,serif}
+.ocard .co{display:flex;align-items:center;gap:10px;background:#FEEFEB;border:1px solid rgba(252,119,80,.22);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.ocard .co .ico{width:36px;height:36px;border-radius:10px;background:#FC7750;flex:none}
+.ocard .co b{display:block;font-size:13px;font-weight:400;color:#1F212E}
+.ocard .co small{display:block;font-size:10px;font-weight:300;color:#2C2C2C}
+.ocard .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.ocard .n{background:#fff;border:.67px solid #E8EAF0;border-radius:9px;padding:8px}
+.ocard .n b{display:block;font-size:19px;font-weight:400;color:#1F212E;line-height:1;margin-bottom:3px}
+.ocard .n small{font-size:10px;font-weight:300;color:#545454}
 /* info icon + popup (new) */
 .ib{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border:1.5px solid #4862EE;border-radius:50%;background:#fff;color:#4862EE;font-size:11px;font-weight:600;line-height:1;font-family:Georgia,serif;font-style:italic;cursor:pointer;vertical-align:-3px;padding:0;flex:none}
 .astk .hrow{display:flex;align-items:flex-start;gap:4px}
@@ -896,7 +949,7 @@ body.hidepanel .panel{display:none}
   function pSettings() {
     var S = [["My Account", "My Account.png"], ["About You"], ["Delegate Access"], ["Message Settings", "Notifications.png"], ["Contact Store Settings"], ["Custom Domain"], ["My Bank Account", "Banking.png"], ["Privacy Policy", "Privacy Policy.png"], ["Terms &amp; Conditions", "Terms & Conditions.png"], ["Logout", "logout.svg"]];
     function row(x) { return '<div class="mc">' + (x[1] ? '<img src="' + NAV + encodeURI(x[1]) + '" alt="">' : '<span style="width:24px;height:24px;display:grid;place-items:center;color:#21314a">•</span>') + '<span>' + x[0] + '</span></div>'; }
-    var h = '<div class="sth">Settings</div><div class="dh"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>Satish Madiraju</small></div></div><div class="mlist">';
+    var h = '<div class="sth">Settings</div>' + hdr(false).replace('class="hd"', 'class="hd" style="position:static"') + '<div class="mlist">';
     h += S.slice(0, 4).map(row).join("");
     h += '<div class="mc nw"><span class="newtag" style="top:-7px;right:10px">NEW</span><h5>Keep my store full</h5>' +
       '<div class="r"><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>Replace sold-out pieces with similar ones</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>' +
@@ -905,15 +958,43 @@ body.hidepanel .panel{display:none}
     return h;
   }
   function pDash() {
-    var h = '<div class="dh"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>By Satish Madiraju</small></div></div>';
-    h += '<div class="toast"><i>✓</i>Your store is live on the free plan</div>';
-    h += '<div class="dcard"><span class="newtag" style="top:-6px;right:12px">NEW</span><h4>Free Plan Limits</h4>' + meter("f") + meter("j") + '</div>';
-    if (st.arrived) h += '<div class="toast" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><i>+</i>' + st.arrived + ' new arrivals added to your store' + (st.sel.length >= F_MAX ? ' · you are at 100' : '') + '</div>';
-    h += '<div class="drow" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>' + (st.auto ? "On · sold-out pieces get replaced" : "Off · sold-out pieces leave gaps") + '</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>';
-    h += '<div class="drow" style="position:relative"><span class="newtag" style="top:-6px;right:12px">NEW</span><div class="t"><b>Add new arrivals' + ibtn("adds") + '</b><small>' + (!st.adds ? "Off · new pieces are not added" : st.sel.length >= F_MAX ? "On · paused at 100" : "On · " + (F_MAX - st.sel.length) + " more until 100") + '</small></div><button class="sw" data-tg="adds" role="switch" aria-checked="' + st.adds + '" aria-label="Add new arrivals"></button></div>';
-    h += '<div class="drow" data-step="products" role="button" tabindex="0" style="cursor:pointer"><div class="t"><b>Craft clusters</b><small>' + st.cl.map(function (g) { return CL[g].name; }).join(", ") + '</small></div><span style="color:#668091">›</span></div>';
-    h += '<div class="drow"><div class="t"><b>Want more than 100?</b><small>Go VIP for unlimited products</small></div><span style="color:#668091">›</span></div>';
-    return h;
+    var I = {   // icons as on the live dashboard (QuickWinCard / ShortcutsGrid)
+      play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5V3.5c0-.83.46-1.54 1.16-1.9l13.46 10.4L4.16 22.4C3.46 22.04 3 21.33 3 20.5z"/></svg>',
+      wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>',
+      users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+      bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+      meta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c0-4.5 3-8 6-8s4 2.5 6 6 4 8 6 8 3-1.5 3-4-1-6-3-6"/><path d="M21 12c0 4.5-3 8-6 8s-4-2.5-6-6-4-8-6-8-3 1.5-3 4 1 6 3 6"/></svg>',
+      box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>'
+    };
+    function qw(ico, bg, title, sub, extra) { return '<div class="qw"' + (extra || "") + '>' + (extra ? '<span class="newtag" style="top:-6px;right:10px">NEW</span>' : '') + '<span class="ico" style="background:' + bg + '">' + ico + '</span><div class="t"><b>' + title + '</b><small>' + sub + '</small></div><span class="go">›</span></div>'; }
+    function sc(ico, bg, title, sub) { return '<div class="scard"><span class="ico" style="background:' + bg + '">' + ico + '</span><b>' + title + '</b><small>' + sub + '</small></div>'; }
+    var mine = st.sel.length + st.jsel.length + st.osel.length;
+    var avail = poolFor("All").filter(function (x) { return listOf(x).indexOf(x.id) < 0; }).length;
+    var h = hdr(true) + '<div class="dpx">';
+    h += '<div class="qw" style="margin-top:12px;border-color:#17A34A33;background:#F0FBF4"><span class="newtag" style="top:-6px;right:10px">NEW</span><span class="ico" style="background:#17A34A;font-size:16px">✓</span><div class="t"><b>Your store is live on the free plan</b><small>' + mine + ' products · from ' + st.cl.length + ' craft cluster' + (st.cl.length === 1 ? "" : "s") + '</small></div></div>';
+    h += qw(I.play, "#1F2029", "Download the Wcommerce app", "Sell on the go - 10K+ downloads - 4.6 stars");
+    h += qw(I.wa, "#25D366", "Join the Brand Academy on WhatsApp", "Daily tips - peer community - new-product alerts");
+    h += '<div class="shd"><b>Shortcuts</b></div><div class="sgrid">' + sc(I.users, "#4862EE", "Contact Customers", "Reach your customer list on WhatsApp") + sc(I.tag, "#FC7750", "Store Discounts", "Run promos and coupons") +
+      sc(I.bars, "#2BB1D9", "Ads &amp; Analytics", "GA, Google Ads, Meta Pixel") + sc(I.meta, "linear-gradient(135deg,#833AB4 0%,#E1306C 50%,#F77737 100%)", "Meta Catalog", "Sync to Facebook &amp; Instagram") + '</div>';
+    // ProductsRow (existing), then the new free-plan card right under it
+    h += '<div class="prow2"><div data-step="products" role="button" tabindex="0"><small>My Store Products</small><b>' + mine + '<span>SKUs</span></b></div><div data-step="products" role="button" tabindex="0"><small>Add More Products</small><b>' + avail + '<span>SKUs</span></b></div></div>';
+    h += '<div class="ncard"><span class="newtag" style="top:-7px;right:10px">NEW</span><h4>Free Plan Limits</h4>' + meter("f") + meter("j") +
+      (st.arrived ? '<div class="news">＋ ' + st.arrived + ' new arrivals added this week' + (st.sel.length >= F_MAX ? ' · you are at 100' : '') + '</div>' : '') +
+      '<div class="r" style="margin-top:6px"><div class="t"><b>Auto-Stock' + ibtn("auto") + '</b><small>' + (st.auto ? "On · sold-out pieces get replaced" : "Off · sold-out pieces leave gaps") + '</small></div><button class="sw" data-tg="auto" role="switch" aria-checked="' + st.auto + '" aria-label="Auto-Stock"></button></div>' +
+      '<div class="r"><div class="t"><b>Add new arrivals' + ibtn("adds") + '</b><small>' + (!st.adds ? "Off · new pieces are not added" : st.sel.length >= F_MAX ? "On · paused at 100" : "On · " + (F_MAX - st.sel.length) + " more until 100") + '</small></div><button class="sw" data-tg="adds" role="switch" aria-checked="' + st.adds + '" aria-label="Add new arrivals"></button></div>' +
+      '<div class="r" data-step="clusters" role="button" tabindex="0" style="cursor:pointer"><div class="t"><b>Craft clusters</b><small>' + st.cl.map(function (g) { return CL[g].name; }).join(", ") + '</small></div><span class="go" style="width:22px;height:22px;border-radius:50%;background:#F4F5FF;color:#4862EE;display:grid;place-items:center">›</span></div></div>';
+    h += '<div class="ocard"><div class="h"><b>Orders</b><i>Lifetime totals</i></div><div class="co"><span class="ico"></span><div><b>Send a custom order</b><small>Pre-filled cart - share on WhatsApp or IG DM</small></div></div>' +
+      '<div class="g3">' + ["In Process", "Returns", "Cancelled"].map(function (l) { return '<div class="n"><b>0</b><small>' + l + '</small></div>'; }).join("") + '</div><div class="n"><b>0</b><small>Completed</small></div></div>';
+    h += qw(I.box, "linear-gradient(135deg,#4862EE,#8B5CF6)", "Want more than 100 products?", "Go VIP for unlimited products", ' style="position:relative;margin-bottom:16px"');
+    return h + '</div>';
+  }
+  // Header.jsx as on the live dashboard: 44px logo, name 17px, byline, 32px icon buttons
+  function hdr(dash) {
+    var ic = function (p) { return '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg></span>'; };
+    var bell = ic('<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'), share = ic('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
+      lang = ic('<path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-9 4 9M14.5 18h5"/>'), pen = ic('<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>');
+    return '<div class="hd"><img class="lg" src="' + img(LOGO, 96) + '" alt=""><div class="t"><b>The Crafts Archive</b><small>By Satish Madiraju</small></div>' + (dash ? lang + bell + share : pen + share) + '</div>';
   }
   function bnav() {
     var I = [["Home", "active_home.png", "dash"], ["Products", "products.png"], ["Insights", "insights.svg"], ["Orders", "ordersicon.png"], ["Settings", "settings.png", "settings"]];
@@ -963,7 +1044,7 @@ body.hidepanel .panel{display:none}
     if ((st.step === "dash" || st.step === "settings") && !st.live) st.step = "products";
     if (st.tile !== "All" && st.tile !== "Jewelry" && !poolFor(st.tile).length) st.tile = "All";
     var body = { clusters: pClusters, products: pProducts, auto: pAuto, dash: pDash, settings: pSettings }[st.step]();
-    $("#partner").innerHTML = '<div class="pscroll" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
+    $("#partner").innerHTML = '<div class="pscroll' + (st.step === "dash" ? " dsh" : "") + '" id="pscroll">' + body + '</div>' + bar(st.step) + sheet() + infoSheet() + (st.fact ? factView() : "");
     var pad = ($(".pbar") || $(".bnav")).offsetHeight + 16;
     $("#pscroll").style.paddingBottom = pad + "px";
     if (keep) $("#pscroll").scrollTop = y;
