@@ -328,6 +328,7 @@ body.hidepanel .panel{display:none}
 .nin .ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#17C964;font-size:14px;border:1.5px solid #17C964;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:10px}
 .nin .cnt{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;color:#6B7280}
 .pscroll.obg{background:#ECEFF2}
+.mix{position:relative;margin:-4px 16px 8px;font-size:11px;line-height:1.5;color:#668091}
 .nin.e{box-shadow:none;padding:8px 12px}
 .nin em{font-style:normal;font-size:16px;font-weight:300;color:#668091}
 .gst{display:block;font-size:12px;font-weight:500;color:#4862EE;margin-bottom:12px;cursor:pointer}
@@ -724,10 +725,21 @@ body.hidepanel .panel{display:none}
   function jewelOpen() { return st.sel.length >= F_MIN; }
   function jewelOk() { return st.jsel.length === 0 || st.jsel.length >= J_MIN; }
   function jewelShown() { return st.jrule === "b" ? st.jsel.length >= J_MIN : true; }
-  function canLaunch() { return st.cl.length >= 1 && st.sel.length >= F_MIN && (st.jrule === "b" || jewelOk()); }
+  // Rules (Aayush, 30 Nov): each picked craft needs 5+ pieces (or all it has); a kind is only auto-added if it reaches 6+.
+  var CRAFT_MIN = 5, KIND_MIN = 6;
+  function inCraft(g) { return st.sel.filter(function (id) { return ITEMS[id].g === g; }).length; }
+  function craftShort() {
+    return st.cl.map(function (g) {
+      var n = inCraft(g), need = Math.min(CRAFT_MIN, FASHION.filter(function (x) { return x.g === g; }).length);
+      return { g: g, n: n, need: need };
+    }).filter(function (c) { return c.n > 0 && c.n < c.need; });   // 0 pieces is fine: that craft is unticked at launch
+  }
+  function canLaunch() { return st.cl.length >= 1 && st.sel.length >= F_MIN && !craftShort().length && (st.jrule === "b" || jewelOk()); }
   function launchReason() {
     if (!st.cl.length) return "Pick at least 1 craft cluster first.";
     if (needF()) return "Add " + needF() + " more Fashion product" + (needF() === 1 ? "" : "s") + " to launch (min " + F_MIN + ").";
+    var cs = craftShort()[0];
+    if (cs) return "Add " + (cs.need - cs.n) + " more from " + CL[cs.g].name + " (min " + CRAFT_MIN + " per craft), or untick its pieces.";
     if (st.jrule === "a" && !jewelOk()) return "Jewelry needs 0 or 50+. Add " + (J_MIN - st.jsel.length) + " more, or untick them.";
     return "";
   }
@@ -735,7 +747,55 @@ body.hidepanel .panel{display:none}
   var STEP_NAME = { profile: "Profile", store: "Store", clusters: "Clusters", products: "Review Products", auto: "Auto-Stock", dash: "Dashboard", settings: "Settings", keepfull: "Keep store full" };
   var PRE_STEPS = 0;   // Steps 1 (profile) and 2 (store) are now shown too: copies of today's screens, unchanged
 
+  // Fill for Fashion: crafts take turns (fair share); inside a craft, kinds follow what that craft makes, sarees first and
+  // weighted up; any kind that would end with fewer than 6 in the store is skipped and the slots go to the others.
+  function fillFashion(target) {
+    target = Math.min(target, F_MAX);
+    var base = st.sel.slice(), banned = {}, reserve = {}, list = base;
+    var inMine = function (t) { return FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0 && x.tile === t; }).length; };
+    for (var pass = 0; pass < 8; pass++) {
+      list = base.slice();
+      Object.keys(reserve).forEach(function (k) {   // a kind that can reach 6 gets topped up to 6 first
+        var need = reserve[k] - list.filter(function (id) { return ITEMS[id].tile === k; }).length, byG = {}, j = 0;
+        st.cl.forEach(function (g) { byG[g] = FASHION.filter(function (x) { return x.g === g && x.tile === k && list.indexOf(x.id) < 0; }); });
+        while (need > 0 && list.length < target && st.cl.some(function (g) { return byG[g].length; })) {
+          var a = byG[st.cl[j++ % st.cl.length]]; if (a.length) { list.push(a.shift().id); need--; }
+        }
+      });
+      var queues = {};
+      st.cl.forEach(function (g) {
+        var items = FASHION.filter(function (x) { return x.g === g && list.indexOf(x.id) < 0 && !banned[x.tile]; });
+        var byKind = {}; items.forEach(function (x) { (byKind[x.tile] = byKind[x.tile] || []).push(x); });
+        var kinds = Object.keys(byKind), w = {}, cur = {}, total = 0, q = [];
+        kinds.forEach(function (k) { w[k] = byKind[k].length * (k === "Sarees" ? 1.5 : 1); cur[k] = 0; total += w[k]; });
+        for (var n = 0; n < items.length; n++) {   // smooth weighted turns: S, S, K, S, D, ... sarees first and most often
+          var best = null;
+          kinds.forEach(function (k) { if (!byKind[k].length) return; cur[k] += w[k]; if (best === null || cur[k] > cur[best] || (cur[k] === cur[best] && k === "Sarees")) best = k; });
+          if (best === null) break;
+          cur[best] -= total; q.push(byKind[best].shift());
+        }
+        queues[g] = q;
+      });
+      var i = 0;
+      while (list.length < target && st.cl.some(function (g) { return queues[g].length; })) {
+        var qq = queues[st.cl[i % st.cl.length]]; i++;
+        if (qq.length) list.push(qq.shift().id);
+      }
+      var cnt = {}; list.forEach(function (id) { var t = ITEMS[id].tile; cnt[t] = (cnt[t] || 0) + 1; });
+      var bad = Object.keys(cnt).filter(function (t) { return cnt[t] < KIND_MIN && list.some(function (id) { return base.indexOf(id) < 0 && ITEMS[id].tile === t; }); });
+      if (!bad.length) break;
+      bad.forEach(function (t) { if (inMine(t) >= KIND_MIN && !reserve[t]) reserve[t] = KIND_MIN; else banned[t] = true; });
+    }
+    st.sel = list;
+    st.fillNote = list.length < target ? "Filled " + list.length + ", not " + target + ": the other categories in your crafts have fewer than " + KIND_MIN + " pieces." : "";
+  }
+  function mixLine() {
+    var cnt = {}; st.sel.forEach(function (id) { var t = ITEMS[id].tile; cnt[t] = (cnt[t] || 0) + 1; });
+    var ks = Object.keys(cnt).sort(function (a, b) { return (b === "Sarees") - (a === "Sarees") || cnt[b] - cnt[a]; });
+    return ks.length ? '<div class="mix">Your mix: ' + ks.map(function (k) { return k + " " + cnt[k]; }).join(" · ") + ' <span class="newtag" style="position:static;display:inline-block;margin-left:4px;vertical-align:1px">NEW</span></div>' : "";
+  }
   function fill(kind, target) {
+    if (kind === "f") { fillFashion(target); return; }
     var list = kind === "f" ? st.sel : st.jsel, cap = kind === "f" ? F_MAX : J_MAX;
     target = Math.min(target, cap);
     var pool = (kind === "f" ? FASHION.filter(function (x) { return st.cl.indexOf(x.g) >= 0; }) : JEWEL).filter(function (x) { return list.indexOf(x.id) < 0; });
@@ -966,7 +1026,8 @@ body.hidepanel .panel{display:none}
   }
   function pProducts() {
     if (!st.cl.length) return progress("products", "Review Products") + '<p class="subtx">Pick at least 1 craft cluster first.</p><div style="padding:16px"><button class="pbtn" data-step="clusters">Pick clusters</button></div>';
-    var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + meters();
+    var h = progress("products", "Review Products") + '<p class="subtx">Browse products &amp; add them to your store.</p>' + tileRow() + meters() +
+      (st.tile !== "Jewelry" && st.tile !== "Beauty" && st.tile !== "Others" ? mixLine() : "");
     var t = st.tile, pool = poolFor(t);
     if (t === "Jewelry" && !jewelOpen()) {
       return h + '<div class="banner" style="margin-top:12px">' + LOCK + '<span>Jewelry opens once you have 50 Fashion products. You have ' + st.sel.length + '. <b style="font-weight:500">Bonus category:</b> add 50 to 100, or skip it.</span></div>';
@@ -979,9 +1040,9 @@ body.hidepanel .panel{display:none}
     if (t !== "Beauty" && t !== "Others") {
       var k = t === "Jewelry" ? "j" : "f", n = k === "f" ? st.sel.length : st.jsel.length;
       h += '<div class="guide"><span class="newtag" style="top:-6px;right:10px">NEW</span><b>Pick for me</b><p>' +
-        (k === "f" ? "We spread picks evenly across your " + st.cl.length + " cluster" + (st.cl.length > 1 ? "s" : "") + " and all categories. Untick anything you don't want."
-          : "Pieces that pair with your sarees and kurtas. Add 50 to 100.") + '</p><div class="btns">' +
-        '<button class="gbtn" data-fill="' + k + ':50"' + (n >= 50 ? " disabled" : "") + '>Fill to 50</button><button class="gbtn ol" data-fill="' + k + ':100"' + (n >= 100 ? " disabled" : "") + '>Fill to 100</button></div></div>';
+        (k === "f" ? "A fair share from each of your " + st.cl.length + " craft" + (st.cl.length > 1 ? "s" : "") + ", sarees first. Small categories are added only if they get 6+ pieces. Untick anything you don't want."
+          : "Pieces that pair with your sarees and kurtas. Add 50 to 100.") + '</p>' +
+        (k === "f" && st.fillNote ? '<p style="margin-top:6px;color:#B45309">' + st.fillNote + '</p>' : '') + '<div class="btns"><button class="gbtn" data-fill="' + k + ':50"' + (n >= 50 ? " disabled" : "") + '>Fill to 50</button><button class="gbtn ol" data-fill="' + k + ':100"' + (n >= 100 ? " disabled" : "") + '>Fill to 100</button></div></div>';
     }
     var inList = pool.filter(function (x) { return listOf(x).indexOf(x.id) >= 0; }).length;
     h += '<div class="selrow"><span class="' + (inList ? "has" : "") + '">' + inList + ' of ' + pool.length + ' selected</span>' +
@@ -1120,7 +1181,8 @@ body.hidepanel .panel{display:none}
     var ok = canLaunch();
     var ck = [
       [st.cl.length >= 1 ? "y" : "n", "1 to 5 craft clusters", st.cl.length + " picked", "clusters"],
-      [st.sel.length >= F_MIN ? "y" : "n", "At least 50 Fashion products", st.sel.length + " added" + (needF() ? " · " + needF() + " to go" : ""), "products:All"]
+      [st.sel.length >= F_MIN ? "y" : "n", "At least 50 Fashion products", st.sel.length + " added" + (needF() ? " · " + needF() + " to go" : ""), "products:All"],
+      [craftShort().length ? "n" : "y", "5+ pieces from each picked craft", craftShort().length ? craftShort().map(function (c) { return CL[c.g].name + " " + c.n + "/" + c.need; }).join(", ") : "Crafts with 0 pieces are unticked at launch", "products:All"]
     ];
     if (st.jrule === "a") ck.push([jewelOk() ? (st.jsel.length ? "y" : "o") : "n", "Jewelry: none, or 50+", st.jsel.length ? st.jsel.length + " added" : "Skipped (optional)", "products:Jewelry"]);
     else ck.push([st.jsel.length >= J_MIN ? "y" : "o", "Jewelry shows at 50+", st.jsel.length ? st.jsel.length + " added" + (st.jsel.length < J_MIN ? " · hidden for now" : "") : "Skipped (optional)", "products:Jewelry"]);
@@ -1167,7 +1229,10 @@ body.hidepanel .panel{display:none}
     st.step = p[0]; st.sheet = false; st.showN = 20; if (p[1]) st.tile = p[1];
     renderPartner(); renderPanel(); syncUrl();
   }
-  function launch() { st.live = true; st.sheet = false; st.step = "dash"; st.screen = "home"; all(); }
+  function launch() {
+    st.cl = st.cl.filter(function (g) { return inCraft(g) > 0; });   // a picked craft with 0 pieces is unticked, not blocking
+    st.live = true; st.sheet = false; st.step = "dash"; st.screen = "home"; all();
+  }
   // "Did you know?" loader: shown while a slow step runs (like Zomato's food facts)
   var FACT_MS = 2200, factN = 0, factT = null, newN = 0;
   function withFact(msg, done) {
