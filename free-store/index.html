@@ -840,7 +840,7 @@ body.hidepanel .panel{display:none}
   // The "5 per craft" rule was dropped (Aayush, 30 Nov): a small craft gives what it has, the other picked crafts complete the store.
   function canLaunch() { return st.cl.length >= MIN_CL && st.sel.length >= F_MIN && (st.jrule === "b" || jewelOk()); }
   function launchReason() {
-    if (st.cl.length < MIN_CL) return "Pick at least " + MIN_CL + " craft clusters first.";
+    if (st.cl.length < MIN_CL) return "Tell us what you want to sell first (Step 3).";
     if (needF()) return "Add " + needF() + " more Fashion product" + (needF() === 1 ? "" : "s") + " to launch (min " + F_MIN + ").";
     if (st.jrule === "a" && !jewelOk()) return "Jewelry needs 0 or 50+. Add " + (J_MIN - st.jsel.length) + " more, or untick them.";
     return "";
@@ -941,9 +941,9 @@ body.hidepanel .panel{display:none}
       btns = "";   // no VIP button during setup: there's no dashboard yet, so just the message
     } else if (st.fillNote === "short" && lf) {
       cls = " warn"; title = (lf.added ? "Added " + sarees(lf.added) : "No more sarees") + ", that's all your crafts have";
-      msg = lf.others ? "To reach " + lf.target + ", add kurtis, dress materials and more from the list below." : "Your crafts have nothing else to add. Swap in a saree-rich craft to reach " + lf.target + ".";
+      msg = lf.others ? "To reach " + lf.target + ", add kurtis, dress materials and more from the list below." : "Nothing else in stock for what you chose. Add another kind (like Sarees) to reach " + lf.target + ".";
       var other = FASHION_TILES.filter(function (t) { return t !== "Sarees" && poolFor(t).some(function (x) { return st.sel.indexOf(x.id) < 0; }); })[0];
-      btns = lf.others && other ? '<button class="gbtn" data-tile="' + other + '">Browse ' + other.toLowerCase() + '</button>' : '<button class="gbtn" data-step="clusters">Back to clusters</button>';
+      btns = lf.others && other ? '<button class="gbtn" data-tile="' + other + '">Browse ' + other.toLowerCase() + '</button>' : '<button class="gbtn" data-q="1">Change what you sell</button>';
     } else if (lf && lf.added > 0) {
       cls = " done"; title = "✓ Done! " + sarees(lf.added) + " added";
       msg = n >= F_MIN ? "You can launch now. " + (saLeft ? "Want a fuller store? Fill to 100 adds up to " + sarees(Math.min(F_MAX - n, saLeft)) + " more." : "")
@@ -1291,8 +1291,8 @@ body.hidepanel .panel{display:none}
   }
   function autoBox(mini) {
     return '<div class="astk' + (mini ? " mini" : "") + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><div class="hrow"><label><input type="checkbox" id="auto"' + (st.auto ? " checked" : "") + '><span class="cbx' + (st.auto ? " on" : "") + '">' + (st.auto ? CHECK : "") + '</span><span class="h">Auto stock your storefront?</span></label>' + ibtn("auto") + '</div>' +
-      '<p class="why">When a product sells out, we add a similar one from your craft clusters in its place, so your store never looks empty or broken.</p>' +
-      (mini ? "" : '<ul><li>Same cluster and category as the piece that sold (or the same category from your other clusters)</li><li>Counts within your 100</li><li>Remove any auto-added product anytime</li><li>Turn it off anytime from your dashboard</li></ul>' +
+      '<p class="why">When a piece sells out, we put a similar one in its place, so your store never looks empty or broken.</p>' +
+      (mini ? "" : '<ul><li>Same kind as the piece that sold: a saree for a saree, a kurti for a kurti</li><li>From the crafts in your store</li><li>Counts within your 100</li><li>Remove any auto-added product anytime</li><li>Turn it off anytime from your dashboard</li></ul>' +
         '<p class="consent">By ticking this, you allow Wcommerce to add products to your store on your behalf.</p>' +
         '<div class="ba"><div class="x"><b style="font-weight:500">Off</b><span class="g"><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i></i></span>Out of stock gaps</div>' +
         '<div class="y"><b style="font-weight:500">On</b><span class="g"><i></i><i class="n"></i><i></i><i class="n"></i><i></i><i></i></span>Gaps filled</div></div>') + '</div>';
@@ -1301,15 +1301,15 @@ body.hidepanel .panel{display:none}
   function addsBox(mini) {
     var left = F_MAX - st.sel.length;
     return '<div class="astk' + (mini ? " mini" : "") + '"><span class="newtag" style="top:-6px;right:10px">NEW</span><div class="hrow"><label><input type="checkbox" id="adds"' + (st.adds ? " checked" : "") + '><span class="cbx' + (st.adds ? " on" : "") + '">' + (st.adds ? CHECK : "") + '</span><span class="h">Add new arrivals until you reach 100?</span></label>' + ibtn("adds") + '</div>' +
-      '<p class="why">When new pieces come in from your craft clusters, we add them to your store' + (left > 0 ? ' (' + left + ' more to reach 100)' : '') + '.</p>' +
-      (mini ? "" : '<ul><li>Only from your ' + (st.cl.length || "") + ' craft cluster' + (st.cl.length === 1 ? "" : "s") + '</li><li>Stops at 100, the free plan limit</li><li>Remove any added product anytime</li><li>Change it anytime in Settings</li></ul>' +
+      '<p class="why">When new pieces of what you sell come in, we add them to your store' + (left > 0 ? ' (' + left + ' more to reach 100)' : '') + '.</p>' +
+      (mini ? "" : '<ul><li>Only what you sell: ' + wantedKinds().join(", ").toLowerCase() + '</li><li>Stops at 100, the free plan limit</li><li>Remove any added product anytime</li><li>Change it anytime in Settings</li></ul>' +
         '<p class="consent">By ticking this, you allow Wcommerce to add new products to your store on your behalf.</p>') + '</div>';
   }
   function ibtn(k) { return '<button type="button" class="ib" data-info="' + k + '" aria-label="How it works">ⓘ</button>'; }
   var INFO = {
-    auto: ["Auto-Stock: how it works", ["A shopper buys a piece and it sells out.", "Within the day, we add a similar piece from the same craft cluster and category.", "If that cluster has none left, we take the same category from your other clusters.", "Your product count stays the same, so the store never shows gaps.", "You get a notification, and can remove the new piece anytime."],
+    auto: ["Auto-Stock: how it works", ["A shopper buys a piece and it sells out.", "Within the day, we add a similar piece of the same kind: a saree for a saree.", "It comes from the crafts already in your store.", "Your product count stays the same, so the store never shows gaps.", "You get a notification, and can remove the new piece anytime."],
       "Example: your Dharmavaram silk saree sells. Another Dharmavaram saree takes its place."],
-    adds: ["New arrivals: how it works", ["Artisans in your craft clusters add new pieces every week.", "We add them to your store, newest first, until you have 100 Fashion products.", "At 100 we stop. Going VIP removes the limit.", "Untick anything you don't want; it won't come back."],
+    adds: ["New arrivals: how it works", ["New pieces of what you sell arrive every week.", "We add them to your store, newest first, until you have 100 Fashion products.", "At 100 we stop. Going VIP removes the limit.", "Untick anything you don't want; it won't come back."],
       "Example: you launch with 60. Over the next weeks, 40 new pieces are added and your store grows to 100."]
   };
   function infoSheet() {
@@ -1344,10 +1344,10 @@ body.hidepanel .panel{display:none}
       return '<div class="cd"><div class="r"><b>' + title + ibtn(k) + '</b><button class="asw" data-tg="' + k + '" role="switch" aria-checked="' + on + '" aria-label="' + title + '"></button></div><p>' + text + '</p></div>';
     };
     return '<div class="th"><button class="bk" data-step="settings" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10.78 19.03a.75.75 0 0 1-1.06 0l-6.25-6.25a.75.75 0 0 1 0-1.06l6.25-6.25a.75.75 0 1 1 1.06 1.06L5.81 11.5h14.44a.75.75 0 0 1 0 1.5H5.81l4.97 4.97a.75.75 0 0 1 0 1.06z"/></svg></button><h1>Keep my store full</h1></div>' +
-      '<div class="csx"><p class="intro">Your free store can have up to 100 Fashion products. Choose what we do for you when a piece sells out or new pieces come in from your craft clusters.</p>' +
+      '<div class="csx"><p class="intro">Your free store can have up to 100 Fashion products. Choose what we do for you when a piece sells out or new pieces of what you sell come in.</p>' +
       '<div class="stat' + (full ? "" : " off") + '">' + n + ' of 100 products in your store' + (full ? " · full" : "") + '</div>' +
-      card("auto", "Auto-Stock", st.auto, "When a piece sells out, we add a similar one from the same craft cluster and category, or from your other clusters if that one has none left.") +
-      card("adds", "Add new arrivals", st.adds, full ? "Paused: you have 100 products, the free plan limit." : "New pieces from " + st.cl.map(function (g) { return CL[g].name; }).join(", ") + " are added until you have 100. " + (F_MAX - n) + " to go.") +
+      card("auto", "Auto-Stock", st.auto, "When a piece sells out, we put a similar one of the same kind in its place: a saree for a saree.") +
+      card("adds", "Add new arrivals", st.adds, full ? "Paused: you have 100 products, the free plan limit." : "New pieces of what you sell (" + wantedKinds().join(", ").toLowerCase() + ") are added until you have 100. " + (F_MAX - n) + " to go.") +
       '<p class="intro" style="margin-top:12px">By turning these on, you allow Wcommerce to add products to your store on your behalf. Remove any added product anytime.</p></div>';
   }
   function pDash() {
@@ -1433,7 +1433,7 @@ body.hidepanel .panel{display:none}
     if (!st.sheet) return "";
     var ok = canLaunch();
     var ck = [
-      [st.cl.length >= MIN_CL ? "y" : "n", "3 to 5 craft clusters", st.cl.length + " picked", "clusters"],
+      [st.cl.length >= MIN_CL ? "y" : "n", "What you sell", st.cl.length >= MIN_CL ? wantedKinds().join(", ") + " · from " + st.cl.length + " crafts" : "Not answered yet", "ask"],
       [st.sel.length >= F_MIN ? "y" : "n", "At least 50 Fashion products", st.sel.length + " added" + (needF() ? " · " + needF() + " to go" : ""), "products:All"]
     ];
     if (st.jrule === "a") ck.push([jewelOk() ? (st.jsel.length ? "y" : "o") : "n", "Jewelry: none, or 50+", st.jsel.length ? st.jsel.length + " added" : "Skipped (optional)", "products:Jewelry"]);
