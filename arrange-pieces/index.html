@@ -161,7 +161,7 @@ button.bk{border:0;background:none;padding:0}
 .bnav .on{color:#192438;font-weight:400}
 .bnav .on span{background:#F0F3FE;color:#4862EE}
 .bnav svg{width:22px;height:22px}
-/* new: Kurtis holds two shop categories, so Arrange asks which one */
+/* new: a tile can hold two shop categories (Sarees), so Arrange asks which one */
 .scrim{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.4)}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:25px 25px 0 0;padding:16px 16px 20px;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
@@ -176,8 +176,7 @@ button.bk{border:0;background:none;padding:0}
 .sheet .op b{display:block;font-size:15px;font-weight:500}
 .sheet .op small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#545A70}
 /* new: quick sorts + status line */
-.qs{flex:none;position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 16px 8px}
-.qs::-webkit-scrollbar{display:none}
+.qs{flex:none;position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 8px}
 .qs .l-chip{height:auto;padding:6px 12px;border:1px solid #E5E7EB;font-weight:300;line-height:16px;color:#192438}
 .qs .l-chip[aria-pressed=true]{background:#192438;border-color:#192438;color:#fff}
 .hint{flex:none;margin:0;padding:0 16px 8px;font-size:12.5px;font-weight:400;line-height:1.4;color:#545A70}
@@ -238,11 +237,11 @@ button.bk{border:0;background:none;padding:0}
       <div class="eyebrow">Try it</div>
       <ol>
         <li>In the partner app's Products, tap the <b style="font-weight:500">Sarees</b> tile.</li>
-        <li>Tap <b style="font-weight:500">Arrange</b>, a small button next to Select All.</li>
+        <li>Tap <b style="font-weight:500">Arrange</b>, a small button next to Select All. Pick Sarees.</li>
         <li>Drag a piece onto another. The two swap places.</li>
         <li>Tap <b style="font-weight:500">Save order</b> and look at the shopper's phone.</li>
       </ol>
-      <span class="note">Then try the <b>Kurtis</b> tile. It holds two shop categories, so Arrange asks which one.</span>
+      <span class="note">The Sarees tile also holds Ready to Wear Sarees, so Arrange asks which one. <b>Kurti Sets</b> and <b>Kurti Tops</b> now have their own tiles, so Arrange opens straight away.</span>
       <span class="note">On a touch screen, drag by the dotted handle.</span>
     </div>
     <div class="pcard">
@@ -256,7 +255,7 @@ button.bk{border:0;background:none;padding:0}
       <div class="eyebrow">Later on</div>
       <div class="pos" id="events">
         <button type="button" data-ev="add">Add a new piece<span>Goes on top</span></button>
-        <button type="button" data-ev="sell">A piece sells out<span>Auto-stock is on</span></button>
+        <button type="button" data-ev="sell">A piece sells out<span>Auto-stock: new one on top</span></button>
       </div>
       <span class="note" id="evnote" aria-live="polite"></span>
     </div>
@@ -317,8 +316,15 @@ button.bk{border:0;background:none;padding:0}
   item("new", ["4fe7fd1e-f4ca-4e99-8eca-37a4bb5981e6_Adarsh.webp", "Peacock Blue Kota Doria Saree", 1, 2950, 2802.5, "Kota Doria", "Cotton-Silk"], 201);
   item("auto", ["9c95481c-ebaf-443a-94df-d7b6784bce14_AI%20Fashion%20Models-b754efa1-516e-523c-ae61-9e02e62a87e8.webp", "Maroon Dharmavaram Saree", 1, 13250, 12587.5], 202);
 
-  // Live kurti pieces from /shop/womens-fashion/kurti-sets/92 and /kurti-tops/101 (first few of each, 16 Dec)
+  // Live pieces from /shop/womens-fashion/ready-to-wear-sarees/100, /kurti-sets/92 and /kurti-tops/101 (first few of each, 16 Dec)
   var MORE = {
+    "Ready to Wear Sarees": [
+      ["28595d11-c845-4f6a-a928-e270455ba8da_model_34turn%20(14).webp", "Pre-Draped Georgette Saree", 0, 3000, 2850, "Sanganer, Rajasthan", ""],
+      ["c4370072-480e-4909-a028-a3f6363bdb66_model_34turn%20(15).webp", "Stone Georgette Pre-Draped Saree", 0, 3150, 2992.5, "Sanganer, Rajasthan", ""],
+      ["b0a2e791-6b28-4ff0-ae6d-2712e86f764a_model_34turn%20(14).webp", "Pre-Draped Georgette Saree", 0, 3150, 2992.5, "Sanganer, Rajasthan", ""],
+      ["87f5ff42-faad-4b1b-a24d-b0f3eec5a68a_AI%20Fashion%20Models-4a866eca-ebf0-4d70-bd36-fb835609de10.webp", "Green Pre-Draped Saree Set", 0, 3150, 2992.5, "Sanganer, Rajasthan", ""],
+      ["123c0484-82be-4e7b-af47-a71684f9e995_model_34turn%20(14).webp", "Pre-Draped Black Saree Set", 0, 3150, 2992.5, "Sanganer, Rajasthan", ""],
+      ["00fb1d7b-8904-4856-b5dc-447937c468c0_1%20(85).webp", "Pre-Draped Purple Georgette Set", 0, 3150, 2992.5, "Sanganer, Rajasthan", ""]],
     "Kurti Sets": [
       ["ac2e0c48-b392-4608-9ddf-43c307f9465f_IMG_20261126_114715%20(AI%20Fashion%20Models)%20(1).webp", "Green Mulmul Cotton Kurti Set", 0, 2875, 2731.25, "Woven in Jaipur, Rajasthan", "Cotton"],
       ["130bec43-6621-491a-ae5f-a6101e3ee41f_IMG_20261126_132155%20(AI%20Fashion%20Models)%20(1).webp", "Off-White Sanganeri Kurti Set", 0, 1875, 1781.25, "Woven in Jaipur, Rajasthan", ""],
@@ -334,15 +340,15 @@ button.bk{border:0;background:none;padding:0}
       ["b9fc4e72-2cce-4494-aa4b-c72d0b2f7c71_SP1JVT0023_Kurti_1%20(Virtual%20Model).webp", "Sambalpuri Cotton Kurti", 1, 900, 855, "Sambalpur, Odisha", "Cotton"],
       ["ec2122c8-4f48-49d2-99d1-27197651ab3f_SP1JVT0030_Kurti_2%20(Virtual%20Model).webp", "Sambalpuri Bandha Kurti", 1, 900, 855, "Sambalpur, Odisha", ""]]
   };
-  var BASES = { Sarees: BASE }, KURTIS = Object.keys(MORE);
-  KURTIS.forEach(function (cat, k) {
+  var BASES = { Sarees: BASE };
+  Object.keys(MORE).forEach(function (cat, k) {
     BASES[cat] = MORE[cat].map(function (r, i) { var id = "k" + k + i; item(id, r, 100 - i); ITEMS[id].cat = cat; ITEMS[id].origin = r[5]; ITEMS[id].fabric = r[6]; return id; });
   });
 
   var PAGE = 12;   // same page size as the live shop page
   var SHOP_SORTS = [["newest", "Newest"], ["low", "Price: low–high"], ["high", "Price: high–low"]];
-  var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name) || b.added - a.added; }],
-    ["high", "Price high to low", function (a, b) { return b.price - a.price || b.added - a.added; }]];
+  var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name) || b.added - a.added; }],
+    ["high", "Price high to low", function (a, b) { return b.price - a.price || b.added - a.added; }], ["low", "Price low to high", function (a, b) { return a.price - b.price || b.added - a.added; }]];
 
   var BURGER = '<svg class="bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h12M3 18h18"/></svg>';
   var CART = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>';
@@ -367,7 +373,7 @@ button.bk{border:0;background:none;padding:0}
 
   function preset(name) {
     Object.keys(BASES).forEach(function (c) { st.cats[c] = { order: BASES[c].slice(), placed: {} }; });
-    st.cat = "Sarees"; st.ask = false; if (st.tile === "Kurtis") st.tile = "Sarees";
+    st.cat = "Sarees"; st.ask = false; if (st.tile !== "All") st.tile = "Sarees";
     st.order = BASE.slice(); st.placed = {}; st.draft = null; st.quick = null; st.shop = "newest"; st.shown = PAGE;
     st.added = st.sold = false; st.fresh = null; st.preset = name;
     st.note = "Try these before and after arranging.";
@@ -379,18 +385,13 @@ button.bk{border:0;background:none;padding:0}
     st.added = true; st.fresh = "new"; putOnTop("new");
     st.note = "The new Kota Doria saree is on top. The other pieces keep their order." + (st.draft ? " It isn't in the list being arranged; it stays on top after Save." : "");
   }
-  // Auto-stock: the replacement takes the sold piece's saved place. No saved place = it is a new piece, so on top.
+  // Sold out: the piece leaves the page. Auto-stock's new piece goes on top, as today (sir, 16 Dec).
   function sellPiece() {
     var i = st.order.findIndex(function (id, k) { return k >= 2 && ITEMS[id].craft === "Dharmavaram"; }), old = st.order[i];
     st.sold = true; st.fresh = "auto";
-    if (st.placed[old]) {
-      st.order[i] = "auto"; st.placed.auto = 1; delete st.placed[old];
-      st.note = ITEMS[old].name + " (" + ord(i + 1) + ") sold out. Its replacement took the " + ord(i + 1) + " place.";
-    } else {
-      st.order.splice(i, 1); putOnTop("auto");
-      st.note = ITEMS[old].name + " sold out. This category was never arranged, so the replacement goes on top like any new piece.";
-    }
-    if (st.draft && st.draft.indexOf(old) >= 0) st.draft[st.draft.indexOf(old)] = "auto";
+    st.order.splice(i, 1); delete st.placed[old]; putOnTop("auto");
+    if (st.draft) st.draft = st.draft.filter(function (id) { return id !== old; });
+    st.note = ITEMS[old].name + " (" + ord(i + 1) + ") sold out and left the page. Auto-stock's new piece is on top." + (st.draft ? " It isn't in the list being arranged; it stays on top after Save." : "");
   }
 
   // ── Shopper phone ──
@@ -424,13 +425,17 @@ button.bk{border:0;background:none;padding:0}
       '<span class="num">' + (i + 1) + '</span><button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button>' +
       '<div class="bd"><div class="n">' + esc(x.name) + '</div><div class="p"><s>' + money(x.mrp) + '</s>' + money(x.price) + '</div></div></div>';
   }
-  // Products page. Tiles are partner categories; one tile can hold more than one shopper category (Kurtis).
+  // Products page. Tiles are partner categories; one tile can hold more than one shopper category (Sarees).
   function icon(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">' + d + '</svg>'; }
   var TILES = [
     ["All", "#F5F5F5", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
-    ["Sarees", "#FEEFEB", '<path d="M12 3c-2 0-3 1.5-3.5 3.5L4 21h16l-4.5-14.5C15 4.5 14 3 12 3z"/><path d="M8 9c1.2.6 2.6.6 4 0s2.8-.4 4 0"/><path d="M7 14c1.5.6 3 .6 5 0s3.5-.4 5 0"/>'],
-    ["Kurtis", "#FFEBB8", '<path d="M7 4l-3 3 2 2v12h12V9l2-2-3-3"/><path d="M9 4l3 3 3-3"/><path d="M12 7v4"/>']
+    ["Sarees", "#FEEFEB", '<path d="M12 3c-2 0-3 1.5-3.5 3.5L4 21h16l-4.5-14.5C15 4.5 14 3 12 3z"/><path d="M8 9c1.2.6 2.6.6 4 0s2.8-.4 4 0"/><path d="M7 14c1.5.6 3 .6 5 0s3.5-.4 5 0"/>', ["Sarees", "Ready to Wear Sarees"]],
+    // new tiles, in place of Kurtis: long kurti with pants, and a short top
+    ["Kurti Sets", "#FFEBB8", '<path d="M9 2.5 5 5.5l1.7 2.6L8 7.4V16h8V7.4l1.3.7L19 5.5l-4-3"/><path d="M9 2.5l3 3.2 3-3.2M12 5.7v3"/><path d="M8.8 16v5.5h2.4V16M12.8 16v5.5h2.4V16"/>', ["Kurti Sets"], 1],
+    ["Kurti Tops", "#E6DDF8", '<path d="M8.5 4.5 3 8l2.2 3.6L7.5 10.4 6.5 19h11l-1-8.6 2.3 1.2L21 8l-5.5-3.5"/><path d="M8.5 4.5c1 2.6 6 2.6 7 0"/><path d="M12 6.5v4M6.8 16.5h10.4"/>', ["Kurti Tops"], 1]
   ];
+  var CATS = { All: Object.keys(BASES) }; TILES.forEach(function (t) { if (t[3]) CATS[t[0]] = t[3]; });
+  function pieces(tile) { return CATS[tile].reduce(function (n, c) { return n + catOf(c).order.length; }, 0); }
   var NAVS = [["Home", '<path d="M4 4h6v8H4zM14 4h6v5h-6zM14 13h6v7h-6zM4 16h6v4H4z"/>'], ["Products", '<path d="M5 8h14l1 12H4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'], ["Insights", '<path d="M6 20v-5M12 20V9M18 20V5"/>'],
     ["Orders", '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 8L12 13l8.7-5M12 22v-9"/>'], ["Settings", '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>']];
   function row(x) {
@@ -439,33 +444,38 @@ button.bk{border:0;background:none;padding:0}
       '<div class="pr"><div><small>MRP</small><b>' + money(x.price) + '</b></div><div><small>B2B Price</small><b>' + money(b2b) + '</b></div><div><small>Margin</small><b>10%</b></div><div><small>Margin Amount</small><b>' + money(Math.round((x.price - b2b) * 100) / 100) + '</b></div></div></div>';
   }
   function productRows() {   // today's list is A to Z; it stays that way
-    var ids = Object.keys(ITEMS), cats = st.tile === "Sarees" ? ["Sarees"] : st.tile === "Kurtis" ? KURTIS : ["Sarees"].concat(KURTIS);
-    return cats.reduce(function (l, c) { return l.concat(catOf(c).order); }, []).map(function (id) { var x = ITEMS[id]; return { name: x.name, img: x.img, price: x.price, cat: x.cat || "Sarees", code: "CUST0" + (1200 + ids.indexOf(id)) }; })
+    var ids = Object.keys(ITEMS);
+    return CATS[st.tile].reduce(function (l, c) { return l.concat(catOf(c).order); }, []).map(function (id) { var x = ITEMS[id]; return { name: x.name, img: x.img, price: x.price, cat: x.cat || "Sarees", code: "CUST0" + (1200 + ids.indexOf(id)) }; })
       .sort(function (a, b) { return a.name.localeCompare(b.name); });
   }
   function wayIn() {   // only on a category tile: All, Bundles and Pre-order are not shopper categories
     if (st.tile === "All") return "";
-    return '<span class="arow"><span class="newtag" style="top:-11px;right:4px">NEW</span><button type="button" ' + (st.tile === "Sarees" ? 'id="start"' : 'id="ask" aria-haspopup="dialog"') + '>' + icon('<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>') + 'Arrange</button></span>';
+    return '<span class="arow"><span class="newtag" style="top:-11px;right:4px">NEW</span><button type="button" ' + (CATS[st.tile].length === 1 ? 'id="start"' : 'id="ask" aria-haspopup="dialog"') + '>' + icon('<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>') + 'Arrange</button></span>';
   }
   function askSheet() {
     return '<div class="scrim" id="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="askt"><div class="bar"></div><div class="hd"><h3 id="askt">Arrange which one?</h3><span class="newtag" style="position:static">NEW</span></div>' +
-      KURTIS.map(function (c) { var o = catOf(c); return '<button type="button" class="op" data-pick="' + c + '"><img src="' + img(ITEMS[o.order[0]].img, 160) + '" alt=""><span><b>' + c + '</b><small>' + o.order.length + ' pieces · ' + (Object.keys(o.placed).length ? "your saved order" : "latest first") + '</small></span>' + icon('<path d="M9 6l6 6-6 6"/>').replace("<svg", '<svg class="ch"') + '</button>'; }).join("") + '</div>';
+      CATS[st.tile].map(function (c) { var o = catOf(c); return '<button type="button" class="op" data-pick="' + c + '"><img src="' + img(ITEMS[o.order[0]].img, 160) + '" alt=""><span><b>' + c + '</b><small>' + o.order.length + ' pieces · ' + (Object.keys(o.placed).length ? "your saved order" : "latest first") + '</small></span>' + icon('<path d="M9 6l6 6-6 6"/>').replace("<svg", '<svg class="ch"') + '</button>'; }).join("") + '</div>';
   }
   function ask(on) { st.ask = on; all(); $(on ? "#partner .op" : "#ask").focus(); }
   function productsPage() {
-    var n = { Sarees: catOf("Sarees").order.length, Kurtis: KURTIS.reduce(function (t, c) { return t + catOf(c).order.length; }, 0) }; n.All = n.Sarees + n.Kurtis;
     return '<div class="ph1"><h2>Products</h2><span>' + FIND.replace("#668091", "currentColor") + '</span></div>' +
-      '<div class="ptabs"><div class="on">My Store Products <i>' + n.All + '</i></div><div>Add More Products <i>10</i></div></div>' +
+      '<div class="ptabs"><div class="on">My Store Products <i>' + pieces("All") + '</i></div><div>Add More Products <i>10</i></div></div>' +
       '<div class="pscroll" id="pscroll" style="padding:0 0 12px"><div class="ftr"><div class="row">' + TILES.map(function (t) {
-        return '<button type="button" class="tile' + (st.tile === "All" && t[0] === "Sarees" ? " go" : "") + '" data-tile="' + t[0] + '" aria-pressed="' + (st.tile === t[0]) + '" style="background:' + t[1] + '"><span class="ct">' + n[t[0]] + '</span>' + icon(t[2]) + '<span class="lb">' + t[0] + '</span></button>'; }).join("") + '</div></div>' +
+        return '<button type="button" class="tile' + (st.tile === "All" && t[0] === "Sarees" ? " go" : "") + '" data-tile="' + t[0] + '" aria-pressed="' + (st.tile === t[0]) + '" style="background:' + t[1] + '"><span class="ct">' + pieces(t[0]) + '</span>' + (t[4] ? '<span class="newtag" style="top:-6px;left:6px">NEW</span>' : "") + icon(t[2]) + '<span class="lb">' + t[0] + '</span></button>'; }).join("") + '</div></div>' +
       '<div class="selrow"><span>Products Selected <i>0</i></span>' + wayIn() + '<span class="sa">Select All <span class="cbx"></span></span></div>' + productRows().map(row).join("") + '</div>' +
       '<div class="rmv"><div>Remove from Store</div></div><div class="bnav">' + NAVS.map(function (v) { return '<div' + (v[0] === "Products" ? ' class="on"' : "") + '><span>' + icon(v[1]) + '</span>' + v[0] + '</div>'; }).join("") + '</div>';
   }
-  function openScreen(name) {   // all | view (Sarees tile) | arrange
-    if (name === "arrange") { if (st.draft) return; if (st.tile === "Kurtis") ask(true); else { st.tile = "Sarees"; setCat("Sarees"); startArrange(); } return; }
-    setCat("Sarees"); st.ask = false; st.draft = null; st.tile = name === "all" ? "All" : "Sarees"; all(); $("#pscroll").scrollTop = 0;
-    if (name === "view") $("#start").classList.add("flash");
+  function openTile(name) {
+    st.tile = name; st.ask = false; st.draft = null; setCat(name === "All" ? "Sarees" : CATS[name][0]); all(); $("#pscroll").scrollTop = 0; $("#page").scrollTop = 0;
+    if (name !== "All") $(".arow button").classList.add("flash");
   }
+  function openScreen(name) {   // tester tabs: all | view (Sarees tile) | arrange
+    if (name !== "arrange") { openTile(name === "all" ? "All" : "Sarees"); return; }
+    if (st.draft) return;
+    if (st.tile === "All") { st.tile = "Sarees"; setCat("Sarees"); }
+    st.ask = false; startArrange();
+  }
+  var KEYS = { "Ready to Wear Sarees": "rtw", "Kurti Sets": "sets", "Kurti Tops": "tops" };
   var HINT = "Drag a piece onto another to swap their places.";
   function renderPartner(hint) {
     var old = $("#pscroll"), top = old ? old.scrollTop : 0, on = !!st.draft, P = $("#partner");
@@ -493,7 +503,7 @@ button.bk{border:0;background:none;padding:0}
     var sar = st.cat === "Sarees";   // the example pieces are sarees
     $('[data-ev="add"]').disabled = st.added || !sar; $('[data-ev="sell"]').disabled = st.sold || !sar;
     $("#evnote").textContent = sar ? st.note : "These two examples are sarees. Tap the Sarees tile to try them.";
-    var p = "?order=" + (Object.keys(catOf("Sarees").placed).length ? "arranged" : "latest") + (st.draft ? "&mode=arrange" : st.ask ? "&mode=ask" : st.tile === "Sarees" ? "&mode=view" : st.tile === "Kurtis" ? "&mode=kurtis" : "") + (st.draft && st.cat !== "Sarees" ? "&cat=" + (st.cat === "Kurti Sets" ? "sets" : "tops") : "") + (st.shop !== "newest" ? "&sort=" + st.shop : "") + (st.save === "fail" ? "&save=fail" : "");
+    var p = "?order=" + (Object.keys(catOf("Sarees").placed).length ? "arranged" : "latest") + (st.draft ? "&mode=arrange" : st.ask ? "&mode=ask" : st.tile !== "All" ? "&mode=view" : "") + (st.tile !== "All" && KEYS[st.cat] ? "&cat=" + KEYS[st.cat] : "") + (st.shop !== "newest" ? "&sort=" + st.shop : "") + (st.save === "fail" ? "&save=fail" : "");
     $("#link").value = location.href.split("?")[0].split("#")[0] + p;
     try { history.replaceState(null, "", p + (document.body.classList.contains("hidepanel") ? "&hidepanel" : "")); } catch (e) {}
   }
@@ -558,7 +568,7 @@ button.bk{border:0;background:none;padding:0}
   });
   $("#partner").addEventListener("click", function (e) {
     var t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.tile) { if (t.dataset.tile === "Kurtis") { st.tile = "Kurtis"; all(); $("#ask").classList.add("flash"); } else openScreen(t.dataset.tile === "All" ? "all" : "view"); return; }
+    if (t.dataset.tile) { openTile(t.dataset.tile); return; }
     if (t.id === "ask") { ask(true); return; }
     if (t.dataset.pick) { st.ask = false; setCat(t.dataset.pick); startArrange(); $("#page").scrollTop = 0; return; }
     if (t.id === "back") { st.draft = null; all(); return; }
@@ -594,10 +604,10 @@ button.bk{border:0;background:none;padding:0}
   preset(U.get("order") === "arranged" ? "arranged" : "latest");
   if (U.get("sort") === "low" || U.get("sort") === "high") st.shop = U.get("sort");
   if (U.get("save") === "fail") st.save = "fail";
-  var M = U.get("mode"), C = { sets: "Kurti Sets", tops: "Kurti Tops" }[U.get("cat")];
-  st.tile = !M ? "All" : M === "kurtis" || M === "ask" || C ? "Kurtis" : "Sarees";   // the demo opens on Products, so the way to Arrange is clear
-  if (C) setCat(C);
-  st.ask = M === "ask";
+  var M = U.get("mode"), C = Object.keys(KEYS).filter(function (k) { return KEYS[k] === U.get("cat"); })[0] || (M === "kurtis" ? "Kurti Sets" : "Sarees");   // mode=kurtis: older links
+  st.tile = !M ? "All" : TILES.filter(function (t) { return t[3] && t[3].indexOf(C) >= 0; })[0][0];   // the demo opens on Products, so the way to Arrange is clear
+  if (M) setCat(C);
+  st.ask = M === "ask" && CATS[st.tile].length > 1;
   if (M === "arrange") st.draft = st.order.slice();
   all();
 })();
