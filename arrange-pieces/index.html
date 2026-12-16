@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arrange Pieces Prototype</title>
+<style>
+@font-face{font-family:"Geomanist";src:url("../password-login/Geomanist-Light.woff2") format("woff2");font-weight:300}
+@font-face{font-family:"Geomanist";src:url("../password-login/Geomanist-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Geomanist";src:url("../password-login/Geomanist-Medium.woff2") format("woff2");font-weight:500}
+
+/* Layout: same as the other demos in vip-demo-repo: phone (shopper), tester panel, partner app, side by side.
+   The phone copies the live category page (thecraftsarchive.com). The partner column follows partner-ui
+   ViewAllProductsNew.jsx (/view-category). Anything new for this feature carries a blue NEW tag. */
+:root{
+  --stage:#ECEFF2; --card:#FFFFFF; --text:#1F212E; --muted:#707078; --line:#D5DDE2; --accent:#4862EE; --accent-tint:#F4F5FF;
+  --font:Geomanist,Manrope,system-ui,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --stage:#14161F; --card:#1E2130; --text:#E9EAF0; --muted:#A0A3B1; --line:#343850; --accent:#8A9BFF; --accent-tint:#262B45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --stage:#14161F; --card:#1E2130; --text:#E9EAF0; --muted:#A0A3B1; --line:#343850; --accent:#8A9BFF; --accent-tint:#262B45; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--stage);color:var(--text);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+img{display:block;font-size:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.intro{max-width:1143px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.intro h1{font-size:18px;font-weight:500;margin:0}
+.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.intro b{color:var(--accent);font-weight:500}
+.stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center}
+@media (min-width:1000px){
+  .stage{display:grid;grid-template-columns:375px minmax(260px,320px) 375px;gap:16px;justify-content:center}
+  .stage .panel,.stage .col3{width:auto}
+  body.hidepanel .stage{grid-template-columns:375px 375px}
+}
+body.hidepanel .panel{display:none}
+
+/* NEW marker: only on parts this feature adds */
+.newtag{position:absolute;z-index:6;background:#4862EE;color:#fff;font:500 9px/1 Geomanist,system-ui,sans-serif;letter-spacing:.06em;padding:3px 6px 2px;border-radius:4px;pointer-events:none}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px #4862EE}100%{box-shadow:0 0 0 3px rgba(72,98,238,0)}}
+
+/* ── shopper phone ── */
+.device{display:flex;flex-direction:column;gap:8px;width:375px;max-width:100%}
+.switch{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:3px}
+.switch button{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.swlabel{flex:1;min-width:0;text-align:center;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swlabel span{color:var(--muted);margin-right:6px}
+.swlabel b{font-weight:500}
+.phone{position:relative;width:375px;max-width:100%;height:min(812px,calc(100vh - 110px));min-height:560px;background:#fff;overflow:hidden;border-radius:28px;box-shadow:0 10px 40px rgba(31,33,46,.18);color:#1F212E;font-weight:300}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:52px;background:#fff}
+.page::-webkit-scrollbar{display:none}
+.viewtag{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:7;box-shadow:0 2px 10px rgba(31,33,46,.15);font-size:9.5px;font-weight:500;letter-spacing:.05em;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
+.viewtag.old{background:#FFF1EC;color:#C73F21;border:1px solid rgba(199,63,33,.3)}
+.viewtag.new{background:#F4F5FF;color:#4862EE;border:1px solid rgba(72,98,238,.3)}
+.l-hd{display:flex;align-items:center;gap:11px;height:63px;padding:13px 15px;background:rgba(255,255,255,.97)}
+.l-hd .lg{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:#1B1E33}
+.l-hd .tt{flex:1;font-size:15px;font-weight:500;color:#1F212E}
+.l-hd .bg{width:22px;height:22px;flex:none}
+.c-ic{width:36px;height:36px;border-radius:10px;background:#F5F5F5;display:grid;place-items:center;flex:none;color:#1F212E}
+.l-trust{display:flex;justify-content:space-around;height:31px;align-items:center;background:#000;color:#fff;font-size:10px;font-weight:500}
+.l-wrap{padding:16px 16px 0}
+.l-search{display:flex;align-items:center;gap:6px;height:41px;border:.67px solid #E8EAF0;border-radius:14px;padding:0 10px;font-size:15px;color:#707078}
+.l-chips{display:flex;gap:12px;overflow:hidden;margin-top:12px}
+.l-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:37px;padding:0 14px;border-radius:999px;border:.67px solid #E8EAF0;background:#fff;color:#2C2C2C;font-size:12px;font-weight:500;white-space:nowrap}
+.l-count{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:16px;color:#545454}
+.l-count b{font-weight:400;color:#111827}
+.l-count select{border:0;background:#fff;color:#545454;font-size:16px;font-weight:300;height:36px;cursor:pointer}
+.l-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 11px;padding:8px 16px}
+.pc{position:relative;border:.67px solid #E8EAF0;border-radius:12px;background:#fff;overflow:hidden;color:#1F212E}
+.pc .im{position:relative;height:219px;background:#F5F5F5;overflow:hidden}
+.pc .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pc .hrt{position:absolute;top:7px;right:7px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.pc .bd{padding:8px 10px 10px}
+.pc .o{font-size:9px;font-weight:500;color:#C73F21;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .tg{display:inline-block;margin-top:4px;font-size:8.5px;font-weight:500;color:#545454;background:#F5F5F5;border:.67px solid #E8EAF0;border-radius:999px;padding:2px 7px}
+.pc .n{margin-top:4px;font-size:11.5px;font-weight:400;line-height:15px;height:30px;overflow:hidden}
+.pc .p{margin-top:4px;font-size:12.5px;font-weight:500;line-height:16px}
+.pc .p s{font-size:10.5px;font-weight:400;color:#707078;margin-right:4px}
+.pc .cod{margin-top:5px;font-size:9px;font-weight:500;color:#1E863B}
+.pc.fresh{box-shadow:0 0 0 2px #4862EE}
+.c-more{display:block;margin:6px 16px 18px;width:calc(100% - 32px);min-height:44px;border-radius:12px;border:1px solid #E8EAF0;background:#fff;color:#4862EE;font-size:12.5px;font-weight:500}
+
+/* ── tester panel ── */
+.panel{width:320px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.pcard{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.note{font-size:12px;color:var(--muted)}
+.note b{font-weight:500;color:var(--text)}
+.pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pos button{text-align:left;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;line-height:1.35}
+.pos button span{display:block;font-size:12px;color:var(--muted)}
+.pos button.on{border-color:var(--accent);background:var(--accent-tint);color:var(--accent)}
+.pos button.on span{color:var(--accent)}
+.pos button:disabled{opacity:.5;cursor:not-allowed}
+.pcard ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.linkbox{display:flex;gap:6px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11.5px;background:var(--stage);color:var(--text)}
+.linkbox button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:0 10px;font-size:12px}
+
+/* ── partner app (partner-ui ViewAllProductsNew.jsx) ── */
+.col3{width:375px;max-width:100%;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tabs{display:flex;gap:4px;padding:3px;background:var(--card);border-radius:12px}
+.tabs button{flex:1;min-width:0;border:0;border-radius:9px;padding:7px 2px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--accent-tint);color:var(--accent)}
+.partner{position:relative;display:flex;flex-direction:column;height:min(812px,calc(100vh - 110px));min-height:560px;background:#F9FAFB;border-radius:28px;overflow:hidden;color:#192438;font-weight:300;font-size:14px;box-shadow:0 10px 40px rgba(31,33,46,.18)}
+.th{flex:none;position:relative;display:flex;align-items:center;padding:14px 16px 12px 12px}
+.th .bk{width:40px;height:40px;display:grid;place-items:center;color:#21314A;flex:none}
+.th h2{flex:1;margin:0;font-size:24px;font-weight:400;color:#21314A}
+.abtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #4862EE;border-radius:8px;background:#fff;color:#4862EE;font-size:14px;font-weight:400}
+.srch{flex:none;display:flex;align-items:center;gap:8px;height:48px;margin:0 16px 12px;padding:0 12px;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.srch input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:14px;font-weight:300;color:#192438}
+.srch input::placeholder{color:#668091}
+.srch:focus-within{outline:2px solid #4862EE}
+/* new: quick sorts + status line */
+.qs{flex:none;position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 16px 8px}
+.qs::-webkit-scrollbar{display:none}
+.qs .l-chip{height:40px}
+.qs .l-chip[aria-pressed=true]{background:#4862EE;border-color:#4862EE;color:#fff}
+.hint{flex:none;margin:0;padding:0 16px 8px;font-size:12.5px;font-weight:400;line-height:1.4;color:#545A70}
+.pscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 16px 20px;scrollbar-width:none;overscroll-behavior:contain}
+.pscroll::-webkit-scrollbar{display:none}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 8px}
+.card{position:relative;height:270px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 5px rgba(0,0,0,.03),0 2px 10px rgba(0,0,0,.07);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card .im{height:150px;border-radius:12px;overflow:hidden;background:#F5F5F5}
+.card .im img{width:100%;height:150px;object-fit:cover;object-position:top;pointer-events:none}
+.card .bd{padding:8px}
+.card .n{font-size:14px;font-weight:400;line-height:1.35;color:#21314A;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card .s{padding-top:3px;font-size:12px;font-weight:400;line-height:1.25;color:#516778;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .p{display:flex;gap:8px;padding-top:3px;font-size:14px}
+.card .p del{color:#71717A}
+.card .p b{font-weight:500;color:#21314A}
+/* new: place number + drag handle */
+.arr .card{cursor:grab}
+.num{position:absolute;top:6px;left:6px;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:#21314A;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.grip{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.94);color:#21314A;display:grid;place-items:center;touch-action:none;cursor:grab}
+.card.from{opacity:.35}
+.card.over{outline:3px solid #4862EE;outline-offset:-3px}
+.card.over::after{content:"Swap";position:absolute;left:50%;top:62px;transform:translateX(-50%);background:#4862EE;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;font-family:var(--font);color:#192438;font-weight:300;transform:rotate(-2deg) scale(1.03);box-shadow:0 14px 34px rgba(25,36,56,.35)}
+.pbar{flex:none;position:relative;display:flex;gap:10px;background:#fff;padding:12px 16px;box-shadow:0 -4px 12px rgba(25,36,56,.06)}
+.pbtn{flex:1;height:44px;border:0;border-radius:8px;background:#4862EE;color:#fff;font-size:14px;font-weight:400}
+.pbtn.ol{flex:0 0 108px;background:#fff;color:#4862EE;border:1px solid #4862EE}
+.pbtn:disabled{background:#D5DDE2;color:#192438;cursor:not-allowed}
+.snack{position:absolute;left:12px;right:12px;bottom:80px;z-index:12;background:#1F212E;color:#fff;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:400;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}
+.snack.on{opacity:1;transform:none}
+.snack.bad{background:#B3321A}
+.empty{text-align:center;color:#545A70;padding:60px 20px}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Arrange pieces in a category</h1>
+  <p>Phone = live Crafts Archive category page. Partner column = today's category page in the partner app. Only the parts tagged <b>NEW</b> are new. Saree photos are from the live store; the order, the brand and fabric lines, and the two extra pieces in the panel are examples.</p>
+</div>
+
+<div class="stage">
+  <div class="device">
+    <div class="switch" role="group" aria-label="Change the shopper's sort">
+      <button type="button" id="s-prev" aria-label="Previous sort">‹</button>
+      <div class="swlabel"><span>Shopper</span><b id="s-name"></b></div>
+      <button type="button" id="s-next" aria-label="Next sort">›</button>
+    </div>
+    <div class="phone" id="phone"><div class="page" id="page"></div><span class="viewtag" id="viewtag"></span></div>
+  </div>
+
+  <div class="panel">
+    <div class="pcard">
+      <div class="eyebrow">Try it</div>
+      <ol>
+        <li>In the partner app, tap <b style="font-weight:500">Arrange</b>.</li>
+        <li>Drag a piece onto another. The two swap places.</li>
+        <li>Tap <b style="font-weight:500">Save order</b> and look at the shopper's phone.</li>
+      </ol>
+      <span class="note">On a touch screen, drag by the dotted handle.</span>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">Creator's order</div>
+      <div class="pos" id="presets">
+        <button type="button" data-pre="latest">Not arranged<span>Latest first, as today</span></button>
+        <button type="button" data-pre="arranged">Arranged<span>Two swaps saved</span></button>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">Later on</div>
+      <div class="pos" id="events">
+        <button type="button" data-ev="add">Add a new piece<span>Goes on top</span></button>
+        <button type="button" data-ev="sell">A piece sells out<span>Auto-stock is on</span></button>
+      </div>
+      <span class="note" id="evnote" aria-live="polite"></span>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">When the creator saves</div>
+      <div class="pos" id="saves">
+        <button type="button" data-sv="ok">Save works<span>Shoppers see it</span></button>
+        <button type="button" data-sv="fail">Save fails<span>Changes stay on screen</span></button>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">Link to this view</div>
+      <div class="linkbox"><input id="link" readonly aria-label="Link to this view"><button type="button" id="copy">Copy</button></div>
+      <span class="note">Add <b>&amp;hidepanel</b> for testers.</span>
+    </div>
+  </div>
+
+  <div class="col3">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Partner app screen">
+      <button type="button" role="tab" data-mode="view">Category page</button>
+      <button type="button" role="tab" data-mode="arrange">Arrange</button>
+    </div>
+    <section class="partner" id="partner" aria-label="Partner app"></section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function money(n) { return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+
+  // Live saree cards from thecraftsarchive.com (same data as free-store/), photos from the store's ImageKit
+  var IK = "https://ik.imagekit.io/3quk5czhx/";
+  function img(p, w) { return IK + p + "?tr=w-" + w; }
+  var LOGO = "store/0b571484-fe75-423f-8070-90bc4de4cb4c_TheCraftsArchive_profile_stacked_1080.png";
+  var ROWS = [
+    ["03285f28-d1eb-4f10-bc20-ab0363dfbc47_AI%20Fashion%20Models-84747e00-260d-58db-8778-edf89a579831.webp", "Dark Indigo Silk Saree", 0, 13250, 12587.5],
+    ["341676a6-8202-419c-a089-844674bdc393_AI%20Fashion%20Models-5f0bc71b-d674-53a0-8629-c1ee7f7eb3af%20(1).webp", "Off White Pure Silk Saree", 0, 13250, 12587.5],
+    ["6da2a110-b170-4be0-b218-e2da1c24100b_AI%20Fashion%20Models-071b7112-4fad-5482-bed2-f4d52ab2c959.webp", "Dust Rose Dharmavaram Silk Saree", 1, 15000, 14250],
+    ["789c8f7b-458e-476e-8702-7026251605c8_AI%20Fashion%20Models-88b38240-3bdd-535e-a624-495097a3c017.webp", "Rust Red Dharmavaram Silk Saree", 0, 15000, 14250],
+    ["ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "Green Dharmavaram Silk Saree", 1, 11500, 10925],
+    ["1d9e42c8-8bbd-42f6-a304-7120b15b748c_AI%20Fashion%20Models-14141d48-6cca-5754-8196-d886ffedeba2.webp", "Cerulean Pure Silk Saree", 0, 13250, 12587.5],
+    ["324ca1d5-ba09-4ccc-8962-7b901c293024_AI%20Fashion%20Models-74951abf-6ba2-55c5-b0e1-e612f2a958f3.webp", "Rose Red Dharmavaram Silk Saree", 0, 13250, 12587.5],
+    ["620830c8-5e01-48d6-a504-f3ae966f703c_AI%20Fashion%20Models-19b836ef-879c-57e4-b4f3-79ded63d26ff.webp", "Orange Pure Silk Saree", 0, 13250, 12587.5],
+    ["1cc64484-8354-44cb-b13a-b98c05b86e17_AI%20Fashion%20Models-272698cd-7fc9-5ad5-9fc7-ad73f7346f5d.webp", "Dharmavaram Merlot Silk Saree", 0, 13250, 12587.5],
+    ["d7b3a6fe-508e-476d-b39e-4454c92431df_AI%20Fashion%20Models-5eed755c-bfa1-562d-b9e2-f499c4f97260.webp", "Paithani Dharmavaram Silk Saree", 1, 22500, 21375],
+    ["7b8c1cd3-b5ca-42b5-a59f-f6ee937b57b9_AI%20Fashion%20Models-65646502-2095-5dfd-99e5-21861c6a3d77.webp", "Paithani Dharmavaram Silk Saree", 1, 21500, 20425],
+    ["66471b96-81a9-4ef8-81ed-b02e5095edff_AI%20Fashion%20Models-14a909d4-c0a9-5d01-adfb-0faa5ca09daf.webp", "Green Drown Dharmavaram Silk", 1, 21000, 19950],
+    ["da7b1beb-7fcc-4971-822c-fb2b9c496cd0_model_34turn.webp", "Nara Brahmani Black Sico Saree", 1, 8750, 8312.5, "Mangalagiri", "Sico"],
+    ["bcb904a6-42f8-4cec-af8d-f5224fb5a23e_AI%20Fashion%20Models-bd1e2ecc-5570-5558-ac2e-65a610f931ae.webp", "Handwoven Maheshwari Silk-Cotton Saree in Crimson", 1, 6350, 6032.5, "Maheshwari", "Silk-Cotton"]
+  ];
+  var ITEMS = {}, BASE = [];
+  function item(id, r, added) { ITEMS[id] = { id: id, img: "temp/" + r[0], name: r[1], hand: !!r[2], mrp: r[3], price: r[4], craft: r[5] || "Dharmavaram", fabric: r[6] || "Silk", added: added }; }
+  ROWS.forEach(function (r, i) { item("p" + (i + 1), r, 100 - i); BASE.push("p" + (i + 1)); });   // added: higher = newer
+  // Example pieces for "Later on" (craft photos from the live home page)
+  item("new", ["4fe7fd1e-f4ca-4e99-8eca-37a4bb5981e6_Adarsh.webp", "Peacock Blue Kota Doria Saree", 1, 2950, 2802.5, "Kota Doria", "Cotton-Silk"], 201);
+  item("auto", ["9c95481c-ebaf-443a-94df-d7b6784bce14_AI%20Fashion%20Models-b754efa1-516e-523c-ae61-9e02e62a87e8.webp", "Maroon Dharmavaram Saree", 1, 13250, 12587.5], 202);
+
+  var PAGE = 12;   // same page size as the live shop page
+  var SHOP_SORTS = [["newest", "Newest"], ["low", "Price: low–high"], ["high", "Price: high–low"]];
+  var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name) || b.added - a.added; }],
+    ["high", "Price high to low", function (a, b) { return b.price - a.price || b.added - a.added; }]];
+
+  var BURGER = '<svg class="bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h12M3 18h18"/></svg>';
+  var CART = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>';
+  var HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+  var BACK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  var FIND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#668091" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
+  var DOTS = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="7" cy="4" r="1.7"/><circle cx="13" cy="4" r="1.7"/><circle cx="7" cy="10" r="1.7"/><circle cx="13" cy="10" r="1.7"/><circle cx="7" cy="16" r="1.7"/><circle cx="13" cy="16" r="1.7"/></svg>';
+
+  // ── State ── order = what shoppers get; placed = pieces that have a saved place
+  var st = { order: BASE.slice(), placed: {}, draft: null, quick: null, query: "", shop: "newest", shown: PAGE, save: "ok", added: false, sold: false, fresh: null, note: "", preset: "latest" };
+  function swap(list, a, b) { var i = list.indexOf(a), j = list.indexOf(b), t = list[i]; list[i] = list[j]; list[j] = t; }
+  function place(list) { st.placed = {}; list.forEach(function (id) { st.placed[id] = 1; }); }
+  function isPlaced() { return Object.keys(st.placed).length > 0; }
+  function same(a, b) { return a.join() === b.join(); }
+  function ord(n) { var v = n % 100; return n + (v > 10 && v < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
+
+  function preset(name) {
+    st.order = BASE.slice(); st.placed = {}; st.draft = null; st.quick = null; st.query = ""; st.shop = "newest"; st.shown = PAGE;
+    st.added = st.sold = false; st.fresh = null; st.preset = name;
+    st.note = "Try these before and after arranging.";
+    if (name === "arranged") { swap(st.order, "p1", "p14"); swap(st.order, "p2", "p5"); place(st.order); }
+  }
+  // New pieces go on top: latest first, then the saved places
+  function putOnTop(id) { st.order.unshift(id); }
+  function addPiece() {
+    st.added = true; st.fresh = "new"; putOnTop("new");
+    st.note = "The new Kota Doria saree is on top. The other pieces keep their order." + (st.draft ? " It isn't in the list being arranged; it stays on top after Save." : "");
+  }
+  // Auto-stock: the replacement takes the sold piece's saved place. No saved place = it is a new piece, so on top.
+  function sellPiece() {
+    var i = st.order.findIndex(function (id, k) { return k >= 2 && ITEMS[id].craft === "Dharmavaram"; }), old = st.order[i];
+    st.sold = true; st.fresh = "auto";
+    if (st.placed[old]) {
+      st.order[i] = "auto"; st.placed.auto = 1; delete st.placed[old];
+      st.note = ITEMS[old].name + " (" + ord(i + 1) + ") sold out. Its replacement took the " + ord(i + 1) + " place.";
+    } else {
+      st.order.splice(i, 1); putOnTop("auto");
+      st.note = ITEMS[old].name + " sold out. This category was never arranged, so the replacement goes on top like any new piece.";
+    }
+    if (st.draft && st.draft.indexOf(old) >= 0) st.draft[st.draft.indexOf(old)] = "auto";
+  }
+
+  // ── Shopper phone ──
+  function shopCard(id) {
+    var x = ITEMS[id];
+    return '<div class="pc' + (st.fresh === id ? " fresh" : "") + '"><div class="im"><img loading="lazy" src="' + img(x.img, 340) + '" alt=""><span class="hrt">' + HEART + '</span></div>' +
+      '<div class="bd"><div class="o">' + (x.hand ? "Handwoven in " : "Woven in ") + x.craft + '</div><span class="tg">' + (x.hand ? "✓ Handloom" : "Powerloom") + '</span>' +
+      '<div class="n">' + esc(x.name) + '</div><div class="p"><s>' + money(x.mrp) + '</s>' + money(x.price) + '</div><div class="cod">💵 COD</div></div></div>';
+  }
+  function renderPhone() {
+    var list = st.order.slice();
+    if (st.shop !== "newest") list.sort(function (a, b) { return (st.shop === "low" ? 1 : -1) * (ITEMS[a].price - ITEMS[b].price); });
+    $("#page").innerHTML = '<div class="l-hd">' + BURGER + '<img class="lg" src="' + img(LOGO, 96) + '" alt=""><span class="tt">Sarees</span><span class="c-ic">' + CART + '</span></div>' +
+      '<div class="l-trust"><span>↩ 7-day returns</span><span>💵 COD available</span><span>🔒 Secure payment</span></div>' +
+      '<div class="l-wrap"><div class="l-search">⌕ <span>Search in Sarees…</span></div>' +
+      '<div class="l-chips"><span class="l-chip">☰ Filters</span><span class="l-chip">Price</span><span class="l-chip">Occasion</span><span class="l-chip">Fabric</span><span class="l-chip">Color</span></div>' +
+      '<div class="l-count"><span><b>' + list.length + '</b> pieces</span><label><b>Sort:</b> <select id="shopsort">' +
+      SHOP_SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === st.shop ? " selected" : "") + '>' + s[1] + '</option>'; }).join("") + '</select></label></div></div>' +
+      '<div class="l-grid">' + list.slice(0, st.shown).map(shopCard).join("") + '</div>' +
+      (list.length > st.shown ? '<button type="button" class="c-more" id="more">Load more →</button>' : "");
+    $("#s-name").textContent = SHOP_SORTS.filter(function (s) { return s[0] === st.shop; })[0][1];
+    var own = st.shop === "newest" && isPlaced(), tag = $("#viewtag");
+    tag.className = "viewtag " + (own ? "new" : "old");
+    tag.textContent = own ? "CREATOR'S ORDER" : st.shop === "newest" ? "LATEST FIRST, AS TODAY" : "PRICE SORT, AS TODAY";
+  }
+
+  // ── Partner app ──
+  function card(id, i, arranging) {
+    var x = ITEMS[id];
+    return '<div class="card" data-id="' + id + '"><div class="im"><img src="' + img(x.img, 340) + '" alt="" draggable="false"></div>' +
+      (arranging ? '<span class="num">' + (i + 1) + '</span><button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button>' : "") +
+      '<div class="bd"><div class="n">' + esc(x.name) + '</div><div class="s">By The Crafts Archive</div><div class="s">Fabric: ' + x.fabric + '</div>' +
+      '<div class="p"><del>' + money(x.mrp) + '</del><b>' + money(x.price) + '</b></div></div></div>';
+  }
+  function viewList() {
+    var q = st.query.trim().toLowerCase();
+    return st.order.filter(function (id) { return ITEMS[id].name.toLowerCase().indexOf(q) >= 0; });
+  }
+  function viewCards() { var l = viewList(); return l.length ? '<div class="pgrid">' + l.map(function (id, i) { return card(id, i, false); }).join("") + '</div>' : '<div class="empty">No items found</div>'; }
+  var HINT = "Drag a piece onto another to swap their places.";
+  function renderPartner(hint) {
+    var old = $("#pscroll"), top = old ? old.scrollTop : 0, on = !!st.draft, P = $("#partner");
+    var h = '<div class="th"><span class="bk">' + BACK + '</span><h2>' + (on ? "Arrange Sarees" : "Sarees") + '</h2>' +
+      (on ? '<span class="newtag" style="position:static">NEW SCREEN</span>' : '<button type="button" class="abtn" id="start">Arrange</button><span class="newtag" style="top:8px;right:12px">NEW</span>') + '</div>';
+    if (on) {
+      h += '<div class="qs" role="group" aria-label="Quick sorts">' + QUICK.map(function (q) { return '<button type="button" class="l-chip" data-q="' + q[0] + '" aria-pressed="' + (st.quick === q[0]) + '">' + q[1] + '</button>'; }).join("") + '</div>' +
+        '<p class="hint" aria-live="polite">' + esc(hint || HINT) + '</p>' +
+        '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { return card(id, i, true); }).join("") + '</div></div>' +
+        '<div class="pbar"><button type="button" class="pbtn ol" id="cancel">Cancel</button><button type="button" class="pbtn" id="save"' + (dirty() ? "" : " disabled") + '>Save order</button></div>';
+    } else {
+      h += '<label class="srch">' + FIND + '<input id="q" type="search" placeholder="Search by category" aria-label="Search by category" value="' + esc(st.query) + '"></label>' +
+        '<div class="pscroll" id="pscroll">' + viewCards() + '</div>';
+    }
+    P.innerHTML = h + '<div class="snack" id="snack" role="status"></div>';
+    $("#pscroll").scrollTop = top;
+    document.querySelectorAll("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", (b.dataset.mode === "arrange") === on); });
+  }
+  function dirty() { return !same(st.draft, st.order.filter(function (id) { return st.draft.indexOf(id) >= 0; })); }
+  var snackT;
+  function snack(msg, bad) { var s = $("#snack"); s.textContent = msg; s.className = "snack on" + (bad ? " bad" : ""); clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 3200); }
+
+  function renderPanel() {
+    document.querySelectorAll("#presets button").forEach(function (b) { var on = b.dataset.pre === st.preset; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.querySelectorAll("#saves button").forEach(function (b) { var on = b.dataset.sv === st.save; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $('[data-ev="add"]').disabled = st.added; $('[data-ev="sell"]').disabled = st.sold;
+    $("#evnote").textContent = st.note;
+    var p = "?order=" + (isPlaced() ? "arranged" : "latest") + (st.draft ? "&mode=arrange" : "") + (st.shop !== "newest" ? "&sort=" + st.shop : "") + (st.save === "fail" ? "&save=fail" : "");
+    $("#link").value = location.href.split("?")[0].split("#")[0] + p;
+    try { history.replaceState(null, "", p + (document.body.classList.contains("hidepanel") ? "&hidepanel" : "")); } catch (e) {}
+  }
+  function all(hint) { renderPhone(); renderPartner(hint); renderPanel(); }
+
+  // ── Arranging ──
+  function startArrange() { st.draft = st.order.slice(); st.quick = null; st.query = ""; all(); $("#pscroll").scrollTop = 0; }
+  function doSwap(a, b) {
+    var i = st.draft.indexOf(a) + 1, j = st.draft.indexOf(b) + 1;
+    swap(st.draft, a, b); st.quick = null;
+    renderPartner("Swapped " + ord(i) + " and " + ord(j) + ". " + (dirty() ? "Save to show shoppers." : "Back to the saved order."));
+    [a, b].forEach(function (id) { $('#pscroll [data-id="' + id + '"]').classList.add("flash"); });
+  }
+  function save() {
+    if (st.save === "fail") { snack("Couldn't save the order. Your changes are still here, please try again.", true); return; }
+    var late = st.order.filter(function (id) { return st.draft.indexOf(id) < 0; });   // added while arranging: stays on top
+    place(st.draft); st.order = late.concat(st.draft);
+    st.draft = null; st.shop = "newest"; st.shown = PAGE; st.fresh = null; st.preset = "";
+    all(); $("#page").scrollTop = 0; $("#pscroll").scrollTop = 0;
+    $("#phone").classList.remove("flash"); void $("#phone").offsetWidth; $("#phone").classList.add("flash");
+    snack("Order saved. Shoppers see it now.");
+  }
+  var drag = null;
+  $("#partner").addEventListener("pointerdown", function (e) {
+    var c = e.target.closest(".arr .card");
+    if (!c || drag || e.button || (e.pointerType !== "mouse" && !e.target.closest(".grip"))) return;
+    e.preventDefault();
+    var r = c.getBoundingClientRect(), g = c.cloneNode(true);
+    g.classList.add("ghost"); g.style.width = r.width + "px"; document.body.appendChild(g); c.classList.add("from");
+    drag = { id: c.dataset.id, g: g, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, pid: e.pointerId, over: null };
+    tick();
+  });
+  function aim() {
+    drag.g.style.left = drag.x - drag.dx + "px"; drag.g.style.top = drag.y - drag.dy + "px";
+    var el = document.elementFromPoint(drag.x, drag.y), t = el && el.closest(".arr .card"), id = t ? t.dataset.id : null;
+    drag.over = id === drag.id ? null : id;
+    document.querySelectorAll(".arr .card").forEach(function (c) { c.classList.toggle("over", c.dataset.id === drag.over); });
+  }
+  function tick() {   // follows the finger and scrolls the list near its top and bottom edges
+    if (!drag) return;
+    var s = $("#pscroll"), r = s.getBoundingClientRect();
+    if (drag.y < r.top + 50) s.scrollTop -= 8; else if (drag.y > r.bottom - 50) s.scrollTop += 8;
+    aim(); requestAnimationFrame(tick);
+  }
+  addEventListener("pointermove", function (e) { if (drag && e.pointerId === drag.pid) { drag.x = e.clientX; drag.y = e.clientY; } });
+  function endDrag(ok) {
+    if (!drag) return;
+    if (ok) aim();
+    var d = drag; drag = null; d.g.remove();
+    if (ok && d.over) doSwap(d.id, d.over);
+    else document.querySelectorAll(".arr .card").forEach(function (c) { c.classList.remove("from", "over"); });
+  }
+  addEventListener("pointerup", function (e) { if (drag && e.pointerId === drag.pid) { drag.x = e.clientX; drag.y = e.clientY; endDrag(true); } });
+  addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.pid) endDrag(false); });
+
+  $("#partner").addEventListener("keydown", function (e) {
+    var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[e.key], g = e.target.closest(".grip");
+    if (!step || !g || drag) return;
+    e.preventDefault();
+    var id = g.closest(".card").dataset.id, to = st.draft[st.draft.indexOf(id) + step];
+    if (to) { doSwap(id, to); $('#pscroll [data-id="' + id + '"] .grip').focus(); }
+  });
+  $("#partner").addEventListener("input", function (e) { if (e.target.id === "q") { st.query = e.target.value; $("#pscroll").innerHTML = viewCards(); } });
+  $("#partner").addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.id === "start") startArrange();
+    if (t.id === "cancel") { st.draft = null; all(); }
+    if (t.id === "save") save();
+    if (t.dataset.q) {
+      var q = QUICK.filter(function (x) { return x[0] === t.dataset.q; })[0];
+      st.quick = q[0]; st.draft.sort(function (a, b) { return q[2](ITEMS[a], ITEMS[b]); });
+      renderPartner("Sorted: " + q[1] + ". You can still drag pieces."); $("#pscroll").scrollTop = 0;
+      $('#partner [data-q="' + q[0] + '"]').focus();
+    }
+  });
+
+  // ── Phone + panel controls ──
+  function setShop(v) { st.shop = v; st.shown = PAGE; renderPhone(); renderPanel(); $("#page").scrollTop = 0; }
+  function stepShop(n) { var k = SHOP_SORTS.map(function (s) { return s[0]; }); setShop(k[(k.indexOf(st.shop) + n + k.length) % k.length]); }
+  $("#s-prev").onclick = function () { stepShop(-1); };
+  $("#s-next").onclick = function () { stepShop(1); };
+  $("#page").addEventListener("change", function (e) { if (e.target.id === "shopsort") setShop(e.target.value); });
+  $("#page").addEventListener("click", function (e) { if (e.target.id === "more") { var y = $("#page").scrollTop; st.shown += PAGE; renderPhone(); $("#page").scrollTop = y; } });
+  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.mode === "arrange") { if (!st.draft) startArrange(); } else if (st.draft) { st.draft = null; all(); } });
+  $("#presets").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { preset(b.dataset.pre); all(); $("#page").scrollTop = 0; $("#pscroll").scrollTop = 0; } });
+  $("#events").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; (b.dataset.ev === "add" ? addPiece : sellPiece)(); st.shop = "newest"; all(); $("#page").scrollTop = 0; });
+  $("#saves").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { st.save = b.dataset.sv; renderPanel(); } });
+  $("#copy").onclick = function () { var i = $("#link"); i.select(); try { navigator.clipboard.writeText(i.value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
+
+  var U = new URLSearchParams(location.search);
+  document.body.classList.toggle("hidepanel", U.has("hidepanel"));
+  preset(U.get("order") === "arranged" ? "arranged" : "latest");
+  if (U.get("sort") === "low" || U.get("sort") === "high") st.shop = U.get("sort");
+  if (U.get("save") === "fail") st.save = "fail";
+  if (U.get("mode") === "arrange") st.draft = st.order.slice();
+  all();
+})();
+</script>
+</body>
+</html>
