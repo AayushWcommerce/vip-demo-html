@@ -119,6 +119,19 @@ body.hidepanel .panel{display:none}
 .srch input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:14px;font-weight:300;color:#192438}
 .srch input::placeholder{color:#668091}
 .srch:focus-within{outline:2px solid #4862EE}
+button.bk{border:0;background:none;padding:0}
+/* My Store (MyStore.jsx): header, "Click to search", category tiles */
+.mhd{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff}
+.mhd img{width:44px;height:44px;border-radius:14px;object-fit:cover;background:#1B1E33}
+.mhd b{display:block;font-size:17px;font-weight:400;color:#192438}
+.mhd small{display:block;font-size:12px;color:#2C2C2C}
+.msr{flex:none;display:flex;align-items:center;gap:12px;margin:8px 8px 16px;padding:16px 8px;background:#fff;border-radius:8px;font-size:16px;color:#668091}
+.mcat{padding:0 0 28px}
+.mcat h3{margin:0;padding-bottom:16px;font-size:16px;font-weight:400;color:#1E293B}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:14px;background:none;padding:0;color:#000;font-size:12px;font-weight:300;line-height:1.3}
+.mt img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px}
+.mt.go{box-shadow:0 0 0 2px #4862EE}
 /* new: quick sorts + status line */
 .qs{flex:none;position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 16px 8px}
 .qs::-webkit-scrollbar{display:none}
@@ -176,7 +189,8 @@ body.hidepanel .panel{display:none}
     <div class="pcard">
       <div class="eyebrow">Try it</div>
       <ol>
-        <li>In the partner app, tap <b style="font-weight:500">Arrange</b>.</li>
+        <li>In the partner app's My Store, tap <b style="font-weight:500">Sarees</b>.</li>
+        <li>Tap <b style="font-weight:500">Arrange</b>, at the top right.</li>
         <li>Drag a piece onto another. The two swap places.</li>
         <li>Tap <b style="font-weight:500">Save order</b> and look at the shopper's phone.</li>
       </ol>
@@ -213,8 +227,9 @@ body.hidepanel .panel{display:none}
 
   <div class="col3">
     <div class="tabs" id="tabs" role="tablist" aria-label="Partner app screen">
-      <button type="button" role="tab" data-mode="view">Category page</button>
-      <button type="button" role="tab" data-mode="arrange">Arrange</button>
+      <button type="button" role="tab" data-mode="store">1 · My Store</button>
+      <button type="button" role="tab" data-mode="view">2 · Category</button>
+      <button type="button" role="tab" data-mode="arrange">3 · Arrange</button>
     </div>
     <section class="partner" id="partner" aria-label="Partner app"></section>
   </div>
@@ -336,23 +351,38 @@ body.hidepanel .panel{display:none}
     return st.order.filter(function (id) { return ITEMS[id].name.toLowerCase().indexOf(q) >= 0; });
   }
   function viewCards() { var l = viewList(); return l.length ? '<div class="pgrid">' + l.map(function (id, i) { return card(id, i, false); }).join("") + '</div>' : '<div class="empty">No items found</div>'; }
+  // My Store: the live store's category icons; only Sarees opens in this demo
+  var CATS = [["Women's Fashion", [["Sarees", "f_sarees_v2_comp.webp"], ["Kurti Sets", "f_kurti_sets_v1_comp.webp"], ["Kurti Tops", "f_kurti_tops_v1_comp.webp"], ["Co-ord Sets", "f_coord_sets_v1_comp.webp"],
+      ["Dresses", "icon_dresses_1024.webp"], ["Dress Materials", "f_dress_materials_v4_comp.webp"], ["Blouses", "icon_blouses_512.webp"]]],
+    ["Jewelry", [["Earrings", "f_earrings_v2_comp.webp"], ["Necklaces", "f_necklaces_v2_comp.webp"], ["Bangles", "f_bangles_v2_comp.webp"], ["Bracelets", "f_bracelets_v2_comp.webp"], ["Rings", "f_rings_v2_comp.webp"], ["Anklets", "f_anklets_v2_comp.webp"]]]];
+  function storePage() {
+    return '<div class="mhd"><img src="' + img(LOGO, 96) + '" alt=""><div><b>The Crafts Archive</b><small>My Store</small></div></div>' +
+      '<div class="msr">' + FIND + 'Click to search</div><div class="pscroll" id="pscroll" style="padding:4px 8px 20px">' +
+      CATS.map(function (g) { return '<div class="mcat"><h3>' + g[0] + '</h3><div class="mgrid">' + g[1].map(function (c) {
+        return '<button type="button" class="mt' + (c[0] === "Sarees" ? " go" : "") + '" data-cat="' + c[0] + '"><img src="' + img("health_concerns/" + c[1], 200) + '" alt="">' + c[0] + '</button>'; }).join("") + '</div></div>'; }).join("") + '</div>';
+  }
+  function openScreen(name) {   // store | view | arrange
+    if (name === "arrange") { if (!st.draft) { st.store = false; startArrange(); } return; }
+    st.draft = null; st.store = name === "store"; st.query = ""; all(); $("#pscroll").scrollTop = 0;
+    if (name === "view") $("#start").classList.add("flash");
+  }
   var HINT = "Drag a piece onto another to swap their places.";
   function renderPartner(hint) {
     var old = $("#pscroll"), top = old ? old.scrollTop : 0, on = !!st.draft, P = $("#partner");
-    var h = '<div class="th"><span class="bk">' + BACK + '</span><h2>' + (on ? "Arrange Sarees" : "Sarees") + '</h2>' +
+    var h = st.store && !on ? storePage() : '<div class="th"><button type="button" class="bk" id="back" aria-label="' + (on ? "Back to Sarees without saving" : "Back to My Store") + '">' + BACK + '</button><h2>' + (on ? "Arrange Sarees" : "Sarees") + '</h2>' +
       (on ? '<span class="newtag" style="position:static">NEW SCREEN</span>' : '<button type="button" class="abtn" id="start">Arrange</button><span class="newtag" style="top:8px;right:12px">NEW</span>') + '</div>';
     if (on) {
       h += '<div class="qs" role="group" aria-label="Quick sorts">' + QUICK.map(function (q) { return '<button type="button" class="l-chip" data-q="' + q[0] + '" aria-pressed="' + (st.quick === q[0]) + '">' + q[1] + '</button>'; }).join("") + '</div>' +
         '<p class="hint" aria-live="polite">' + esc(hint || HINT) + '</p>' +
         '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { return card(id, i, true); }).join("") + '</div></div>' +
         '<div class="pbar"><button type="button" class="pbtn ol" id="cancel">Cancel</button><button type="button" class="pbtn" id="save"' + (dirty() ? "" : " disabled") + '>Save order</button></div>';
-    } else {
-      h += '<label class="srch">' + FIND + '<input id="q" type="search" placeholder="Search by category" aria-label="Search by category" value="' + esc(st.query) + '"></label>' +
+    } else if (!st.store) {
+      h += '<label class="srch">' + FIND + '<input id="q" type="search" placeholder="type item name..." aria-label="Search in Sarees" value="' + esc(st.query) + '"></label>' +
         '<div class="pscroll" id="pscroll">' + viewCards() + '</div>';
     }
     P.innerHTML = h + '<div class="snack" id="snack" role="status"></div>';
     $("#pscroll").scrollTop = top;
-    document.querySelectorAll("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", (b.dataset.mode === "arrange") === on); });
+    document.querySelectorAll("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === (on ? "arrange" : st.store ? "store" : "view")); });
   }
   function dirty() { return !same(st.draft, st.order.filter(function (id) { return st.draft.indexOf(id) >= 0; })); }
   var snackT;
@@ -363,7 +393,7 @@ body.hidepanel .panel{display:none}
     document.querySelectorAll("#saves button").forEach(function (b) { var on = b.dataset.sv === st.save; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $('[data-ev="add"]').disabled = st.added; $('[data-ev="sell"]').disabled = st.sold;
     $("#evnote").textContent = st.note;
-    var p = "?order=" + (isPlaced() ? "arranged" : "latest") + (st.draft ? "&mode=arrange" : "") + (st.shop !== "newest" ? "&sort=" + st.shop : "") + (st.save === "fail" ? "&save=fail" : "");
+    var p = "?order=" + (isPlaced() ? "arranged" : "latest") + (st.draft ? "&mode=arrange" : st.store ? "" : "&mode=view") + (st.shop !== "newest" ? "&sort=" + st.shop : "") + (st.save === "fail" ? "&save=fail" : "");
     $("#link").value = location.href.split("?")[0].split("#")[0] + p;
     try { history.replaceState(null, "", p + (document.body.classList.contains("hidepanel") ? "&hidepanel" : "")); } catch (e) {}
   }
@@ -429,6 +459,8 @@ body.hidepanel .panel{display:none}
   $("#partner").addEventListener("input", function (e) { if (e.target.id === "q") { st.query = e.target.value; $("#pscroll").innerHTML = viewCards(); } });
   $("#partner").addEventListener("click", function (e) {
     var t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.cat) { if (t.dataset.cat === "Sarees") openScreen("view"); else snack("In this demo, tap Sarees. Other categories work the same way."); return; }
+    if (t.id === "back") { openScreen(st.draft ? "view" : "store"); return; }
     if (t.id === "start") startArrange();
     if (t.id === "cancel") { st.draft = null; all(); }
     if (t.id === "save") save();
@@ -447,7 +479,7 @@ body.hidepanel .panel{display:none}
   $("#s-next").onclick = function () { stepShop(1); };
   $("#page").addEventListener("change", function (e) { if (e.target.id === "shopsort") setShop(e.target.value); });
   $("#page").addEventListener("click", function (e) { if (e.target.id === "more") { var y = $("#page").scrollTop; st.shown += PAGE; renderPhone(); $("#page").scrollTop = y; } });
-  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.mode === "arrange") { if (!st.draft) startArrange(); } else if (st.draft) { st.draft = null; all(); } });
+  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) openScreen(b.dataset.mode); });
   $("#presets").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { preset(b.dataset.pre); all(); $("#page").scrollTop = 0; $("#pscroll").scrollTop = 0; } });
   $("#events").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; (b.dataset.ev === "add" ? addPiece : sellPiece)(); st.shop = "newest"; all(); $("#page").scrollTop = 0; });
   $("#saves").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { st.save = b.dataset.sv; renderPanel(); } });
@@ -458,6 +490,7 @@ body.hidepanel .panel{display:none}
   preset(U.get("order") === "arranged" ? "arranged" : "latest");
   if (U.get("sort") === "low" || U.get("sort") === "high") st.shop = U.get("sort");
   if (U.get("save") === "fail") st.save = "fail";
+  st.store = !U.get("mode");   // the demo opens on My Store, so the way to Arrange is clear
   if (U.get("mode") === "arrange") st.draft = st.order.slice();
   all();
 })();
