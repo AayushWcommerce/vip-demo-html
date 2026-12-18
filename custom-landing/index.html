@@ -425,6 +425,7 @@ button.bk{border:0;background:none;padding:0}
 .hu[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #4862EE}
 .hu[aria-checked="true"]::after{content:"";position:absolute;right:6px;top:18px;width:16px;height:16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234862EE' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
 .hul{display:flex;align-items:baseline}.swp{margin-left:auto;font-size:11.5px;color:#4862EE;font-weight:500}
+.cnt{align-self:flex-end;font-size:11px;color:#8A94A6;margin-top:-1px}
 </style>
 </head>
 <body>
@@ -746,8 +747,8 @@ button.bk{border:0;background:none;padding:0}
         (opn ? '<div class="sbs">' + keys.map(function (k) { var y = on && f.sel[c].indexOf(k) >= 0; return '<button type="button" class="l-chip" data-sub="' + c + "|" + k + '" aria-pressed="' + y + '">' + esc(k) + ' · ' + subs[k] + '</button>'; }).join("") + '</div>' : "") + '</div>';
     }).join("");
     return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Leave the title or subtitle empty to use the grey suggestion.</p>' +
-      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" placeholder="' + esc(DEF.title) + '" value="' + esc(f.title) + '"></label>' +
-      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" placeholder="' + esc(DEF.sub) + '" value="' + esc(f.sub) + '"></label>' +
+      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" placeholder="' + esc(DEF.title) + '" value="' + esc(f.title) + '"><small class="cnt" id="ptc">' + f.title.length + '/40</small></label>' +
+      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" placeholder="' + esc(DEF.sub) + '" value="' + esc(f.sub) + '"><small class="cnt" id="psc">' + f.sub.length + '/80</small></label>' +
       '<div class="fld"><span class="hul">Banner colour <b class="hun">' + theme(f.color)[0] + '</b><small class="swp">Swipe for more →</small></span><div class="hues" role="radiogroup" aria-label="Banner colour">' + HUES.map(function (h) { var on = theme(f.color)[1] === h[1]; return '<button type="button" class="hu" role="radio" data-hue="' + h[1] + '" aria-checked="' + on + '" aria-label="' + h[0] + '" style="--bg:' + h[1] + ';--acc:' + h[2] + '"><i></i><b>15%</b><small>' + h[0] + '</small></button>'; }).join("") + '</div></div>' +
       '<div class="fld ro"><span>Page link</span><b>thecraftsarchive.com/winter15</b></div>' +
       '<div class="fld"><span>What should this page show?</span><small class="pkh">Tick a category to show it. Tap its name to choose types, like no Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
@@ -901,7 +902,7 @@ button.bk{border:0;background:none;padding:0}
     if (d.act === "keep") { st.confirm = false; renderPartner(); }
     if (d.act === "hide") { st.confirm = false; save(true); }
   });
-  $("#partner").addEventListener("input", function (e) { if (e.target.id === "pt") st.form.title = e.target.value; if (e.target.id === "ps") st.form.sub = e.target.value; if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
+  $("#partner").addEventListener("input", function (e) { if (e.target.id === "pt") { st.form.title = e.target.value; $("#ptc").textContent = e.target.value.length + "/40"; } if (e.target.id === "ps") { st.form.sub = e.target.value; $("#psc").textContent = e.target.value.length + "/80"; } if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
   $("#page").addEventListener("click", function (e) {
     var b = e.target.closest("[data-sw]"); if (b) { st.sw = b.dataset.sw; renderPhone(); return; }
     var a = e.target.closest("[data-see]"); if (a) { var f1 = CK.filter(function (k) { return shown(k).length; })[0]; st.view = "palette"; st.pchip = a.dataset.see === "all" && f1 ? COLS[f1][0] : "All"; renderPhone(); return; }   // Shop all pieces opens on the first picked category (Aayush, 18 Dec)
