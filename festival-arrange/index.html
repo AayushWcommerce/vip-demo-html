@@ -383,6 +383,7 @@ button.bk{border:0;background:none;padding:0}
 .qs.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;padding-top:0}
 .qs.one .lb{flex:none;font-size:12px;color:#668091}.qs.one .l-chip{flex:none;white-space:nowrap}
 .hint{padding-top:2px}
+.sheet .more.mbtn{display:block;width:100%;margin:8px 0 4px;padding:10px;border:1px solid #D5DDE2;border-radius:10px;background:#fff;color:#4862EE;font-size:13px;font-weight:500}.sheet .more.mbtn small{color:#668091;font-weight:400}
 </style>
 </head>
 <body>
@@ -700,7 +701,7 @@ button.bk{border:0;background:none;padding:0}
     var c = st.part, col = COLS[c][0], k = st.adding.length, q = st.q.trim().toLowerCase(), g = st.chip;
     var chips = CHIPS.filter(function (h) { return h !== "Clothes" && (h === "All" || h === g || chipList(h).length); });
     // No search: up to 10 pieces that are not in the list yet, newest first. Search: every match, in the list or not.
-    var SHOW = 10;
+    var SHOW = st.showN || 10;   // pages of 10, "Show more" loads the next 10 (Aayush, 18 Dec)
     var all = chipList(g).filter(function (id) { return q ? ITEMS[id].name.toLowerCase().indexOf(q) >= 0 : st.draft.indexOf(id) < 0; })
       .sort(function (a, b) { return (inColour(ITEMS[b], c) - inColour(ITEMS[a], c)) || (ITEMS[b].added - ITEMS[a].added); });
     var list = q ? all : all.slice(0, SHOW);
@@ -713,7 +714,7 @@ button.bk{border:0;background:none;padding:0}
     var what = g === "All" ? col.toLowerCase() + " pieces" : g === "Pre-order" ? col.toLowerCase() + " pre-order pieces" : g.toLowerCase();
     var lead = q ? '<div class="sect">' + all.length + (all.length === 1 ? " match" : " matches") + '<small>Pieces already on your page show as "In your list".</small></div>'
       : '<div class="sect">' + (g === "All" ? "Tagged " + col + ", not on your page yet" : "Your " + what + ", not on your page yet") + '<small>' + (g === "All" ? "Any category." : g === "Pre-order" ? "Pre-order pieces are clothes, so only " + col + " ones." : col + " first, then other colours.") + '</small></div>';
-    var more = !q && all.length > SHOW ? '<p class="more">Showing ' + SHOW + ' of ' + all.length + '. Search to find the rest.</p>' : "";
+    var more = !q && all.length > SHOW ? '<button type="button" class="more mbtn" data-act="more">Show ' + Math.min(10, all.length - SHOW) + ' more <small>(' + SHOW + ' of ' + all.length + ')</small></button>' : "";
     var body = '<div class="pchips" role="group" aria-label="Category">' + chips.map(function (h) { return '<button type="button" class="l-chip" data-chip="' + h + '" aria-pressed="' + (g === h) + '">' + (h === "All" ? "All " + col.toLowerCase() : h) + '</button>'; }).join("") + '</div>' +
       '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search ' + what + '" value="' + esc(st.q) + '" aria-label="Search ' + what + '"></label>' +
       '<div class="lst">' + (list.length ? lead + list.map(op).join("") + more : '<p class="empty">' + (q ? "Nothing matches “" + esc(st.q) + "”" + (g === "All" ? " in " + col.toLowerCase() + "." : ".") : "All your " + what + " are already on your page. Search to see them.") + '</p>') + '</div>' +
@@ -771,14 +772,15 @@ button.bk{border:0;background:none;padding:0}
     var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip]"); if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.part) { open(d.part); return; }
-    if (d.chip) { st.chip = d.chip; renderPartner(); return; }
+    if (d.chip) { st.chip = d.chip; st.showN = 10; renderPartner(); return; }
     if (d.add) { var k = st.adding.indexOf(d.add); if (k < 0) st.adding.push(d.add); else st.adding.splice(k, 1); renderPartner(); return; }
     if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; var n = st.draft.length; renderPartner(!n ? "" : ITEMS[d.rm].name + " removed. " + (n < FULL ? "Add at least " + FULL + " pieces so the grid looks full." : "Save to show shoppers.")); return; }
     if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
     if (d.act === "ask") { st.mode = "ask"; all(); }
     if (d.act === "shut") { if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
-    if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; renderPartner(); }
+    if (d.act === "more") { var sy = $(".sheet .lst") ? $(".sheet .lst").scrollTop : 0; st.showN = (st.showN || 10) + 10; renderPartner(); if ($(".sheet .lst")) $(".sheet .lst").scrollTop = sy; return; }
+    if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; st.showN = 10; renderPartner(); }
     if (d.act === "addok") { var n = st.adding.length; st.draft = st.adding.concat(st.draft); st.cut = Math.min(GRID, st.cut + n); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the top. Save to show shoppers."); if ($("#pscroll")) $("#pscroll").scrollTop = 0; }
     if (d.act === "reset") { st.draft = auto(st.part); st.cut = autoSplit(st.part).top.length; st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
     if (d.act === "save") save();
