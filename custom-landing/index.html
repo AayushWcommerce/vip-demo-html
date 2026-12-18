@@ -390,6 +390,8 @@ button.bk{border:0;background:none;padding:0}
 .fld.ro b{font-size:14px;font-weight:500;color:#192438}
 .sheet:has(.fld){display:flex;flex-direction:column;gap:12px}
 .waya.two-a{display:flex;gap:8px}.waya.two-a button{flex:1}
+.fld input{background:#fff;color-scheme:light}
+.jn{display:flex;flex-direction:column;gap:12px}.ja{display:flex;gap:12px;align-items:center;border:1px solid #E9ECEF;border-radius:12px;padding:8px;background:#fff}.ja img{width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none}.ja b{display:block;font-size:14px;font-weight:500;color:#192438;line-height:1.3}.ja small{display:block;margin-top:4px;font-size:12px;color:#668091}
 </style>
 </head>
 <body>
@@ -570,7 +572,11 @@ button.bk{border:0;background:none;padding:0}
       .sort(function (a, b) { return b.added - a.added; }).map(function (x) { return x.id; });
     return { top: l.slice(0, GRID), rest: l.slice(GRID) };
   }
-  function auto(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
+  // Option A (Aayush, 18 Dec): the automatic list = the newest GRID only. The rest of the category waits in Add pieces.
+  // "Shop all" shows the whole category while automatic, and the creator's list once they save their own.
+  function auto(c) { return autoSplit(c).top; }
+  function full(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
+  function shopAll(c) { var s = st.saved[c]; return s && live(s).length ? live(s) : s && !s.length ? [] : full(c); }
   function onPage(c) {   // what the festival page itself shows for a colour
     var s = st.saved[c];
     return s && live(s).length ? live(s).slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
@@ -612,11 +618,11 @@ button.bk{border:0;background:none;padding:0}
   }
   // "Shop the palette" (See all): the same list as the grid, all of it, in the same order
   function seeAllBtn(c) {
-    if (shown(c).length <= onPage(c).length) return "";   // as today: only when the colour has more than the grid shows
+    if (shopAll(c).length <= onPage(c).length) return "";   // as today: only when the colour has more than the grid shows
     return '<button type="button" class="seeall" data-see="' + c + '">Shop all ' + COLS[c][0].toLowerCase() + ' ' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>';
   }
   function renderListing(P) {
-    var c = st.sw, ids = shown(c);
+    var c = st.sw, ids = shopAll(c);
     var cats = []; ids.forEach(function (id) { var x = ITEMS[id], k = x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; if (cats.indexOf(k) < 0) cats.push(k); });
     if (cats.indexOf(st.pchip) < 0) st.pchip = "All";
     var vis = ids.filter(function (id) { var x = ITEMS[id], k = x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; return st.pchip === "All" || k === st.pchip; });
@@ -640,13 +646,15 @@ button.bk{border:0;background:none;padding:0}
       (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Shop by category</h3><div class="sb">Handpicked by Satish</div><div class="sws cats" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '">' + COLS[c][0] + '</button>'; }).join("") + '</div><div class="fgrid">' + onPage(st.sw).map(function (id) { return tile(id); }).join("") + '</div>' + seeAllBtn(st.sw) + '</section>' : "") +
       '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 15% off<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
       '<section class="sec"><h3 class="fest">Satish’s picks</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
+      '<section class="sec"><h3 class="fest">From the journal</h3><div class="sb">Stories from Satish\'s weavers</div><div class="jn">' +
+        [["y2", "How a Dharmavaram silk saree is woven", "4 min read"], ["j2", "Caring for German silver jewelry", "3 min read"]].map(function (a) { return '<div class="ja"><img loading="lazy" src="' + src(ITEMS[a[0]].img, 400) + '" alt=""><div><b>' + a[1] + '</b><small>' + a[2] + '</small></div></div>'; }).join("") + '</div></section>' +
       '<section class="clos"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
     P.scrollTop = y;
     var own = CK.some(function (c) { return st.saved[c]; }), t = $("#viewtag");
     t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "AUTOMATIC PIECES";
   }
   // Page details: defaults from the coupon, the creator can change them (Aayush, 18 Dec: "give something default in the beginning")
-  var DEF = { title: "Winter picks, 15% off", sub: "Handpicked by Satish. The offer ends 31 Jan." };
+  var DEF = { title: "Winter picks", sub: "Handpicked by Satish. The offer ends 31 Jan." };
   function PG() { return st.pg || DEF; }
   function showColour(c) {
     st.view = "page";
@@ -683,7 +691,7 @@ button.bk{border:0;background:none;padding:0}
   function sheet(t, body, nonew) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3>' + (nonew ? "" : '<span class="newtag" style="position:static">NEW</span>') + '</div>' + body + '</div>'; }
   function askSheet() {
     return sheet("Arrange which category?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Pick a category to choose the pieces shoppers see under it. Categories you don\'t touch fill themselves with your newest pieces.</p><div class="lst">' + CK.filter(function (c) { return auto(c).length || st.saved[c]; }).map(function (c) {
-      var l = shown(c), s = st.saved[c], f = ITEMS[l[0] || auto(c)[0]];
+      var l = shopAll(c), s = st.saved[c], f = ITEMS[l[0] || auto(c)[0]];
       return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + (f ? photo(f, 120) : "") + '</span><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : onPage(c).length + " on your page" + (l.length > onPage(c).length ? " · " + (l.length - onPage(c).length) + " more on Shop all" : "") + " · " + (s && live(s).length ? "your choice" : "automatic")) + '</small></span>' + I.go + '</button>';
     }).join("") + '</div>');
   }
@@ -703,10 +711,11 @@ button.bk{border:0;background:none;padding:0}
   function arrange(hint) {
     var c = st.part, col = COLS[c][0], n = st.draft.length, left = pool().length, cut = cutOf(c), mine = !same(st.draft, auto(c));
     var soft = n > 0 && n < FULL;
-    var msg = hint || (n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : mine && n > cut ? "Your list: the first " + cut + " show on your landing page. Drag a piece into the first " + cut + " to show it there." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
+    var rest = full(c).filter(function (id) { return st.draft.indexOf(id) < 0; }).length;
+    var msg = hint || (!mine && rest && n ? "Your newest " + n + ". The other " + rest + " " + col.toLowerCase() + " pieces are in Add pieces. Shoppers see all of them on “Shop all”." : !left && n ? "Every piece in " + col + " is already in your list. Drag to reorder, or tap × to take one off." : n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : mine && n > cut ? "Your list: the first " + cut + " show on your landing page. Drag a piece into the first " + cut + " to show it there." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
     var canReset = !!st.saved[c] && !st.reset || mine;
     var onPg = Math.min(n, cut), pal = Math.max(0, n - cut);
-    return head("Arrange " + col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Automatic") + '</span></div>' +
+    return head(col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Automatic") + '</span></div>' +
       '<p class="lead">Choose what shoppers see when they tap <b>' + col + '</b> on your landing page.</p>' +
       '<div class="stat"><div class="pg"><b>' + onPg + '</b><span>on your landing page</span></div>' + (pal ? '<div class="pl"><b>' + pal + '</b><span>only on “Shop all ' + col.toLowerCase() + '”</span></div>' : "") + '</div>' +
       '<div class="tools"><button type="button" class="addtop" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces</button><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></div>' +
@@ -898,6 +907,7 @@ button.bk{border:0;background:none;padding:0}
   var U = new URLSearchParams(location.search);
   document.body.classList.toggle("hidepanel", U.has("hidepanel"));
   if (COLS[U.get("part")]) st.part = U.get("part");
+  if (U.get("mode") === "arrange" || U.get("mode") === "ask") st.pg = { title: DEF.title, sub: DEF.sub };   // a shared link to step 2/3 means the page exists
   if (U.get("mode") === "arrange") open(st.part); else { if (U.get("mode") === "ask") st.mode = "ask"; all(); }
 })();
 </script>
