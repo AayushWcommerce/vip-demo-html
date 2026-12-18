@@ -528,7 +528,7 @@ button.bk{border:0;background:none;padding:0}
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
   var PICKS = ["g3", "b1", "o1", "y2", "g7"];
 
-  var st = { mode: "home", part: "yellow", sw: "yellow", saved: {}, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
+  var st = { mode: "home", part: "yellow", sw: "yellow", saved: {}, pcut: {}, cut: 0, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
   function there(id) { return !st.gone[id] && !ITEMS[id].later; }
   function live(l) { return l.filter(there); }
   // A colour nobody touched. Clothes exactly as today: newest, max 2 per sub-category, max 8.
@@ -551,7 +551,7 @@ button.bk{border:0;background:none;padding:0}
   function auto(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
   function onPage(c) {   // what the festival page itself shows for a colour
     var s = st.saved[c];
-    return s && live(s).length ? live(s).slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
+    return s && live(s).length ? live(s).slice(0, st.pcut[c] || GRID) : s && !s.length ? [] : autoSplit(c).top;
   }
   function shown(c) {
     var s = st.saved[c];
@@ -561,7 +561,7 @@ button.bk{border:0;background:none;padding:0}
     return l.length ? l : auto(c);   // every chosen piece sold out: back to automatic, not hidden
   }
   function same(a, b) { return a.join() === b.join(); }
-  function dirty() { return !same(st.draft, shown(st.part)) || (st.reset && !!st.saved[st.part]); }
+  function dirty() { return !same(st.draft, shown(st.part)) || st.draft.length && cutOf(st.part) !== onPage(st.part).length || (st.reset && !!st.saved[st.part]); }
 
   function svg(d, w) { return '<svg viewBox="0 0 24 24"' + (w ? ' width="' + w + '" height="' + w + '"' : "") + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var I = { burger: svg('<path d="M3 6h18M3 12h12M3 18h18"/>').replace("<svg", '<svg class="bg"'), cart: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>', 21), back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>', 24),
@@ -655,7 +655,8 @@ button.bk{border:0;background:none;padding:0}
     if (x.kind === "bundle") return '<span class="k">Bundle · ' + x.img.length + ' pieces</span>';
     return !x.fam ? '<span class="k g">No colour set</span>' : x.fam !== st.part ? '<span class="k g">' + x.fam[0].toUpperCase() + x.fam.slice(1) + ' piece</span>' : "";
   }
-  function cutOf(c) { return same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID; }   // how many the festival page shows
+  // How many the festival page shows. Starts at what shoppers see now; a swap, sort or remove keeps it; adding raises it (max GRID). (Aayush, 18 Dec: a swap jumped 9 → 12)
+  function cutOf(c) { return Math.min(st.cut, st.draft.length); }
   function card(id, i, cut) {
     var x = ITEMS[id], pal = cut != null && i >= cut;
     return '<div class="card' + (x.mid ? " mid" : "") + (pal ? " pal" : "") + '" data-id="' + id + '">' + (pal ? '<span class="paltag">Only on palette page</span>' : "") + '<div class="im">' + photo(x, 340) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + '</div><span class="num"' + (x.kind === "pre" ? ' style="top:24px"' : "") + '>' + (i + 1) + '</span>' +
@@ -737,13 +738,13 @@ button.bk{border:0;background:none;padding:0}
     s.innerHTML = '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="' + (bad ? "M8.5 8.5l7 7M15.5 8.5l-7 7" : "M7.5 12.5l3 3 6-6.5") + '" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(m) + '</span></div>';
     s.className = "snack on" + (bad ? " bad" : ""); clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 5000);
   }
-  function open(c) { st.part = c; st.mode = "arrange"; st.draft = shown(c).slice(); st.reset = false; st.quick = null; st.adding = null; st.confirm = false; all(); if ($("#pscroll")) $("#pscroll").scrollTop = 0; showColour(c); }
+  function open(c) { st.part = c; st.mode = "arrange"; st.draft = shown(c).slice(); st.cut = onPage(c).length || GRID; st.reset = false; st.quick = null; st.adding = null; st.confirm = false; all(); if ($("#pscroll")) $("#pscroll").scrollTop = 0; showColour(c); }
   function home() { st.mode = "home"; st.draft = null; st.adding = null; st.confirm = false; all(); }
   function save(force) {
     if (st.fail) { snack("Couldn't save. Your changes are still here, please try again.", true); return; }
     var c = st.part;
     if (!st.draft.length && !force) { st.confirm = true; renderPartner(); return; }
-    if (st.reset && same(st.draft, auto(c))) delete st.saved[c]; else st.saved[c] = st.draft.slice();
+    if (st.reset && same(st.draft, auto(c))) { delete st.saved[c]; delete st.pcut[c]; } else { st.saved[c] = st.draft.slice(); st.pcut[c] = cutOf(c); }
     home(); showColour(c);
     snack(!st.saved[c] ? "Back to automatic pieces. Shoppers see it now." : st.saved[c].length ? "Saved. Shoppers see it now." : COLS[c][0] + " is hidden on your page.");
   }
@@ -778,8 +779,8 @@ button.bk{border:0;background:none;padding:0}
     if (d.act === "shut") { if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
     if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; renderPartner(); }
-    if (d.act === "addok") { var n = st.adding.length; st.draft = st.adding.concat(st.draft); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the top. Save to show shoppers."); if ($("#pscroll")) $("#pscroll").scrollTop = 0; }
-    if (d.act === "reset") { st.draft = auto(st.part); st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
+    if (d.act === "addok") { var n = st.adding.length; st.draft = st.adding.concat(st.draft); st.cut = Math.min(GRID, st.cut + n); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the top. Save to show shoppers."); if ($("#pscroll")) $("#pscroll").scrollTop = 0; }
+    if (d.act === "reset") { st.draft = auto(st.part); st.cut = autoSplit(st.part).top.length; st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
     if (d.act === "save") save();
     if (d.act === "keep") { st.confirm = false; renderPartner(); }
     if (d.act === "hide") { st.confirm = false; save(true); }
@@ -809,7 +810,7 @@ button.bk{border:0;background:none;padding:0}
     all(); showColour("blue");
   };
   $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
-  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "yellow"; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
+  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.pcut = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "yellow"; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
   $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
   addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else if (st.mode === "ask") home(); });
 
