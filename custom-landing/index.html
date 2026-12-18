@@ -411,11 +411,19 @@ button.bk{border:0;background:none;padding:0}
 .pko{flex:1;display:flex;align-items:center;gap:8px;padding:12px 12px 12px 6px;background:none;border:0;font:inherit;text-align:left;color:#192438;min-width:0}
 .pko b{font-size:14px;font-weight:500;flex:1}.pko small{font-size:12px;color:#668091}
 .pko .chev{width:16px;height:16px;color:#668091;transition:transform .15s;flex:none}.pick.open .chev{transform:rotate(180deg)}
-.hues{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:2px}
-.hu{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #D5DDE2;padding:0}
-.hu[aria-checked="true"]{box-shadow:0 0 0 2px #4862EE}
-.hun{font-size:13px;font-weight:500;color:#192438;margin-left:2px}
 .fld input::placeholder{color:#A3ACB9}
+.hero,.clos{background:var(--bg,#0E3B57)}
+.hero .ln{background:var(--acc,#F6A623)}.hero .eb,.hero .of b{color:var(--acc,#F6A623)}.hero .cd b{border-color:var(--acc,#F6A623)}
+.hero .dots,.clos .dots{background-image:radial-gradient(circle at 14px 8px,var(--acc,#F6A623) 3.5px,transparent 4.5px)}
+.clos div:last-child{background:var(--acc,#F6A623);color:var(--bg,#0E3B57)}
+.hun{font-weight:600;color:#192438;margin-left:4px}
+.hues{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:4px}
+.hu{position:relative;height:58px;border-radius:12px;border:0;padding:0;background:var(--bg);color:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.hu i{position:absolute;left:0;right:0;top:7px;height:6px;background-image:radial-gradient(circle at 5px 3px,var(--acc) 2px,transparent 2.6px);background-size:10px 6px}
+.hu b{position:absolute;left:8px;top:18px;font-size:15px;font-weight:600;color:var(--acc);font-family:Marcellus,serif}
+.hu small{position:absolute;left:8px;bottom:6px;font-size:10.5px;color:rgba(255,255,255,.85)}
+.hu[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #4862EE}
+.hu[aria-checked="true"]::after{content:"";position:absolute;right:6px;top:18px;width:16px;height:16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234862EE' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
 </style>
 </head>
 <body>
@@ -681,13 +689,13 @@ button.bk{border:0;background:none;padding:0}
     if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>thecraftsarchive.com/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
     var pg = PG();
     P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
-      '<section class="hero" style="background:' + hue() + '"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">WINTER15 · 15% OFF</div><h2 class="fest">' + esc(pg.title) + '</h2><p>' + esc(pg.sub) + '</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>' +
+      '<section class="hero" style="' + hue() + '"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">WINTER15 · 15% OFF</div><h2 class="fest">' + esc(pg.title) + '</h2><p>' + esc(pg.sub) + '</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>' +
       (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Shop by category</h3><div class="sb">Handpicked by Satish</div><div class="sws cats" role="tablist">' + tabs.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '">' + (c === "all" ? "All" : COLS[c][0]) + '</button>'; }).join("") + '</div><div class="fgrid">' + grid.map(function (id) { return tile(id); }).join("") + '</div>' + (st.sw === "all" ? '<button type="button" class="seeall" data-see="all">Shop all pieces ' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>' : seeAllBtn(st.sw)) + '</section>' : "") +
       '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 15% off<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
       '<section class="sec"><h3 class="fest">Satish’s picks</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
       '<section class="sec"><h3 class="fest">From the journal</h3><div class="sb">Stories from Satish\'s weavers</div><div class="jn">' +
         [["y2", "How a Dharmavaram silk saree is woven", "4 min read"], ["j2", "Caring for German silver jewelry", "3 min read"]].map(function (a) { return '<div class="ja"><img loading="lazy" src="' + src(ITEMS[a[0]].img, 400) + '" alt=""><div><b>' + a[1] + '</b><small>' + a[2] + '</small></div></div>'; }).join("") + '</div></section>' +
-      '<section class="clos" style="background:' + hue() + '"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
+      '<section class="clos" style="' + hue() + '"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
     P.scrollTop = y;
     var own = CK.some(function (c) { return st.saved[c]; }), t = $("#viewtag");
     t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "DEFAULT PIECES";
@@ -696,8 +704,12 @@ button.bk{border:0;background:none;padding:0}
   var DEF = { title: "Winter picks", sub: "Handpicked by Satish. The offer ends 31 Jan." };
   function PG() { return st.pg || DEF; }
   // Banner colour, picked by the creator in Page details (Aayush, 18 Dec). Default = the festival blue.
-  var HUES = [["Indigo", "#0E3B57"], ["Maroon", "#6B1D2A"], ["Forest", "#1F4D3A"], ["Plum", "#43264F"], ["Teal", "#0F5257"], ["Charcoal", "#2E2E33"]];
-  function hue() { return (st.pg && st.pg.color) || HUES[0][1]; }
+  // 12 banner themes: a deep base (white text stays readable) + its own accent for the dots, offer and button (Aayush, 18 Dec: more and better colours).
+  var HUES = [["Indigo", "#0E3B57", "#F6A623"], ["Midnight", "#1B2140", "#E8C06A"], ["Peacock", "#0F5257", "#F4B860"], ["Forest", "#1F4D3A", "#E9C46A"],
+    ["Maroon", "#6B1D2A", "#F2C46D"], ["Rani pink", "#9C1F5A", "#FFD27A"], ["Terracotta", "#9A3F24", "#FBDDB0"], ["Saffron", "#B9531A", "#FFE7B3"],
+    ["Plum", "#43264F", "#F0B8D0"], ["Mehndi", "#4A5320", "#F3D27A"], ["Coffee", "#4A2E22", "#E9B872"], ["Charcoal", "#2E2E33", "#E0B15C"]];
+  function theme(c) { return HUES.filter(function (h) { return h[1] === c; })[0] || HUES[0]; }
+  function hue() { var t = theme(st.pg && st.pg.color); return "--bg:" + t[1] + ";--acc:" + t[2]; }
   function showColour(c) {
     st.view = "page";
     if (shown(c).length) st.sw = c;
@@ -735,7 +747,7 @@ button.bk{border:0;background:none;padding:0}
     return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Leave the title or subtitle empty to use the grey suggestion.</p>' +
       '<label class="fld"><span>Title</span><input id="pt" maxlength="40" placeholder="' + esc(DEF.title) + '" value="' + esc(f.title) + '"></label>' +
       '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" placeholder="' + esc(DEF.sub) + '" value="' + esc(f.sub) + '"></label>' +
-      '<div class="fld"><span>Banner colour</span><div class="hues" role="radiogroup" aria-label="Banner colour">' + HUES.map(function (h) { var on = (f.color || HUES[0][1]) === h[1]; return '<button type="button" class="hu" role="radio" data-hue="' + h[1] + '" aria-checked="' + on + '" aria-label="' + h[0] + '" style="background:' + h[1] + '"></button>'; }).join("") + '<b class="hun">' + HUES.filter(function (h) { return h[1] === (f.color || HUES[0][1]); })[0][0] + '</b></div></div>' +
+      '<div class="fld"><span>Banner colour <b class="hun">' + theme(f.color)[0] + '</b></span><div class="hues" role="radiogroup" aria-label="Banner colour">' + HUES.map(function (h) { var on = theme(f.color)[1] === h[1]; return '<button type="button" class="hu" role="radio" data-hue="' + h[1] + '" aria-checked="' + on + '" aria-label="' + h[0] + '" style="--bg:' + h[1] + ';--acc:' + h[2] + '"><i></i><b>15%</b><small>' + h[0] + '</small></button>'; }).join("") + '</div></div>' +
       '<div class="fld ro"><span>Page link</span><b>thecraftsarchive.com/winter15</b></div>' +
       '<div class="fld"><span>What should this page show?</span><small class="pkh">Tick a category to show it. Tap its name to choose types, like no Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
       '<p class="note" style="margin:0;color:#545A70;font-size:12px">Each category shows your newest ' + GRID + ' pieces first. You can arrange them any time.</p>' +
