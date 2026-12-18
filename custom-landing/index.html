@@ -435,7 +435,7 @@ button.bk{border:0;background:none;padding:0}
       <div class="eyebrow">Later on</div>
       <div class="pos">
         <button type="button" id="sell">A piece sells out<span>It leaves the page</span></button>
-        <button type="button" id="selloutall">Creator's bundles sell out<span>Back to automatic</span></button>
+        <button type="button" id="selloutall">Creator's bundles sell out<span>Back to default</span></button>
         <button type="button" id="newpiece">Creator adds a new kurti set<span>Where does it go?</span></button>
         <button type="button" id="fail" aria-pressed="false">Save fails<span>Changes stay on screen</span></button>
         <button type="button" id="fresh" class="wide">Start again<span>No page yet</span></button>
@@ -676,7 +676,7 @@ button.bk{border:0;background:none;padding:0}
       '<section class="clos"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
     P.scrollTop = y;
     var own = CK.some(function (c) { return st.saved[c]; }), t = $("#viewtag");
-    t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "AUTOMATIC PIECES";
+    t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "DEFAULT PIECES";
   }
   // Page details: defaults from the coupon, the creator can change them (Aayush, 18 Dec: "give something default in the beginning")
   var DEF = { title: "Winter picks", sub: "Handpicked by Satish. The offer ends 31 Jan." };
@@ -724,7 +724,7 @@ button.bk{border:0;background:none;padding:0}
   function askSheet() {
     return sheet("Arrange which category?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Pick a category to choose the pieces shoppers see under it. Categories you don\'t touch fill themselves with your newest pieces.</p><div class="lst">' + CK.filter(function (c) { return auto(c).length || st.saved[c] && inList(st.saved[c], c).length; }).map(function (c) {
       var l = shopAll(c), s = st.saved[c], f = ITEMS[l[0] || auto(c)[0]];
-      return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + (f ? photo(f, 120) : "") + '</span><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : onPage(c).length + " on your page" + (l.length > onPage(c).length ? " · " + (l.length - onPage(c).length) + " more on Shop all" : "") + " · " + (s && live(s).length ? "your choice" : "automatic")) + '</small></span>' + I.go + '</button>';
+      return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + (f ? photo(f, 120) : "") + '</span><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : onPage(c).length + " on your page" + (l.length > onPage(c).length ? " · " + (l.length - onPage(c).length) + " more on Shop all" : "") + " · " + (s && live(s).length ? "your choice" : "default")) + '</small></span>' + I.go + '</button>';
     }).join("") + '</div>');
   }
   function kindLine(x) {
@@ -747,10 +747,10 @@ button.bk{border:0;background:none;padding:0}
     var msg = hint || (!mine && rest && n ? "Your newest " + n + ". The other " + rest + " " + col.toLowerCase() + " pieces are in Add pieces. Shoppers see all of them on “Shop all”." : !left && n ? "Every piece in " + col + " is already in your list. Drag to reorder, or tap × to take one off." : n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : mine && n > cut ? "Your list: the first " + cut + " show on your landing page. Drag a piece into the first " + cut + " to show it there." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
     var canReset = !!st.saved[c] && !st.reset || mine;
     var onPg = Math.min(n, cut), pal = Math.max(0, n - cut);
-    return head(col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Automatic") + '</span></div>' +
+    return head(col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Default") + '</span></div>' +
       '<p class="lead">Choose what shoppers see when they tap <b>' + col + '</b> on your landing page.</p>' +
       '<div class="stat"><div class="pg"><b>' + onPg + '</b><span>on your landing page</span></div>' + (pal ? '<div class="pl"><b>' + pal + '</b><span>only on “Shop all ' + col.toLowerCase() + '”</span></div>' : "") + '</div>' +
-      '<div class="tools"><button type="button" class="addtop" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces</button><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></div>' +
+      '<div class="tools"><button type="button" class="addtop" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces</button><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to default</button></div>' +
       '<div class="qs one" role="group" aria-label="Sort"><span class="lb">Sort</span>' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
       '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span></p>' +
       '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { return card(id, i, cut); }).join("") + '</div></div>' +
@@ -820,7 +820,7 @@ button.bk{border:0;background:none;padding:0}
     if (!st.draft.length && !force) { st.confirm = true; renderPartner(); return; }
     if (st.reset && same(st.draft, auto(c))) { delete st.saved[c]; delete st.pcut[c]; } else { st.saved[c] = st.draft.slice(); st.pcut[c] = cutOf(c); }
     home(); showColour(c);
-    snack(!st.saved[c] ? "Back to automatic pieces. Shoppers see it now." : st.saved[c].length ? "Saved. Shoppers see it now." : COLS[c][0] + " is hidden on your page.");
+    snack(!st.saved[c] ? "Back to the default pieces. Shoppers see it now." : st.saved[c].length ? "Saved. Shoppers see it now." : COLS[c][0] + " is hidden on your page.");
   }
   function doSwap(a, b) {
     var i = st.draft.indexOf(a), j = st.draft.indexOf(b); if (i < 0 || j < 0) return;
@@ -859,7 +859,7 @@ button.bk{border:0;background:none;padding:0}
     if (d.act === "more") { var sy = $(".sheet .lst") ? $(".sheet .lst").scrollTop : 0; st.showN = (st.showN || 10) + 10; renderPartner(); if ($(".sheet .lst")) $(".sheet .lst").scrollTop = sy; return; }
     if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; st.showN = 10; renderPartner(); }
     if (d.act === "addok") { var n = st.adding.length; st.draft = st.adding.concat(st.draft); st.cut = Math.min(GRID, st.cut + n); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the top. Save to show shoppers."); if ($("#pscroll")) $("#pscroll").scrollTop = 0; }
-    if (d.act === "reset") { st.draft = auto(st.part); st.cut = autoSplit(st.part).top.length; st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
+    if (d.act === "reset") { st.draft = auto(st.part); st.cut = autoSplit(st.part).top.length; st.reset = true; st.quick = null; renderPartner("These are the default pieces. Save to show shoppers."); }
     if (d.act === "save") save();
     if (d.act === "keep") { st.confirm = false; renderPartner(); }
     if (d.act === "hide") { st.confirm = false; save(true); }
@@ -880,14 +880,14 @@ button.bk{border:0;background:none;padding:0}
     if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
     var mine = ["n1", "n3"];
     st.saved.bundles = mine.slice(); lose(mine);
-    st.note = "Satish had chosen 2 bundles and both sold out. Bundles went back to the automatic pieces instead of disappearing.";
+    st.note = "Satish had chosen 2 bundles and both sold out. Bundles went back to the default pieces instead of disappearing.";
     if (st.mode === "arrange" && st.part === "bundles") st.mode = "home";
     all(); showColour("bundles");
   };
   $("#newpiece").onclick = function () {
     ITEMS.y9.later = false; ITEMS.y9.added = 200;
     if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
-    st.note = st.saved.clothing ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Clothing list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Clothing is automatic, so it shows first there by itself.";
+    st.note = st.saved.clothing ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Clothing list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Clothing is on default, so it shows first there by itself.";
     all(); showColour("clothing");
   };
   $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
