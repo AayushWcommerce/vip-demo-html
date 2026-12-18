@@ -583,7 +583,7 @@ button.bk{border:0;background:none;padding:0}
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
   var PICKS = ["g3", "b1", "o1", "y2", "g7"];
 
-  var st = { mode: "home", part: "clothing", sw: "clothing", pg: null, pgEdit: false, saved: {}, pcut: {}, cut: 0, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
+  var st = { mode: "home", part: "clothing", sw: "all", pg: null, pgEdit: false, saved: {}, pcut: {}, cut: 0, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
   function there(id) { return !st.gone[id] && !ITEMS[id].later; }
   function live(l) { return l.filter(there); }
   // A category nobody touched: its newest ready pieces (or bundles), first GRID on the page, the rest on "Shop all".
@@ -646,29 +646,33 @@ button.bk{border:0;background:none;padding:0}
     return '<button type="button" class="seeall" data-see="' + c + '">Shop all ' + COLS[c][0].toLowerCase() + ' ' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>';
   }
   function renderListing(P) {
-    var c = st.sw, ids = shopAll(c);
-    var cats = []; ids.forEach(function (id) { var x = ITEMS[id], k = x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; if (cats.indexOf(k) < 0) cats.push(k); });
+    // "Shop all" under All (Aayush, 18 Dec): every piece of every picked category, filtered by category instead of type.
+    var c = st.sw, isAll = c === "all", ids = isAll ? [].concat.apply([], CK.filter(function (k) { return shown(k).length; }).map(shopAll)) : shopAll(c);
+    function keyOf(x) { return isAll ? COLS[catOf(x)][0] : x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; }
+    var cats = []; ids.forEach(function (id) { var k = keyOf(ITEMS[id]); if (cats.indexOf(k) < 0) cats.push(k); });
     if (cats.indexOf(st.pchip) < 0) st.pchip = "All";
-    var vis = ids.filter(function (id) { var x = ITEMS[id], k = x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; return st.pchip === "All" || k === st.pchip; });
-    var col = COLS[c][0];
+    var vis = ids.filter(function (id) { return st.pchip === "All" || keyOf(ITEMS[id]) === st.pchip; });
+    var col = isAll ? "All pieces" : COLS[c][0];
     var count = st.pchip === "All" ? vis.length + (vis.length === 1 ? " piece" : " pieces") : vis.length + " in " + st.pchip.toLowerCase();
     P.innerHTML = '<header class="cl-hd"><button type="button" data-back aria-label="Back to the landing page">' + I.back + '</button><div><b>' + col + '</b><small>' + esc(PG().title) + '</small></div></header>' +
       '<div class="cl-in"><div class="cl-tt"><div><h1 class="fest">' + col + '</h1><div class="sm">' + count + ' · prices shown with WINTER15</div></div></div>' +
       (cats.length > 1 ? '<div class="cl-ch" role="tablist">' + ["All"].concat(cats).map(function (k) { return '<button type="button" role="tab" data-pchip="' + esc(k) + '" aria-selected="' + (k === st.pchip) + '">' + esc(k) + '</button>'; }).join("") + '</div>' : "") +
-      (st.saved[c] ? '<div class="cl-note">In the order Satish chose. The first ' + GRID + ' are also on the landing page.</div>' : "") +
+      (!isAll && st.saved[c] ? '<div class="cl-note">In the order Satish chose. The first ' + GRID + ' are also on the landing page.</div>' : "") +
       '<div class="fgrid">' + vis.map(function (id) { return tile(id); }).join("") + '</div></div>';
     P.scrollTop = 0;
   }
   function renderPhone() {
     if (st.view === "palette") { renderListing($("#page")); return; }
     var P = $("#page"), y = P.scrollTop, cols = CK.filter(function (c) { return shown(c).length; });
-    if (cols.length && cols.indexOf(st.sw) < 0) st.sw = cols[0];
-    if (cols.indexOf(st.sw) < 0) st.sw = cols[0];
+    // "All" first (Aayush, 18 Dec: same as the festival page): the first 2 of each picked category, in chip order.
+    var tabs = cols.length > 1 ? ["all"].concat(cols) : cols;
+    if (tabs.indexOf(st.sw) < 0) st.sw = tabs[0];
+    var grid = st.sw === "all" ? [].concat.apply([], cols.map(function (c) { return onPage(c).slice(0, 2); })) : onPage(st.sw);
     if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>yourstore/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
     var pg = PG();
     P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
       '<section class="hero"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">WINTER15 · 15% OFF</div><h2 class="fest">' + esc(pg.title) + '</h2><p>' + esc(pg.sub) + '</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>' +
-      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Shop by category</h3><div class="sb">Handpicked by Satish</div><div class="sws cats" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '">' + COLS[c][0] + '</button>'; }).join("") + '</div><div class="fgrid">' + onPage(st.sw).map(function (id) { return tile(id); }).join("") + '</div>' + seeAllBtn(st.sw) + '</section>' : "") +
+      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Shop by category</h3><div class="sb">Handpicked by Satish</div><div class="sws cats" role="tablist">' + tabs.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '">' + (c === "all" ? "All" : COLS[c][0]) + '</button>'; }).join("") + '</div><div class="fgrid">' + grid.map(function (id) { return tile(id); }).join("") + '</div>' + (st.sw === "all" ? '<button type="button" class="seeall" data-see="all">Shop all pieces ' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>' : seeAllBtn(st.sw)) + '</section>' : "") +
       '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 15% off<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
       '<section class="sec"><h3 class="fest">Satish’s picks</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
       '<section class="sec"><h3 class="fest">From the journal</h3><div class="sb">Stories from Satish\'s weavers</div><div class="jn">' +
@@ -874,7 +878,7 @@ button.bk{border:0;background:none;padding:0}
   $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st.pgEdit = false; if (b.dataset.mode !== "home" && !st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; if (b.dataset.mode === "arrange") { if (st.mode !== "arrange") open(st.part); } else { st.draft = null; st.adding = null; st.confirm = false; st.mode = b.dataset.mode; all(); } });
   $$("[data-opt]").forEach(function (g) { g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st[g.dataset.opt] = b.dataset.v; all(); }); });
   function lose(ids) { ids.forEach(function (id) { st.gone[id] = 1; }); if (st.draft) st.draft = live(st.draft); }
-  $("#sell").onclick = function () { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; var id = shown(st.sw)[0]; if (!id) return; lose([id]); st.note = ITEMS[id].name + " sold out and left " + COLS[st.sw][0] + " by itself. The other pieces keep their order."; all(); showColour(st.sw); };
+  $("#sell").onclick = function () { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; var sw = st.sw === "all" ? "clothing" : st.sw, id = shown(sw)[0]; if (!id) return; lose([id]); st.note = ITEMS[id].name + " sold out and left " + COLS[sw][0] + " by itself. The other pieces keep their order."; all(); showColour(st.sw); };
   $("#selloutall").onclick = function () {
     // Satish's own Bundles choice: two bundles. Both sell out.
     if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
@@ -891,7 +895,7 @@ button.bk{border:0;background:none;padding:0}
     all(); showColour("clothing");
   };
   $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
-  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.pcut = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "clothing"; st.pg = null; st.pgEdit = false; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
+  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.pcut = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "all"; st.pg = null; st.pgEdit = false; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
   $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
   addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else if (st.mode === "ask") home(); });
 
