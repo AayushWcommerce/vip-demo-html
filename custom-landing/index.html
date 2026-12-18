@@ -392,13 +392,27 @@ button.bk{border:0;background:none;padding:0}
 .waya.two-a{display:flex;gap:8px}.waya.two-a button{flex:1}
 .fld input{background:#fff;color-scheme:light}
 .jn{display:flex;flex-direction:column;gap:12px}.ja{display:flex;gap:12px;align-items:center;border:1px solid #E9ECEF;border-radius:12px;padding:8px;background:#fff}.ja img{width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none}.ja b{display:block;font-size:14px;font-weight:500;color:#192438;line-height:1.3}.ja small{display:block;margin-top:4px;font-size:12px;color:#668091}
+.sheet:has(.picks){max-height:92%;overflow-y:auto}
+.pkh{font-size:12px;color:#668091}
+.picks{display:flex;flex-direction:column;gap:8px}
+.pick{border:1px solid #E3E8EC;border-radius:12px;background:#fff}.pick.on{border-color:#4862EE;background:#F7F8FE}
+.pk{display:flex;align-items:center;gap:10px;width:100%;padding:12px;background:none;border:0;font:inherit;text-align:left;color:#192438}
+.pk b{font-size:14px;font-weight:500;flex:1}.pk small{font-size:12px;color:#668091}
+.pk .cbx{position:static;flex:none}
+.pk[aria-pressed="true"] .cbx{background:#4862EE;border-color:#4862EE}
+.sbs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px 42px}.sbs .l-chip{height:30px;font-size:12px}
+.pbtn:disabled{opacity:.5}
+.pk[aria-pressed="true"] .cbx{background:#4862EE url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
+.sbs .l-chip{background:#fff;color:#9AA3B5;border:1px dashed #C9D1D9;text-decoration:line-through}
+.sbs .l-chip[aria-pressed="true"]{background:#192438;color:#fff;border:1px solid #192438;text-decoration:none}
+.sbs .l-chip[aria-pressed="true"]::before{content:"✓ ";font-weight:600}
 </style>
 </head>
 <body>
 
 <div class="intro">
   <h1>Custom landing page for an offer</h1>
-  <p>From any coupon, the creator makes a landing page (yourstore/winter15) with the same sections as the festival pages, but by category instead of colour. Each category fills itself with their newest pieces; they can arrange any of them. The 9 festival pages stay as they are. Phone = the shopper's page. Partner column = today's Coupons page. Only the parts tagged <b>NEW</b> are new. Pieces, prices, coupon and text are <b>samples</b>.</p>
+  <p>From any coupon, the creator makes a landing page (yourstore/winter15) with the same sections as the festival pages, but by category instead of colour. They pick which categories and types it shows; each fills itself with their newest 8 pieces; they can arrange any of them. The 9 festival pages stay as they are. Phone = the shopper's page. Partner column = today's Coupons page. Only the parts tagged <b>NEW</b> are new. Pieces, prices, coupon and text are <b>samples</b>.</p>
 </div>
 
 <div class="stage">
@@ -411,7 +425,7 @@ button.bk{border:0;background:none;padding:0}
     <div class="pcard">
       <div class="eyebrow">Try it</div>
       <ol>
-        <li>On the WINTER15 coupon, tap <b style="font-weight:500">Create landing page</b>. Keep or change the title, then create.</li><li>Tap <b style="font-weight:500">Arrange pieces</b>, then a category.</li>
+        <li>On the WINTER15 coupon, tap <b style="font-weight:500">Create landing page</b>. Pick the categories (and untick types you don't want), then create.</li><li>Tap <b style="font-weight:500">Arrange pieces</b>, then a category.</li>
         <li>Tap × to remove a piece. Drag one onto another to swap.</li>
         <li>Tap <b style="font-weight:500">Add pieces</b>: filter by type or search, select, add.</li>
         <li>Tap <b style="font-weight:500">Save</b> and tap that category on the shopper's phone.</li>
@@ -552,10 +566,14 @@ button.bk{border:0;background:none;padding:0}
     if (x.grp === "Jewelry") return "jewelry"; if (x.grp === "Home Decor") return "decor"; if (x.grp === "Beauty") return "beauty"; if (x.grp === "Others") return "others";
     return /Saree/.test(x.cat) ? "sarees" : /Kurti/.test(x.cat) ? "kurtis" : "dresses";
   }
-  function inColour(x, c) { return catOf(x) === c; }   // name kept from the festival demo: "in this category"
+  // The creator picks which categories and sub-categories the page shows (Aayush, 18 Dec). Nothing is picked by default.
+  // sel = { sarees: ["Sarees", ...], bundles: [] }; a page without sel (older demo paths) shows everything.
+  function inSel(x) { var p = st.pg; if (!p || !p.sel) return true; var l = p.sel[catOf(x)]; return !!l && (catOf(x) === "bundles" || l.indexOf(x.cat) >= 0); }
+  function inColour(x, c) { return catOf(x) === c && inSel(x); }
+  function subsOf(c) { var o = {}; Object.keys(ITEMS).forEach(function (id) { var x = ITEMS[id]; if (catOf(x) === c && !x.later) o[x.cat] = (o[x.cat] || 0) + 1; }); return o; }   // name kept from the festival demo: "in this category"
 
   var COLS = { sarees: ["Sarees"], kurtis: ["Kurtis & sets"], dresses: ["Dresses & co-ords"], jewelry: ["Jewelry"], decor: ["Home Decor"], beauty: ["Beauty"], bundles: ["Bundles"], others: ["Others"] };   // the category chips, in this order
-  var CK = Object.keys(COLS), GRID = 12, FULL = 4;   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
+  var CK = Object.keys(COLS), GRID = 8, FULL = 4;   /* landing page shows 8 per category (Aayush, 18 Dec) */   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
   var CHIPS = ["All", "Clothes", "Jewelry", "Bundles", "Home Decor", "Beauty", "Pre-order", "Others"];   // order set by Aayush, 18 Dec
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
@@ -576,18 +594,20 @@ button.bk{border:0;background:none;padding:0}
   // "Shop all" shows the whole category while automatic, and the creator's list once they save their own.
   function auto(c) { return autoSplit(c).top; }
   function full(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
-  function shopAll(c) { var s = st.saved[c]; return s && live(s).length ? live(s) : s && !s.length ? [] : full(c); }
+  function shopAll(c) { var s = st.saved[c], l = s ? inList(s, c) : []; return l.length ? l : s && !s.length ? [] : full(c); }
   function onPage(c) {   // what the festival page itself shows for a colour
     var s = st.saved[c];
-    return s && live(s).length ? live(s).slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
+    var l = s ? inList(s, c) : null;
+    return l && l.length ? l.slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
   }
   function shown(c) {
     var s = st.saved[c];
     if (!s) return auto(c);
     if (!s.length) return [];
-    var l = live(s);
+    var l = inList(s, c);
     return l.length ? l : auto(c);   // every chosen piece sold out: back to automatic, not hidden
   }
+  function inList(s, c) { return live(s).filter(function (id) { return inColour(ITEMS[id], c); }); }
   function same(a, b) { return a.join() === b.join(); }
   function dirty() { return !same(st.draft, shown(st.part)) || st.draft.length && cutOf(st.part) !== onPage(st.part).length || (st.reset && !!st.saved[st.part]); }
 
@@ -638,6 +658,7 @@ button.bk{border:0;background:none;padding:0}
   function renderPhone() {
     if (st.view === "palette") { renderListing($("#page")); return; }
     var P = $("#page"), y = P.scrollTop, cols = CK.filter(function (c) { return shown(c).length; });
+    if (cols.length && cols.indexOf(st.sw) < 0) st.sw = cols[0];
     if (cols.indexOf(st.sw) < 0) st.sw = cols[0];
     if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>yourstore/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
     var pg = PG();
@@ -680,17 +701,24 @@ button.bk{border:0;background:none;padding:0}
       '<div class="ln"><span style="font-size:12px;font-weight:500;color:#DC3F3F">Delete</span></div></div></div>';
   }
   function detailsSheet() {
-    var p = PG();
-    return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">We filled these in from your coupon. Change them if you like.</p>' +
-      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(p.title) + '"></label>' +
-      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(p.sub) + '"></label>' +
+    var f = st.form, n = Object.keys(f.sel).length;
+    var cats = CK.map(function (c) {
+      var on = !!f.sel[c], subs = subsOf(c), keys = Object.keys(subs).sort(), tot = keys.reduce(function (a, k) { return a + subs[k]; }, 0);
+      return '<div class="pick' + (on ? " on" : "") + '"><button type="button" class="pk" data-cat="' + c + '" aria-pressed="' + on + '"><i class="cbx"></i><b>' + COLS[c][0] + '</b><small>' + tot + (tot === 1 ? " piece" : " pieces") + '</small></button>' +
+        (on && c !== "bundles" && keys.length > 1 ? '<div class="sbs">' + keys.map(function (k) { var y = f.sel[c].indexOf(k) >= 0; return '<button type="button" class="l-chip" data-sub="' + c + "|" + k + '" aria-pressed="' + y + '">' + esc(k) + ' · ' + subs[k] + '</button>'; }).join("") + '</div>' : "") + '</div>';
+    }).join("");
+    return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">We filled in the title from your coupon. Change it if you like.</p>' +
+      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(f.title) + '"></label>' +
+      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(f.sub) + '"></label>' +
       '<div class="fld ro"><span>Page link</span><b>yourstore/winter15</b></div>' +
-      '<p class="note" style="margin:0;color:#545A70;font-size:12px">Pieces fill themselves by category: your newest pieces first. Arrange them any time.</p>' +
-      '<button type="button" class="pbtn" data-act="mkok">' + (st.pg ? "Save details" : "Create page") + '</button>');
+      '<div class="fld"><span>What should this page show?</span><small class="pkh">Pick the categories. Untick any type you don\'t want, like Ready to Wear Sarees.</small></div><div class="picks">' + cats + '</div>' +
+      '<p class="note" style="margin:0;color:#545A70;font-size:12px">Each category shows your newest ' + GRID + ' pieces first. You can arrange them any time.</p>' +
+      '<button type="button" class="pbtn" data-act="mkok"' + (n ? "" : " disabled") + '>' + (!n ? "Pick at least one category" : st.pg ? "Save details" : "Create page") + '</button>');
   }
+
   function sheet(t, body, nonew) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3>' + (nonew ? "" : '<span class="newtag" style="position:static">NEW</span>') + '</div>' + body + '</div>'; }
   function askSheet() {
-    return sheet("Arrange which category?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Pick a category to choose the pieces shoppers see under it. Categories you don\'t touch fill themselves with your newest pieces.</p><div class="lst">' + CK.filter(function (c) { return auto(c).length || st.saved[c]; }).map(function (c) {
+    return sheet("Arrange which category?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Pick a category to choose the pieces shoppers see under it. Categories you don\'t touch fill themselves with your newest pieces.</p><div class="lst">' + CK.filter(function (c) { return auto(c).length || st.saved[c] && inList(st.saved[c], c).length; }).map(function (c) {
       var l = shopAll(c), s = st.saved[c], f = ITEMS[l[0] || auto(c)[0]];
       return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + (f ? photo(f, 120) : "") + '</span><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : onPage(c).length + " on your page" + (l.length > onPage(c).length ? " · " + (l.length - onPage(c).length) + " more on Shop all" : "") + " · " + (s && live(s).length ? "your choice" : "automatic")) + '</small></span>' + I.go + '</button>';
     }).join("") + '</div>');
@@ -766,9 +794,10 @@ button.bk{border:0;background:none;padding:0}
     return sheet("Hide " + c + "?", '<p class="warnbox">You removed every piece. Shoppers won\'t see ' + c + ' on your page. You can add pieces back any time.</p><div class="two-b"><button type="button" class="pbtn ol" data-act="keep">Keep editing</button><button type="button" class="pbtn red" data-act="hide">Hide ' + c + '</button></div>', true);
   }
   function renderPartner(hint) {
-    var P = $("#partner"), o = $("#pscroll"), y = o ? o.scrollTop : 0, l = $("#partner .lst"), ly = l ? l.scrollTop : 0, focusQ = document.activeElement && document.activeElement.id === "q";
+    var P = $("#partner"), o = $("#pscroll"), y = o ? o.scrollTop : 0, sh = $(".sheet"); st.shY = sh ? sh.scrollTop : 0; var l = $("#partner .lst"), ly = l ? l.scrollTop : 0, focusQ = document.activeElement && document.activeElement.id === "q";
     P.innerHTML = (st.mode === "arrange" ? arrange(hint) : coupons()) + (st.pgEdit ? detailsSheet() : st.mode === "ask" ? askSheet() : st.adding ? addSheet() : st.confirm ? confirmSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
     if ($("#pscroll")) $("#pscroll").scrollTop = y;
+    if (st.pgEdit && $(".sheet")) $(".sheet").scrollTop = st.shY || 0;
     if ($("#partner .lst")) $("#partner .lst").scrollTop = ly;
     if (focusQ && $("#q")) { var q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     $$("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === st.mode); });
@@ -809,7 +838,7 @@ button.bk{border:0;background:none;padding:0}
   function all(h) { renderPhone(); renderPartner(h); renderPanel(); }
 
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip]"); if (!t || t.disabled) return;
+    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip],[data-cat],[data-sub]"); if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.part) { open(d.part); return; }
     if (d.chip) { st.chip = d.chip; st.showN = 10; renderPartner(); return; }
@@ -817,8 +846,10 @@ button.bk{border:0;background:none;padding:0}
     if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; var n = st.draft.length; renderPartner(!n ? "" : ITEMS[d.rm].name + " removed. " + (n < FULL ? "Add at least " + FULL + " pieces so the grid looks full." : "Save to show shoppers.")); return; }
     if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
     if (d.act === "ask") { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; st.mode = "ask"; all(); }
-    if (d.act === "mk") { st.pgEdit = true; renderPartner(); return; }
-    if (d.act === "mkok") { var mk = !st.pg, tt = $("#pt").value.trim(), sb = $("#ps").value.trim(); st.pg = { title: tt || DEF.title, sub: sb || DEF.sub }; st.pgEdit = false; st.view = "page"; all(); $("#page").scrollTop = 0; snack(mk ? "Landing page created. Shoppers see it now." : "Details saved."); return; }
+    if (d.act === "mk") { var p0 = PG(); st.form = { title: p0.title, sub: p0.sub, sel: JSON.parse(JSON.stringify(st.pg && st.pg.sel || {})) }; st.pgEdit = true; renderPartner(); return; }
+    if (d.cat) { var F = st.form.sel; if (F[d.cat]) delete F[d.cat]; else F[d.cat] = Object.keys(subsOf(d.cat)); renderPartner(); return; }
+    if (d.sub) { var ab = d.sub.split("|"), L = st.form.sel[ab[0]], ix = L.indexOf(ab[1]); if (ix >= 0) L.splice(ix, 1); else L.push(ab[1]); if (!L.length) delete st.form.sel[ab[0]]; renderPartner(); return; }
+    if (d.act === "mkok") { var mk = !st.pg, tt = st.form.title.trim(), sb = st.form.sub.trim(); st.pg = { title: tt || DEF.title, sub: sb || DEF.sub, sel: st.form.sel }; st.pgEdit = false; st.view = "page"; all(); $("#page").scrollTop = 0; snack(mk ? "Landing page created. Shoppers see it now." : "Details saved."); return; }
     if (d.act === "shut") { if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
     if (d.act === "more") { var sy = $(".sheet .lst") ? $(".sheet .lst").scrollTop : 0; st.showN = (st.showN || 10) + 10; renderPartner(); if ($(".sheet .lst")) $(".sheet .lst").scrollTop = sy; return; }
@@ -829,7 +860,7 @@ button.bk{border:0;background:none;padding:0}
     if (d.act === "keep") { st.confirm = false; renderPartner(); }
     if (d.act === "hide") { st.confirm = false; save(true); }
   });
-  $("#partner").addEventListener("input", function (e) { if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
+  $("#partner").addEventListener("input", function (e) { if (e.target.id === "pt") st.form.title = e.target.value; if (e.target.id === "ps") st.form.sub = e.target.value; if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
   $("#page").addEventListener("click", function (e) {
     var b = e.target.closest("[data-sw]"); if (b) { st.sw = b.dataset.sw; renderPhone(); return; }
     var a = e.target.closest("[data-see]"); if (a) { st.view = "palette"; st.pchip = "All"; renderPhone(); return; }
