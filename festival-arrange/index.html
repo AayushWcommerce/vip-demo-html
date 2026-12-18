@@ -513,17 +513,27 @@ button.bk{border:0;background:none;padding:0}
   var st = { mode: "home", part: "yellow", sw: "yellow", saved: {}, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
   function there(id) { return !st.gone[id] && !ITEMS[id].later; }
   function live(l) { return l.filter(there); }
-  // A colour nobody touched: ready pieces with that colour tag from clothes, jewelry and Home Decor.
-  // First 16 = newest, max 2 per clothing sub-category (as today), the newest 2 jewelry and the newest 2 Home Decor; then the rest, newest first.
-  // Beauty, others, pre-order and bundles only when the creator adds them.
-  var AUTO_GRP = { Clothes: 1, Jewelry: 1, "Home Decor": 1 };
-  function auto(c) {
-    var per = {}, out = [], rest = [];
+  // A colour nobody touched. Clothes exactly as today: newest, max 2 per sub-category, max 8.
+  // Added on top (Aayush, 18 Dec): the newest 2 Home Decor, 2 jewelry, 2 beauty and 2 bundles (a bundle counts when any one piece has the colour).
+  // Others and pre-order only when the creator adds them. The page shows just these picks; every other piece of the colour is under "Shop the palette".
+  var EXTRA = { "Home Decor": 2, Jewelry: 2, Beauty: 2, Bundles: 2 };
+  function autoSplit(c) {
+    var per = {}, nCl = 0, top = [], rest = [];
     Object.keys(ITEMS).map(function (k) { return ITEMS[k]; })
-      .filter(function (x) { return there(x.id) && x.kind === "piece" && AUTO_GRP[x.grp] && inColour(x, c); })
+      .filter(function (x) { return there(x.id) && (x.kind === "bundle" || x.kind === "piece" && x.grp !== "Others") && inColour(x, c); })
       .sort(function (a, b) { return b.added - a.added; })
-      .forEach(function (x) { var k = x.grp === "Clothes" ? x.cat : x.grp; if (out.length < GRID && (per[k] || 0) < 2) { per[k] = (per[k] || 0) + 1; out.push(x.id); } else rest.push(x.id); });
-    return out.concat(rest);
+      .forEach(function (x) {
+        var g = x.kind === "bundle" ? "Bundles" : x.grp, ok;
+        if (g === "Clothes") { ok = nCl < 8 && (per[x.cat] || 0) < 2; if (ok) { nCl++; per[x.cat] = (per[x.cat] || 0) + 1; } }
+        else { ok = (per[g] || 0) < EXTRA[g]; if (ok) per[g] = (per[g] || 0) + 1; }
+        (ok ? top : rest).push(x.id);
+      });
+    return { top: top, rest: rest };
+  }
+  function auto(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
+  function onPage(c) {   // what the festival page itself shows for a colour
+    var s = st.saved[c];
+    return s && live(s).length ? live(s).slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
   }
   function shown(c) {
     var s = st.saved[c];
@@ -562,7 +572,7 @@ button.bk{border:0;background:none;padding:0}
   }
   // "Shop the palette" (See all): the same list as the grid, all of it, in the same order
   function seeAllBtn(c) {
-    if (shown(c).length <= GRID) return "";   // as today: only when the colour has more than the grid shows
+    if (shown(c).length <= onPage(c).length) return "";   // as today: only when the colour has more than the grid shows
     return '<button type="button" class="seeall" data-see="' + c + '">Shop ' + COLS[c][0].toLowerCase() + ' palette' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>';
   }
   function renderListing(P) {
@@ -585,7 +595,7 @@ button.bk{border:0;background:none;padding:0}
     if (cols.indexOf(st.sw) < 0) st.sw = cols[0];
     P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
       '<section class="hero"><div class="ln"></div><div class="dots"></div>' + KITES + '<div class="in"><div class="eb">THE SANKRANTI EDIT</div><h2 class="fest">New harvest, new handloom</h2><p>For Bhogi, Pongal and kite days. Handpicked by Satish.</p><div class="of"><b class="fest">10% off</b>till 16 Jan</div><div class="cd"><b>SANKRANTI10</b>Auto-applied at checkout</div></div></section>' +
-      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Wear the colours of Sankranti</h3><div class="sb">Harvest yellow, fresh green and kite-sky blue</div><div class="sws" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '"><i style="background:' + COLS[c][1] + '"></i>' + COLS[c][0] + '</button>'; }).join("") + '</div><div class="fgrid">' + shown(st.sw).slice(0, GRID).map(function (id) { return tile(id); }).join("") + '</div>' + seeAllBtn(st.sw) + '</section>' : "") +
+      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Wear the colours of Sankranti</h3><div class="sb">Harvest yellow, fresh green and kite-sky blue</div><div class="sws" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '"><i style="background:' + COLS[c][1] + '"></i>' + COLS[c][0] + '</button>'; }).join("") + '</div><div class="fgrid">' + onPage(st.sw).map(function (id) { return tile(id); }).join("") + '</div>' + seeAllBtn(st.sw) + '</section>' : "") +
       '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit for Sankranti.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 10% festive<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
       '<section class="sec"><h3 class="fest">Satish’s picks for Sankranti</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
       '<section class="clos"><div class="dots"></div><h3 class="fest">Ring in Sankranti in handloom</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
@@ -641,8 +651,8 @@ button.bk{border:0;background:none;padding:0}
     return head("Arrange " + COLS[c][0], 'data-act="cancel"') + '</div>' +
       '<div class="qs" role="group" aria-label="Quick sorts">' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
       '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></p>' +
-      '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { return card(id, i) + (i === GRID - 1 && st.draft.length > GRID ? '<div class="cut"><b>↑ First ' + GRID + ': on the festival page</b><span>↓ The rest: only on “Shop ' + COLS[c][0].toLowerCase() + ' palette”</span></div>' : ""); }).join("") +
-      '<button type="button" class="addc" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (!left ? "Nothing left to add" : n + (n === 1 ? " piece" : " pieces") + (n > GRID ? " · first " + GRID + " on the page" : " · all on the page")) + '</small></button></div></div>' +
+      '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { var cut = same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID; return card(id, i) + (i === cut - 1 && st.draft.length > cut ? '<div class="cut"><b>↑ First ' + cut + ': on the festival page</b><span>↓ The rest: only on “Shop ' + COLS[c][0].toLowerCase() + ' palette”</span></div>' : ""); }).join("") +
+      '<button type="button" class="addc" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (!left ? "Nothing left to add" : n + (n === 1 ? " piece" : " pieces") + (function () { var cut = same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID; return n > cut ? " · first " + cut + " on the page" : " · all on the page"; })()) + '</small></button></div></div>' +
       '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
   }
   // Everything the creator could add to this colour, by the "pieces without a colour" option
