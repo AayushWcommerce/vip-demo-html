@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Custom Landing Page Prototype</title>
+<style>
+@font-face{font-family:"Geomanist";src:url("../password-login/Geomanist-Light.woff2") format("woff2");font-weight:300}
+@font-face{font-family:"Geomanist";src:url("../password-login/Geomanist-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Geomanist";src:url("../password-login/Geomanist-Medium.woff2") format("woff2");font-weight:500}
+
+/* Layout: same as the other demos in vip-demo-repo: phone (shopper), tester panel, partner app, side by side.
+   The phone copies the live category page (thecraftsarchive.com). The partner column copies the real
+   Products page (/product/review-products), read from dev-partner. Anything new for this feature carries a blue NEW tag. */
+:root{
+  --stage:#ECEFF2; --card:#FFFFFF; --text:#1F212E; --muted:#707078; --line:#D5DDE2; --accent:#4862EE; --accent-tint:#F4F5FF;
+  --font:Geomanist,Manrope,system-ui,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --stage:#14161F; --card:#1E2130; --text:#E9EAF0; --muted:#A0A3B1; --line:#343850; --accent:#8A9BFF; --accent-tint:#262B45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --stage:#14161F; --card:#1E2130; --text:#E9EAF0; --muted:#A0A3B1; --line:#343850; --accent:#8A9BFF; --accent-tint:#262B45; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--stage);color:var(--text);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+img{display:block;font-size:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.intro{max-width:1143px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.intro h1{font-size:18px;font-weight:500;margin:0}
+.intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.intro b{color:var(--accent);font-weight:500}
+.stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center}
+@media (min-width:1000px){
+  .stage{display:grid;grid-template-columns:375px minmax(260px,320px) 375px;gap:16px;justify-content:center}
+  .stage .panel,.stage .col3{width:auto}
+  body.hidepanel .stage{grid-template-columns:375px 375px}
+}
+body.hidepanel .panel{display:none}
+
+/* NEW marker: only on parts this feature adds */
+.newtag{position:absolute;z-index:6;background:#4862EE;color:#fff;font:500 9px/1 Geomanist,system-ui,sans-serif;letter-spacing:.06em;padding:3px 6px 2px;border-radius:4px;pointer-events:none}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px #4862EE}100%{box-shadow:0 0 0 3px rgba(72,98,238,0)}}
+
+/* ── shopper phone ── */
+.device{display:flex;flex-direction:column;gap:8px;width:375px;max-width:100%}
+.switch{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:3px}
+.switch button{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.swlabel{flex:1;min-width:0;text-align:center;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swlabel span{color:var(--muted);margin-right:6px}
+.swlabel b{font-weight:500}
+.phone{position:relative;width:375px;max-width:100%;height:min(812px,calc(100vh - 110px));min-height:560px;background:#fff;overflow:hidden;border-radius:28px;box-shadow:0 10px 40px rgba(31,33,46,.18);color:#1F212E;font-weight:300}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:52px;background:#fff}
+.page::-webkit-scrollbar{display:none}
+.viewtag{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:7;box-shadow:0 2px 10px rgba(31,33,46,.15);font-size:9.5px;font-weight:500;letter-spacing:.05em;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap}
+.viewtag.old{background:#FFF1EC;color:#C73F21;border:1px solid rgba(199,63,33,.3)}
+.viewtag.new{background:#F4F5FF;color:#4862EE;border:1px solid rgba(72,98,238,.3)}
+.l-hd{display:flex;align-items:center;gap:11px;height:63px;padding:13px 15px;background:rgba(255,255,255,.97)}
+.l-hd .lg{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:#1B1E33}
+.l-hd .tt{flex:1;font-size:15px;font-weight:500;color:#1F212E}
+.l-hd .bg{width:22px;height:22px;flex:none}
+.c-ic{width:36px;height:36px;border-radius:10px;background:#F5F5F5;display:grid;place-items:center;flex:none;color:#1F212E}
+.l-trust{display:flex;justify-content:space-around;height:31px;align-items:center;background:#000;color:#fff;font-size:10px;font-weight:500}
+.l-wrap{padding:16px 16px 0}
+.l-search{display:flex;align-items:center;gap:6px;height:41px;border:.67px solid #E8EAF0;border-radius:14px;padding:0 10px;font-size:15px;color:#707078}
+.l-chips{display:flex;gap:12px;overflow:hidden;margin-top:12px}
+.l-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:37px;padding:0 14px;border-radius:999px;border:.67px solid #E8EAF0;background:#fff;color:#2C2C2C;font-size:12px;font-weight:500;white-space:nowrap}
+.l-count{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:16px;color:#545454}
+.l-count b{font-weight:400;color:#111827}
+.l-count select{border:0;background:#fff;color:#545454;font-size:16px;font-weight:300;height:36px;cursor:pointer}
+.l-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 11px;padding:8px 16px}
+.pc{position:relative;border:.67px solid #E8EAF0;border-radius:12px;background:#fff;overflow:hidden;color:#1F212E}
+.pc .im{position:relative;height:219px;background:#F5F5F5;overflow:hidden}
+.pc .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pc .hrt{position:absolute;top:7px;right:7px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.pc .bd{padding:8px 10px 10px}
+.pc .o{font-size:9px;font-weight:500;color:#C73F21;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .tg{display:inline-block;margin-top:4px;font-size:8.5px;font-weight:500;color:#545454;background:#F5F5F5;border:.67px solid #E8EAF0;border-radius:999px;padding:2px 7px}
+.pc .n{margin-top:4px;font-size:11.5px;font-weight:400;line-height:15px;height:30px;overflow:hidden}
+.pc .p{margin-top:4px;font-size:12.5px;font-weight:500;line-height:16px}
+.pc .p s{font-size:10.5px;font-weight:400;color:#707078;margin-right:4px}
+.pc .cod{margin-top:5px;font-size:9px;font-weight:500;color:#1E863B}
+.pc.fresh{box-shadow:0 0 0 2px #4862EE}
+.c-more{display:block;margin:6px 16px 18px;width:calc(100% - 32px);min-height:44px;border-radius:12px;border:1px solid #E8EAF0;background:#fff;color:#4862EE;font-size:12.5px;font-weight:500}
+
+/* ── tester panel ── */
+.panel{width:320px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.pcard{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.note{font-size:12px;color:var(--muted)}
+.note b{font-weight:500;color:var(--text)}
+.pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pos button{text-align:left;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;line-height:1.35}
+.pos button span{display:block;font-size:12px;color:var(--muted)}
+.pos button.on{border-color:var(--accent);background:var(--accent-tint);color:var(--accent)}
+.pos button.on span{color:var(--accent)}
+.pos button:disabled{opacity:.5;cursor:not-allowed}
+.pcard ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.linkbox{display:flex;gap:6px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11.5px;background:var(--stage);color:var(--text)}
+.linkbox button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:0 10px;font-size:12px}
+
+/* ── partner app ── */
+.col3{width:375px;max-width:100%;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tabs{display:flex;gap:4px;padding:3px;background:var(--card);border-radius:12px}
+.tabs button{flex:1;min-width:0;border:0;border-radius:9px;padding:7px 2px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--accent-tint);color:var(--accent)}
+.partner{position:relative;display:flex;flex-direction:column;height:min(812px,calc(100vh - 110px));min-height:560px;background:#F9FAFB;border-radius:28px;overflow:hidden;color:#192438;font-weight:300;font-size:14px;box-shadow:0 10px 40px rgba(31,33,46,.18)}
+.th{flex:none;position:relative;display:flex;align-items:center;padding:14px 16px 12px 12px}
+.th .bk{width:40px;height:40px;display:grid;place-items:center;color:#21314A;flex:none}
+.th h2{flex:1;margin:0;font-size:24px;font-weight:400;color:#21314A}
+.abtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #4862EE;border-radius:8px;background:#fff;color:#4862EE;font-size:14px;font-weight:400}
+button.bk{border:0;background:none;padding:0}
+/* Products > My Store Products (ReviewProduct.jsx, FilterTileRow.jsx, CartCard.jsx), read from dev-partner at 375px, 16 Dec */
+.ph1{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 8px 6px 16px}
+.ph1 h2{margin:0;font-size:24px;font-weight:500;color:#192438}
+.ph1 span{width:40px;height:40px;border:2px solid #D1D5DB;border-radius:12px;display:grid;place-items:center;color:#192438}
+.ptabs{flex:none;display:flex;margin:6px 4px 0}
+.ptabs div{flex:1;padding:8px 2px 12px;text-align:center;font-size:14px;color:#859BAB;white-space:nowrap}
+.ptabs div.on{color:#192438;font-weight:400;border-bottom:2px solid #4862EE}
+.ptabs i{font-style:normal;background:#ECEFF2;color:#21314A;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:400;margin-left:4px}
+.ftr{margin:8px 8px 0;padding-bottom:14px;border-bottom:1px solid #1F212E}
+.ftr .row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:8px 8px 12px 2px}
+.ftr .row::-webkit-scrollbar{display:none}
+.tile{position:relative;flex:none;width:84px;height:96px;border-radius:14px;border:0;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;color:#1F212E}
+.tile .ct{position:absolute;top:6px;right:6px;font-size:10px;font-weight:500;padding:1px 6px;border-radius:999px;min-width:18px;text-align:center;background:rgba(255,255,255,.9);color:#1F212E}
+.tile svg{width:34px;height:34px;margin-top:2px}
+.tile .lb{margin-top:auto;font-size:11px;font-weight:500;line-height:1.15}
+.tile[aria-pressed=true]{background:#4862EE!important;color:#fff;box-shadow:0 8px 22px rgba(72,98,238,.30)}
+.tile[aria-pressed=true] .ct{background:rgba(255,255,255,.2);color:#fff}
+.tile.go{outline:2px dashed #4862EE;outline-offset:2px}
+/* new: the way in to Arrange, a small button on the existing row */
+.arow{position:relative;margin-left:auto;margin-right:14px}
+.arow button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:1px solid #4862EE;border-radius:999px;background:#F1F3FE;color:#4862EE;font-size:12px;font-weight:500}
+.arow button::after{content:"";position:absolute;inset:-6px 0}   /* 44px tall touch area */
+.arow svg{width:14px;height:14px}
+.selrow{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 8px 16px;font-size:14px;font-weight:400;color:#668091}
+.selrow i{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;border-radius:50%;background:#D5DDE2;font-style:normal;font-size:12px}
+.selrow .sa{display:flex;align-items:center;gap:8px;font-size:12px}
+.cbx{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid #D4D4D8;background:#fff}
+.cc{margin:0 12px 8px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 6px rgba(25,36,56,.14)}
+.cc .top{display:flex;gap:8px;padding-bottom:10px;border-bottom:1px solid #E4E4E7}
+.cc .top img{width:53px;height:53px;flex:none;object-fit:cover;object-position:top;background:#F5F5F5}
+.cc .t{flex:1;min-width:0;font-size:12px;line-height:18px;color:#668091}
+.cc .nm{font-size:14px;font-weight:400;line-height:20px;color:#192438}
+.cc .br{color:#192438;font-weight:400}
+.cc .chip{margin-left:4px;font-size:9px;background:#ECEFF2;color:#21314A;border-radius:6px;padding:4px 6px}
+.cc .pr{display:grid;grid-template-columns:repeat(4,1fr);padding-top:8px;text-align:center}
+.cc .pr small{display:block;font-size:10px;color:#668091}
+.cc .pr b{font-size:12px;font-weight:400;color:#192438}
+.rmv{flex:none;padding:12px;background:#fff}
+.rmv div{height:40px;border-radius:8px;background:#F98BB0;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:400}
+.bnav{flex:none;display:flex;justify-content:space-between;background:#fff;padding:4px 14px 12px}
+.bnav div{width:60px;text-align:center;font-size:12px;color:#668091}
+.bnav span{display:grid;place-items:center;height:28px;margin-bottom:4px;border-radius:999px;color:#8095A8}
+.bnav .on{color:#192438;font-weight:400}
+.bnav .on span{background:#F0F3FE;color:#4862EE}
+.bnav svg{width:22px;height:22px}
+/* new: a tile can hold two shop categories (Sarees), so Arrange asks which one */
+.scrim{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.4)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:25px 25px 0 0;padding:16px 16px 20px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sheet h3{flex:1;margin:0;font-size:18px;font-weight:500;color:#192438}
+.sheet .bar{width:16.6%;height:6px;margin:0 auto 12px;border-radius:999px;background:#D4D4D8}
+.sheet .ch{width:20px;height:20px;flex:none}
+.sheet .op{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 12px;border:1px solid #E8EAF0;border-radius:12px;background:#fff;color:#192438;text-align:left}
+.sheet .op:hover{border-color:#4862EE}
+.sheet .op img{width:48px;height:56px;flex:none;border-radius:8px;object-fit:cover;object-position:top;background:#F5F5F5}
+.sheet .op span{flex:1;min-width:0}
+.sheet .op b{display:block;font-size:15px;font-weight:500}
+.sheet .op small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#545A70}
+/* new: quick sorts + status line */
+.qs{flex:none;position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 8px}
+.qs .l-chip{height:auto;padding:6px 12px;border:1px solid #E5E7EB;font-weight:300;line-height:16px;color:#192438}
+.qs .l-chip[aria-pressed=true]{background:#192438;border-color:#192438;color:#fff}
+.hint{flex:none;margin:0;padding:0 16px 8px;font-size:12.5px;font-weight:400;line-height:1.4;color:#545A70}
+.pscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 16px 20px;scrollbar-width:none;overscroll-behavior:contain}
+.pscroll::-webkit-scrollbar{display:none}
+/* Company product card: partner-ui ContentBuyCatalog.jsx, which copies the storefront grid card */
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.card{position:relative;background:#fff;border:1px solid #E8EAF0;border-radius:12px;overflow:hidden;color:#1F212E;box-shadow:0 4px 18px rgba(31,33,46,.08);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card .im{aspect-ratio:3/4;overflow:hidden;background:#F5F5F5}
+.card .im img{width:100%;height:100%;object-fit:cover;object-position:top;pointer-events:none}
+.card .bd{padding:8px 10px 10px}
+.card .n{height:30px;margin-bottom:4px;overflow:hidden;font-size:11.5px;font-weight:400;line-height:1.3}
+.card .p{font-size:12.5px;font-weight:500}
+.card .p s{margin-right:4px;font-size:10.5px;font-weight:400;color:#707078}
+/* new: place number + drag handle */
+.arr .card{cursor:grab}
+/* same slots as the company card: label top left, round action button top right, both 7px in */
+.num{position:absolute;top:7px;left:7px;min-width:24px;height:24px;padding:1px 7px 0;border-radius:999px;background:#1F212E;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.grip{position:absolute;top:7px;right:7px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#2C2C2C;box-shadow:0 1px 5px rgba(31,33,46,.2);display:grid;place-items:center;touch-action:none;cursor:grab}
+.grip::after{content:"";position:absolute;inset:-7px}   /* 44px touch area */
+.grip svg{width:16px;height:16px}
+.card.from{opacity:.35}
+.card.over{outline:3px solid #4862EE;outline-offset:-3px}
+.card.over::after{content:"Swap";position:absolute;left:50%;top:38%;transform:translateX(-50%);background:#4862EE;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;font-family:var(--font);color:#192438;font-weight:300;transform:rotate(-2deg) scale(1.03);box-shadow:0 14px 34px rgba(25,36,56,.35)}
+.pbar{flex:none;position:relative;display:flex;gap:10px;background:#fff;padding:12px 16px;box-shadow:0 -4px 12px rgba(25,36,56,.06)}
+.pbtn{flex:1;height:44px;border:0;border-radius:8px;background:#4862EE;color:#fff;font-size:14px;font-weight:400}
+.pbtn.ol{flex:0 0 108px;background:#fff;color:#4862EE;border:1px solid #4862EE}
+.pbtn:disabled{background:#D5DDE2;color:#192438;cursor:not-allowed}
+/* partner-ui openToast (UseNotification.jsx), an antd message: white box, top centre, 5 seconds */
+.snack{position:absolute;top:8px;left:12px;right:12px;z-index:12;display:flex;justify-content:center;opacity:0;transform:translateY(-100%);transition:.2s;pointer-events:none}
+.snack.on{opacity:1;transform:none}
+.snack div{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:8px;background:#fff;color:rgba(0,0,0,.88);font-size:14px;font-weight:400;line-height:22px;box-shadow:0 6px 16px 0 rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12),0 9px 28px 8px rgba(0,0,0,.05)}
+.snack svg{width:16px;height:16px;flex:none;margin-top:3px;color:#52C41A}
+.snack.bad svg{color:#FF4D4F}
+.empty{text-align:center;color:#545A70;padding:60px 20px}
+/* ───────── festival page demo: everything above is copied from arrange-pieces/ ───────── */
+@font-face{font-family:"Marcellus";src:url("Marcellus-latin.woff2") format("woff2");font-weight:400}
+.fest{font-family:Marcellus,Georgia,serif;font-weight:400}
+.hint{display:flex;gap:10px;align-items:flex-start}
+.hint span:first-child{flex:1}
+/* shopper: the live festival page (FestivalPage.jsx, OfferProductTile.jsx) */
+.page{color:#1A1A1A;font-weight:400}
+.f-hd{display:flex;align-items:center;gap:12px;height:64px;padding:0 16px;background:#fff;border-bottom:1px solid #EFEAE4}
+.f-hd .bg{width:24px;height:24px;flex:none}
+.f-hd img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.f-hd div{flex:1;min-width:0}
+.f-hd b{display:block;font-size:18px;font-weight:500;line-height:1.25}
+.f-hd small{font-size:12px;color:#5C5C5C}
+.hero{position:relative;overflow:hidden;background:#0E3B57;color:#fff;padding:0 16px 36px}
+.hero .ln{height:2px;margin:0 -16px;background:#F6A623;opacity:.6}
+.dots{height:22px;margin:0 -16px;opacity:.9;background-image:radial-gradient(circle at 14px 8px,#F6A623 3.5px,transparent 4.5px);background-size:28px 22px}
+.hero .art{position:absolute;right:-40px;top:18px;width:180px;opacity:.38}
+.hero .in{position:relative;display:flex;flex-direction:column;gap:14px;padding-top:24px}
+.hero .eb{font-size:12px;letter-spacing:2.4px;font-weight:500;color:#F6A623}
+.hero h2{margin:0;font-size:38px;line-height:1.08;letter-spacing:-.3px}
+.hero p{margin:0;font-size:16px;line-height:1.5;color:#E8DFD8}
+.hero .of{display:flex;align-items:baseline;gap:12px;font-size:14px;color:#E8DFD8}
+.hero .of b{font-size:52px;line-height:1;color:#F6A623}
+.hero .cd{display:flex;align-items:center;gap:10px;font-size:13px;color:#E8DFD8}
+.hero .cd b{padding:9px 14px;border:1.5px dashed #F6A623;border-radius:10px;color:#fff;font-size:17px;font-weight:500;letter-spacing:2px}
+.sec{position:relative;padding:40px 16px 0}
+.sec.soft{margin-top:48px;padding:40px 16px;background:#F0F5F8}
+.sec h3{margin:0;font-size:30px;line-height:1.15}
+.sec .sb{margin-top:6px;font-size:14px;color:#5C5C5C;line-height:1.5}
+.sec .newtag{top:22px;left:16px}
+.sws{display:flex;gap:10px;overflow-x:auto;padding:18px 0 4px;scrollbar-width:none}
+.sws button{flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border:1.5px solid #E2DDD6;border-radius:24px;background:#fff;color:#1A1A1A;font-size:14px;font-weight:500}
+.sws button[aria-selected=true]{border-color:#1A1A1A;background:#F7F4F0}
+.sws i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 12px;margin-top:18px}
+.ft{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ft .im{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#F7F4F0}
+.ft .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ft.mid .im img{object-position:center}
+.ft .ct{font-size:11px;letter-spacing:1px;font-weight:500;color:#6E6E6E;text-transform:uppercase}
+.ft .nm{margin-top:-4px;font-size:14px;line-height:1.35}
+.ft .pr{font-size:16px;font-weight:500}
+.ft .pr s{margin-left:6px;font-size:12px;font-weight:400;color:#6E6E6E}
+.frow{display:flex;gap:12px;overflow-x:auto;margin:18px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.frow .ft{flex:0 0 160px}
+.frow .im{aspect-ratio:4/5}
+.frow .nth{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0E3B57;color:#F6A623;font-size:12px;font-weight:700}
+.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;padding:10px;background:#fff;border:1px solid #ECE6DE;border-radius:18px}
+.look div{min-width:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look .big{grid-column:span 2;grid-row:span 2;font-size:13px}
+.look img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin-bottom:4px;background:#F7F4F0}
+.look .tot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:#F0F5F8;font-size:12px;color:#5C5C5C}
+.look .tot b{display:block;font-size:18px;font-weight:500;color:#1A1A1A}
+.look .tot span:last-child{background:#D9411E;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:500}
+.clos{margin-top:56px;padding:0 16px 48px;background:#0E3B57;color:#fff;text-align:center}
+.clos h3{margin:36px 0 14px;font-size:40px;line-height:1.1}
+.clos p{margin:0 0 24px;font-size:16px;line-height:1.5;color:#E8DFD8}
+.clos div:last-child{height:56px;border-radius:14px;display:grid;place-items:center;background:#F6A623;color:#0E3B57;font-size:17px;font-weight:500}
+.changed{box-shadow:0 0 0 3px #4862EE;border-radius:16px;transition:box-shadow .5s}
+/* partner: coupons page (Pages/Products/Coupons) */
+.cw{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:16px;scrollbar-width:none;font-weight:400}
+.cbox{flex:none;background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;font-size:14px;color:#1F2937}
+.cbox .r{display:flex;align-items:center;gap:8px}
+.cbox .up{font-size:12px;font-weight:500;letter-spacing:.025em;text-transform:uppercase;color:#6B7280}
+.cbox .lk{margin-left:auto;font-size:12px;font-weight:500;color:#4862EE}
+.cbox .code{font:800 14px ui-monospace,Consolas,monospace;letter-spacing:.025em;color:#111827}
+.cbox .off{background:#F97316;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:500}
+.cbox .stt{margin-left:auto;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:500;text-transform:uppercase;background:#DCFCE7;color:#15803D}
+.cbox .sm{margin-top:4px;font-size:12px;color:#4B5563}
+.sw{width:40px;height:24px;border-radius:999px;background:#4862EE;position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.cbox .ln{margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6}
+.cbox .two{display:flex;gap:8px;margin-top:8px}
+.cbox .two span{flex:1;padding:8px 0;border:1px solid #D1D5DB;border-radius:8px;text-align:center;font-size:12px;font-weight:500;color:#1F2937}
+.cbox .two span:first-child{border-color:#C7D2FE;background:#EEF2FF;color:#4862EE}
+.waya{position:relative;margin-top:8px}
+.waya button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;border:1px solid #4862EE;border-radius:8px;background:#F1F3FE;color:#4862EE;font-size:12px;font-weight:500}
+.waya svg{width:14px;height:14px}
+.mk{flex:none;background:#4862EE;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500}
+/* partner: remove + add on the arrange card */
+.rmx{position:absolute;right:7px;top:calc(100% - 100px);width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#DC3F3F;box-shadow:0 1px 5px rgba(31,33,46,.2);display:grid;place-items:center}
+.rmx::after{content:"";position:absolute;inset:-7px}
+.rmx svg,.addc svg{width:16px;height:16px}
+.card.mid .im img{object-position:center}
+.addc{min-height:240px;border:1.5px dashed #4862EE;border-radius:12px;background:#F1F3FE;color:#4862EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500}
+.addc small{font-size:12px;font-weight:400;color:#545A70}
+.addc:disabled{border-color:#D5DDE2;background:#F9FAFB;color:#668091;cursor:not-allowed}
+.lnk{flex:none;border:0;background:none;padding:0;color:#4862EE;font-size:12.5px;font-weight:500}
+.lnk:disabled{color:#668091;cursor:default}
+.sheet .lst{max-height:420px;overflow-y:auto;scrollbar-width:none}
+.sheet .op[aria-pressed=true]{border-color:#4862EE;background:#F1F3FE}
+.sheet .op[aria-pressed=true] .cbx{border-color:#4862EE;background:#4862EE}
+.sheet .op .cbx{flex:none}
+.sheet .op:disabled{opacity:.45;cursor:not-allowed}
+.sheet .pbtn{width:100%;margin-top:14px}
+.sheet .op .sdot{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pos .wide{grid-column:1/-1}
+@media (max-width:430px){.stage{gap:18px}.device,.col3,.panel{width:100%}}
+/* v2: all categories, pre-order, bundles, picker */
+.pre{position:absolute;left:0;top:0;z-index:2;white-space:nowrap;border-radius:0 0 8px 0;background:#FF512A;padding:3px 5px 2px;font-size:8px;font-weight:500;line-height:1;color:#fff}
+.ft .im .pre{font-size:9px;padding:4px 7px 3px}
+.coll{position:absolute;inset:0;display:grid;grid-template-columns:62% 1fr;gap:2px;background:#fff}
+.coll.n2{grid-template-columns:58% 1fr}
+.coll div{position:relative;overflow:hidden;background:#F7F4F0}
+.coll div:first-child{grid-row:span 2}
+.coll.n2 div:first-child{grid-row:auto}
+.coll img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.coll .mid img,.im .mid{object-position:center}
+.ft .bn{font-size:11px;letter-spacing:1px;font-weight:500;color:#C73F21}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:#545A70}
+.ph svg{width:42%;height:42%}
+.ph small{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:#6E6E6E}
+.ft .nt{font-size:11px;color:#6E6E6E;margin-top:-4px}
+.card .bd .k{display:block;font-size:10px;font-weight:500;color:#C73F21;letter-spacing:.3px}
+.card .bd .k.g{color:#668091}
+.srch{display:flex;align-items:center;gap:8px;height:44px;margin:4px 0 0;padding:0 12px;border:1px solid #E8EAF0;border-radius:12px;color:#668091}
+.srch svg{width:18px;height:18px;flex:none}
+.srch input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;color:#192438;background:none}
+.pchips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.pchips .l-chip{height:32px;padding:0 12px;font-weight:400}
+.pchips .l-chip[aria-pressed=true]{background:#192438;border-color:#192438;color:#fff}
+.sect{margin:14px 0 -2px;font-size:12px;font-weight:500;color:#545A70;letter-spacing:.2px}
+.sect small{display:block;font-weight:300;color:#668091}
+.sheet .op .thumb{position:relative;width:48px;height:56px;flex:none;border-radius:8px;overflow:hidden;background:#F5F5F5}
+.sheet .op .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.sheet .op .thumb .coll img{position:absolute}
+.sheet .op .thumb .ph svg{width:55%;height:55%}
+.sheet .empty{margin-top:14px;font-size:13px;color:#668091}
+.warnbox{margin:4px 0 0;padding:12px;border-radius:12px;background:#FFF5E6;color:#7A4B00;font-size:14px;line-height:1.45}
+.two-b{display:flex;gap:10px;margin-top:14px}
+.two-b .pbtn{flex:1;margin:0}
+.pbtn.red{background:#DC3F3F}
+.hint.soft{color:#7A4B00}
+.sheet .op .thumb .ph small{display:none}
+.seeall{align-self:center;display:flex;align-items:center;gap:8px;height:48px;margin:22px auto 0;padding:0 24px;border:1.5px solid #1A1A1A;border-radius:12px;background:#fff;color:#1A1A1A;font-size:15px;font-weight:500}
+.cl-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;height:64px;padding:0 16px;background:#fff;border-bottom:1px solid #EFEAE4}
+.cl-hd button{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#1A1A1A}
+.cl-hd div{display:flex;flex-direction:column;gap:2px;min-width:0}.cl-hd b{font-size:16px;font-weight:500}.cl-hd small{font-size:12px;color:#5C5C5C}
+.cl-in{display:flex;flex-direction:column;gap:16px;padding:22px 16px 48px}
+.cl-tt{display:flex;align-items:center;gap:14px}.cl-tt i{flex:none;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.cl-tt h1{margin:0;font-weight:400;font-size:30px;line-height:1.1}.cl-tt .sm{margin-top:4px;font-size:13px;color:#5C5C5C}
+.cl-ch{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cl-ch button{flex:none;height:38px;padding:0 16px;border:1px solid #DDD5CC;border-radius:19px;background:#fff;color:#1A1A1A;font-size:13px;font-weight:500;white-space:nowrap}
+.cl-ch button[aria-selected=true]{border-color:#1A1A1A;background:#1A1A1A;color:#fff}
+.cl-note{font-size:12px;color:#5C5C5C;background:#F7F4F0;border-radius:10px;padding:8px 12px}
+.cl-in .fgrid{margin-top:6px}
+.cut{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#EEF0FF;color:#3B45B5;font-size:12px;line-height:1.4}.cut b{font-weight:600}.cut span{color:#545A70}
+.sheet .op.in{opacity:1;cursor:default;background:#F7F8FA}.sheet .op.in .cbx{border-color:#9AA3B5;background:#9AA3B5}.sheet .op.in small{color:#16A34A;font-weight:500}
+.sheet:has(.srch){display:flex;flex-direction:column;max-height:calc(100% - 16px)}
+.sheet:has(.srch) .lst{flex:1 1 auto;min-height:0;max-height:none}
+.sheet:has(.srch) .srch{flex:none;margin-top:10px}.sheet:has(.srch) .pchips{flex:none;margin-top:2px}
+.sheet .more{margin:4px 0 0;text-align:center;font-size:12px;color:#668091}
+.addrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 10px;font-size:12px;color:#545A70}
+.addrow b{color:#192438;font-weight:600}
+.addtop{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1.5px solid #4862EE;border-radius:10px;background:#F1F3FE;color:#4862EE;font-size:13px;font-weight:500}
+.addtop svg{width:16px;height:16px}.addtop:disabled{border-color:#D5DDE2;background:#F9FAFB;color:#668091}
+.arr .card.pal .im,.arr .card.pal .bd{opacity:.5}
+.paltag{position:absolute;z-index:2;left:50%;top:44%;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 10px;border-radius:999px;background:#192438;color:#fff;font-size:11px;font-weight:500}
+.th .mode{margin-left:auto;flex:none;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.th .mode.auto{background:#EEF1F4;color:#545A70}.th .mode.own{background:#E7F6EC;color:#15803D}
+.lead{margin:0;padding:2px 16px 8px;font-size:13px;line-height:1.45;color:#545A70}.lead b{color:#192438;font-weight:600}
+.stat{display:flex;gap:8px;padding:0 16px 10px}
+.stat>div{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.3}
+.stat b{font-size:18px;font-weight:600}
+.stat .pg{background:#EEF0FF;color:#3B45B5}.stat .pl{background:#F3F4F6;color:#545A70}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 8px}
+.tools .lnk{font-size:13px}
+.qs.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;padding-top:0}
+.qs.one .lb{flex:none;font-size:12px;color:#668091}.qs.one .l-chip{flex:none;white-space:nowrap}
+.hint{padding-top:2px}
+.sheet .more.mbtn{display:block;width:100%;margin:8px 0 4px;padding:10px;border:1px solid #D5DDE2;border-radius:10px;background:#fff;color:#4862EE;font-size:13px;font-weight:500}.sheet .more.mbtn small{color:#668091;font-weight:400}
+.sws.cats button{padding:0 14px}
+.nolp{margin:40px 20px;padding:24px 18px;border:1.5px dashed #D5DDE2;border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:6px;color:#545A70;font-size:13px}.nolp b{color:#192438;font-size:15px;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#545A70}.fld input{height:42px;border:1px solid #D5DDE2;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:#192438}.fld input:focus{outline:2px solid #4862EE;border-color:#4862EE}
+.fld.ro b{font-size:14px;font-weight:500;color:#192438}
+.sheet:has(.fld){display:flex;flex-direction:column;gap:12px}
+.waya.two-a{display:flex;gap:8px}.waya.two-a button{flex:1}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Custom landing page for an offer</h1>
+  <p>From any coupon, the creator makes a landing page (yourstore/winter15) with the same sections as the festival pages, but by category instead of colour. Each category fills itself with their newest pieces; they can arrange any of them. The 9 festival pages stay as they are. Phone = the shopper's page. Partner column = today's Coupons page. Only the parts tagged <b>NEW</b> are new. Pieces, prices, coupon and text are <b>samples</b>.</p>
+</div>
+
+<div class="stage">
+  <div class="device">
+    <div class="switch"><div class="swlabel" style="padding:6px 0"><span>Shopper</span><b>yourstore/winter15</b></div></div>
+    <div class="phone" id="phone"><div class="page" id="page"></div><span class="viewtag" id="viewtag"></span></div>
+  </div>
+
+  <div class="panel">
+    <div class="pcard">
+      <div class="eyebrow">Try it</div>
+      <ol>
+        <li>On the WINTER15 coupon, tap <b style="font-weight:500">Create landing page</b>. Keep or change the title, then create.</li><li>Tap <b style="font-weight:500">Arrange pieces</b>, then a category.</li>
+        <li>Tap × to remove a piece. Drag one onto another to swap.</li>
+        <li>Tap <b style="font-weight:500">Add pieces</b>: filter by type or search, select, add.</li>
+        <li>Tap <b style="font-weight:500">Save</b> and tap that category on the shopper's phone.</li>
+      </ol>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">Later on</div>
+      <div class="pos">
+        <button type="button" id="sell">A piece sells out<span>It leaves the page</span></button>
+        <button type="button" id="selloutall">Creator's bundles sell out<span>Back to automatic</span></button>
+        <button type="button" id="newpiece">Creator adds a new kurti set<span>Where does it go?</span></button>
+        <button type="button" id="fail" aria-pressed="false">Save fails<span>Changes stay on screen</span></button>
+        <button type="button" id="fresh" class="wide">Start again<span>No page yet</span></button>
+      </div>
+      <span class="note" id="evnote" aria-live="polite"></span>
+    </div>
+    <div class="pcard">
+      <div class="eyebrow">Link to this view</div>
+      <div class="linkbox"><input id="link" readonly aria-label="Link to this view"><button type="button" id="copy">Copy</button></div>
+      <span class="note">Add <b>&amp;hidepanel</b> for testers.</span>
+    </div>
+  </div>
+
+  <div class="col3">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Partner app screen">
+      <button type="button" role="tab" data-mode="home">1 · Coupon</button>
+      <button type="button" role="tab" data-mode="ask">2 · Category</button>
+      <button type="button" role="tab" data-mode="arrange">3 · Arrange</button>
+    </div>
+    <section class="partner" id="partner" aria-label="Partner app"></section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function money(n) { return "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  var IK = "https://ik.imagekit.io/3quk5czhx/";
+  function src(p, w) { return /^f_/.test(p) ? p : /^https:/.test(p) ? p + "?w=" + w + "&q=70&auto=format&fit=crop" : IK + "temp/" + p + "?tr=w-" + w; }   // https = Unsplash stock photo (beauty, others: none in our stores)
+  var LOGO = IK + "store/0b571484-fe75-423f-8070-90bc4de4cb4c_TheCraftsArchive_profile_stacked_1080.png?tr=w-96";
+  var ICON = {
+    Beauty: '<rect x="9" y="3" width="6" height="6" rx="1"/><path d="M9 9l-1 12h8l-1-12"/><path d="M11 13h2"/>',
+    Others: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16"/>',
+    Clothes: '<path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3c-1 2-2 3-4 3s-3-1-4-3z"/>',
+    Jewelry: '<circle cx="12" cy="15" r="5"/><path d="M9 4l3 6 3-6"/>',
+    "Home Decor": '<path d="M9 21h6"/><path d="M12 21v-6"/><path d="M7 15h10l-2-11H9z"/>'
+  };
+
+  // ── Sample pieces. Photos: the live store's and our category tiles; beauty and others have none, so they show the category icon.
+  // [id, kind, photo(s), name, category, chip group, colour family (null = no colour set), price, centre crop, bundle: separately]
+  var ROWS = [
+    ["y1", "piece", "413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "Yellow Cotton Saree", "Sarees", "Clothes", "yellow", 3450],
+    ["y2", "piece", "446f9481-55f1-4fe3-8ba5-7965a260da7e_model_34turn%20(14).webp", "Golden Rod Peplum Sharara Set", "Kurti Sets", "Clothes", "yellow", 3000],
+    ["j1", "piece", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp", "Silver Hasli Choker", "Necklaces", "Jewelry", "grey", 1850, 1],
+    ["j5", "piece", "8e55e7c4-03f2-456e-951d-49bcc5e748ed_paka%20meenakari.webp", "Meenakari Gold Jhumkas", "Earrings", "Jewelry", "yellow", 2450, 1],
+    ["d1", "piece", "f_showpieces_v1_comp.webp", "Brass Puja Showpiece Set", "Showpieces", "Home Decor", "yellow", 2999, 1],
+    ["be3", "piece", "https://images.unsplash.com/photo-1663175963868-dfc4d93c8433", "Haldi Ubtan Face Pack", "Skin care", "Beauty", "yellow", 399],
+    ["g1", "piece", "ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "Green Dharmavaram Silk Saree", "Sarees", "Clothes", "green", 11500],
+    ["g2", "piece", "66471b96-81a9-4ef8-81ed-b02e5095edff_AI%20Fashion%20Models-14a909d4-c0a9-5d01-adfb-0faa5ca09daf.webp", "Green Brown Silk Saree", "Sarees", "Clothes", "green", 21000],
+    ["g3", "piece", "87f5ff42-faad-4b1b-a24d-b0f3eec5a68a_AI%20Fashion%20Models-4a866eca-ebf0-4d70-bd36-fb835609de10.webp", "Green Pre-Draped Saree Set", "Ready to Wear Sarees", "Clothes", "green", 3150],
+    ["g4", "piece", "ac2e0c48-b392-4608-9ddf-43c307f9465f_IMG_20261126_114715%20(AI%20Fashion%20Models)%20(1).webp", "Green Mulmul Cotton Kurti Set", "Kurti Sets", "Clothes", "green", 2875],
+    ["g5", "piece", "479a15fb-4cfe-4f24-b5f7-979cb9bc909f_SP1JVT0021_Kurti_1%20(Virtual%20Model).webp", "Sambalpuri Cotton Ikat Kurti", "Kurti Tops", "Clothes", "green", 900],
+    ["g7", "piece", "345cc0e4-40a3-4549-8ee0-2f225d273d0d_IMG_20260729_142950__01%20(AI%20Fashion%20Models).webp", "Green Saree, Red Border", "Sarees", "Clothes", "green", 4850],
+    ["b1", "piece", "1d9e42c8-8bbd-42f6-a304-7120b15b748c_AI%20Fashion%20Models-14141d48-6cca-5754-8196-d886ffedeba2.webp", "Cerulean Pure Silk Saree", "Sarees", "Clothes", "blue", 13250],
+    ["b2", "piece", "4fe7fd1e-f4ca-4e99-8eca-37a4bb5981e6_Adarsh.webp", "Peacock Blue Kota Doria Saree", "Sarees", "Clothes", "blue", 2950],
+    ["b3", "piece", "03285f28-d1eb-4f10-bc20-ab0363dfbc47_AI%20Fashion%20Models-84747e00-260d-58db-8778-edf89a579831.webp", "Dark Indigo Silk Saree", "Sarees", "Clothes", "blue", 13250],
+    ["o1", "piece", "620830c8-5e01-48d6-a504-f3ae966f703c_AI%20Fashion%20Models-19b836ef-879c-57e4-b4f3-79ded63d26ff.webp", "Orange Pure Silk Saree", "Sarees", "Clothes", "orange", 13250],
+    ["o3", "piece", "789c8f7b-458e-476e-8702-7026251605c8_AI%20Fashion%20Models-88b38240-3bdd-535e-a624-495097a3c017.webp", "Rust Dharmavaram Silk Saree", "Sarees", "Clothes", "orange", 15000],
+    ["j3", "piece", "46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp", "Terracotta Earrings", "Earrings", "Jewelry", "orange", 650, 1],
+    ["d2", "piece", "f_lamps_candles_v1_comp.webp", "Hand-Painted Lamp", "Lamps & Candles", "Home Decor", "orange", 1499, 1],
+    ["d3", "piece", "f_cushion_covers_v1_comp.webp", "Block Print Cushion Covers", "Cushion Covers", "Home Decor", "orange", 699, 1],
+    ["j2", "piece", "64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "German Silver Necklace Set", "Necklaces", "Jewelry", "grey", 1450, 1],
+    ["d4", "piece", "f_wall_decor_v1_comp.webp", "Botanical Wall Frames", "Wall Decor", "Home Decor", "white", 1999, 1],
+    ["d5", "piece", "f_carpets_mats_v1_comp.webp", "Cotton Dhurrie Rug", "Carpets & Mats", "Home Decor", "grey", 2499, 1],
+    ["c9", "piece", "9b6428aa-d134-4832-abaf-0fcb9f55fd9d_IMG_20261126_123323%20(AI%20Fashion%20Models).webp", "Red Sanganeri Print Kurti Set", "Kurti Sets", "Clothes", "red", 2450],
+    ["p1", "pre", "7b8c1cd3-b5ca-42b5-a59f-f6ee937b57b9_AI%20Fashion%20Models-65646502-2095-5dfd-99e5-21861c6a3d77.webp", "Paithani Silk Saree, woven to order", "Sarees", "Clothes", "green", 21500],
+    ["p2", "pre", "6191d993-bbad-4deb-8fc1-40a95bce2fc2_IMG_20260730_102650%20(AI%20Fashion%20Models).webp", "Teal Silk Saree, woven to order", "Sarees", "Clothes", "green", 5200],
+    ["p3", "pre", "d7b3a6fe-508e-476d-b39e-4454c92431df_AI%20Fashion%20Models-5eed755c-bfa1-562d-b9e2-f499c4f97260.webp", "Plum Paithani, woven to order", "Sarees", "Clothes", "purple", 22500],
+    ["p4", "pre", "8dfd09f6-9292-40df-9fa7-24ea14a8599f_IMG_20261124_160906%20(AI%20Fashion%20Models).webp", "Gadwal Yellow Saree, woven to order", "Sarees", "Clothes", "yellow", 2351],
+    ["n1", "bundle", ["413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp"], "Haldi Day Saree + Hasli", "Bundle", "Bundles", ["yellow", "grey"], 4790, 0, 5300],
+    ["n2", "bundle", ["ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp"], "Pongal Saree + Silver Set", "Bundle", "Bundles", ["green", "grey", "orange"], 12600, 0, 13600],
+    ["be1", "piece", "https://images.unsplash.com/photo-1692902288471-4beec045f56d", "Silver Kumkum Box", "Puja essentials", "Beauty", null, 450],
+    ["be2", "piece", "https://images.unsplash.com/photo-1620804587331-effc68d47d7e", "Herbal Kajal", "Eye care", "Beauty", null, 299],
+    ["ot1", "piece", "https://images.unsplash.com/photo-1571849291280-89f81a772893", "Sankranti Kite Set", "Festive", "Others", null, 650],
+    ["ot2", "piece", "https://images.unsplash.com/photo-1508899203029-1c9eb493c9bd", "Handmade Gift Hamper", "Gifts", "Others", null, 1999],
+    // older pieces. Photos, names and prices from the live store (HandloomVerse); colours as tagged there.
+    ["yA", "piece", "eaa333df-eb69-4d9a-9953-8619b29ee242_SP1JVT0009_Sambalpuri_Ikat_Buti_Mustard_Yellow-Odisha_Handloom_Kurti_1%20(Virtual%20Model).webp", "Sambalpuri Bandhakala Kurti in Yellow", "Kurti Tops", "Clothes", "yellow", 769],
+    ["yB", "piece", "97e62cc4-9df1-4cb8-85f9-50da5976bd5f_1%20(81).webp", "Mustard Bandhani Raw Silk Saree", "Sarees", "Clothes", "yellow", 4275],
+    ["yC", "piece", "73790967-f96d-48e0-818a-ef19fff25633_61514.webp", "Peacock Jhumka Earrings", "Earrings", "Jewelry", "yellow", 380, 1],
+    ["yE", "piece", "f87b73a8-163c-403a-bac0-2eb1f845ed83_IMG_20261125_105244__01%20(AI%20Fashion%20Models).webp", "Gadwal Yellow Saree, Purple Border", "Sarees", "Clothes", "yellow", 2351],
+    ["yG", "piece", "7f13e001-c393-4c7b-b546-e371c5fccae8_1.webp", "Mustard Semi Silk Kurti with Dupatta", "Kurti Sets", "Clothes", "yellow", 940],
+    ["gA", "piece", "bb515409-b706-408f-9546-e465609fbff7_Nirmal.webp", "Olive Kalamkari Cotton Saree", "Sarees", "Clothes", "green", 3600],
+    ["gB", "piece", "2e474337-0772-4384-85fe-d9433834fd1d_Virtual%20Model-a87c377e-d2eb-431b-a6ec-d1fa1dd259b4.webp", "Green Print Sambalpuri Kurti", "Kurti Tops", "Clothes", "green", 950],
+    ["gC", "piece", "81e0725c-0830-48cc-857b-c6991e2dc61c_61264.webp", "Green Stone & Bead Drop Earrings", "Earrings", "Jewelry", "green", 525, 1],
+    ["bA", "piece", "fe8a54f9-a286-4abc-b781-93d6e4c8d333_Motibharat.webp", "Blue Embroidered Stud Earrings", "Earrings", "Jewelry", "blue", 550, 1],
+    ["bB", "piece", "932aeda0-93a8-469c-b92f-c02d7ff38230_1.webp", "Indigo Screen-Print Kurti Set", "Kurti Sets", "Clothes", "blue", 1026],
+    ["oA", "piece", "f7efd7bc-f18f-4111-bc25-13a20ab559bc_Virtual%20Model-b450f490-52b1-4ba3-ae30-b62bc9dcd738.webp", "Sambalpuri Bandhakala Kurti in Orange", "Kurti Tops", "Clothes", "orange", 769],
+    ["oB", "piece", "6fbd0f84-ebd3-4143-bb2d-e2fffff2f711_model_34turn%20(1).webp", "Burnt Orange Mangalagiri Saree", "Sarees", "Clothes", "orange", 2736],
+    ["oD", "piece", "d7163086-f915-408c-994a-d10ab5480b0e_model_34turn%20(1)%20(1).webp", "Orange Pichwai Lotus Kurti Set", "Kurti Sets", "Clothes", "orange", 1710],
+    ["yH", "piece", "76ceca37-6f98-428b-9c87-5cab9f7c1ca7_1.webp", "Jaipur Mustard Cotton Dress", "Dresses", "Clothes", "yellow", 641],
+    ["yI", "piece", "7db0483c-b81a-4c4a-859f-92b01b1ed244_IMG_20260811_165920__01%20(AI%20Fashion%20Models).webp", "Mustard Paisley Co-ord Set", "Co-ord Sets", "Clothes", "yellow", 1624],
+    ["oE", "piece", "8b9a0748-fb11-42cd-b9da-127c1d84e932_1.webp", "Rust Orange Print Kurti Set", "Kurti Sets", "Clothes", "orange", 1026],
+    ["e1", "piece", "570c9919-b3a2-41c6-8555-69bbfaaaf8fd_61250.webp", "Chandbali Peacock Earrings", "Earrings", "Jewelry", "yellow", 299, 1],
+    ["e2", "piece", "ef9d47c2-bd7d-414b-ab55-24c99e7f4337_61294.webp", "Elephant Pearl-Drop Earrings", "Earrings", "Jewelry", "yellow", 400, 1],
+    ["e3", "piece", "84cc3417-4539-46f8-a625-ae815d340094_clean_clasp%20(1).webp", "Kundan Drop Earrings", "Earrings", "Jewelry", "red", 380, 1],
+    ["e4", "piece", "3788aae9-f951-4891-b001-c5a9e72207a2_61277.webp", "Pink Stone Drop Earrings", "Earrings", "Jewelry", "pink", 525, 1],
+    ["e5", "piece", "9c197bed-8deb-47de-b9e5-b2c8ffd68dbd_61533.webp", "Pink Teardrop Studs", "Earrings", "Jewelry", "pink", 350, 1],
+    ["e6", "piece", "3b1d207e-473f-4003-901a-826e2d7173a8_61422.webp", "Red Stone Pearl Studs", "Earrings", "Jewelry", "red", 325, 1],
+    ["e7", "piece", "be509405-748b-438a-ac71-2f0bf7b30322_61443.webp", "Lilac Stone Drop Earrings", "Earrings", "Jewelry", "purple", 275, 1],
+    ["k1", "piece", "c440b031-59ba-4def-ac32-b66085e69460_44525.webp", "Four-Petal Pendant Set", "Necklaces", "Jewelry", "yellow", 450, 1],
+    ["k2", "piece", "15a5e965-4ded-4ce8-9848-101092ba8e99_1000243388.webp", "Starfish Pendant Chain", "Necklaces", "Jewelry", "yellow", 375, 1],
+    ["k3", "piece", "74174dd6-7248-49d8-9e7c-a4bcb6117b49_1.webp", "Elephant Sword Pendant", "Necklaces", "Jewelry", "grey", 4750, 1],
+    ["k4", "piece", "e59f6a85-85ed-4938-b303-0b9ed40367a9_1.webp", "Tabeez Butterfly Necklace", "Necklaces", "Jewelry", "grey", 4650, 1],
+    ["k5", "piece", "19dc113b-a10c-4548-91c9-1ecad2f66e5a_img_8896902778206870023.webp", "Blue Stone Brass Necklace", "Necklaces", "Jewelry", "blue", 1950, 1],
+    ["k6", "piece", "4085e8ed-ab59-4dea-b1c2-7e3dc8e2b197_img_3688357532553850112.webp", "Green Thread Shell Necklace", "Necklaces", "Jewelry", "green", 1190, 1],
+    ["k7", "piece", "24a5d79c-2874-4e26-9444-59c22bc3cbee_img_8703995610537181085.webp", "Phool Kali Shell Choker", "Necklaces", "Jewelry", "blue", 790, 1],
+    ["k8", "piece", "71ffa73b-0e53-4b4a-9e8d-84deecb119b2_img_10484794435430241604.webp", "Red Kutch Shell Work Choker", "Necklaces", "Jewelry", "red", 790, 1],
+    ["r1", "piece", "ce7bdf6b-6d95-432d-bf82-aad25ed124b4_44211.webp", "Gold-Tone Linear Bangle", "Bangles", "Jewelry", "yellow", 220, 1],
+    ["r2", "piece", "25f2de2a-1019-4b7f-b230-bf188939e222_44169.webp", "Heart Cuff Bangle", "Bangles", "Jewelry", "yellow", 220, 1],
+    ["r3", "piece", "d170025a-7652-49c4-8f0b-979281d8907b_1000243678.webp", "Oxidised German Silver Kada", "Bangles", "Jewelry", "grey", 875, 1],
+    ["n3", "bundle", ["97e62cc4-9df1-4cb8-85f9-50da5976bd5f_1%20(81).webp", "73790967-f96d-48e0-818a-ef19fff25633_61514.webp"], "Bandhani Saree + Peacock Jhumkas", "Bundle", "Bundles", ["yellow"], 4300, 0, 4655],
+    ["n4", "bundle", ["932aeda0-93a8-469c-b92f-c02d7ff38230_1.webp", "19dc113b-a10c-4548-91c9-1ecad2f66e5a_img_8896902778206870023.webp"], "Indigo Kurti Set + Brass Necklace", "Bundle", "Bundles", ["blue"], 2700, 0, 2976],
+    ["y9", "piece", "66429bba-b8b9-4d60-ba5b-b6b4fdfe3969_IMG_20261028_132133%20(AI%20Fashion%20Models).webp", "Duck Egg Blue Sharara Set", "Kurti Sets", "Clothes", "blue", 3850]
+  ];
+  var ITEMS = {};
+  ROWS.forEach(function (r, i) {
+    ITEMS[r[0]] = { id: r[0], kind: r[1], img: r[2], name: r[3], cat: r[4], grp: r[5], fam: r[6], mrp: r[7], mid: !!r[8], sep: r[9], added: 100 - i };
+  });
+  ITEMS.y9.later = true;   // the piece the creator adds to the store later on
+  var OFF = 15;   // the sample coupon, WINTER15
+  function shopPrice(x) { return x.kind === "piece" ? Math.round(x.mrp * (100 - OFF)) / 100 : x.mrp; }   // pre-order never gets the code; bundle: its own price
+  function famsOf(x) { return x.kind === "bundle" ? x.fam : x.fam ? [x.fam] : []; }
+  // Category of a piece = which chip it sits under on the landing page (pre-order sits in its own category)
+  function catOf(x) {
+    if (x.kind === "bundle") return "bundles";
+    if (x.grp === "Jewelry") return "jewelry"; if (x.grp === "Home Decor") return "decor"; if (x.grp === "Beauty") return "beauty"; if (x.grp === "Others") return "others";
+    return /Saree/.test(x.cat) ? "sarees" : /Kurti/.test(x.cat) ? "kurtis" : "dresses";
+  }
+  function inColour(x, c) { return catOf(x) === c; }   // name kept from the festival demo: "in this category"
+
+  var COLS = { sarees: ["Sarees"], kurtis: ["Kurtis & sets"], dresses: ["Dresses & co-ords"], jewelry: ["Jewelry"], decor: ["Home Decor"], beauty: ["Beauty"], bundles: ["Bundles"], others: ["Others"] };   // the category chips, in this order
+  var CK = Object.keys(COLS), GRID = 12, FULL = 4;   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
+  var CHIPS = ["All", "Clothes", "Jewelry", "Bundles", "Home Decor", "Beauty", "Pre-order", "Others"];   // order set by Aayush, 18 Dec
+  var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
+    ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
+  var PICKS = ["g3", "b1", "o1", "y2", "g7"];
+
+  var st = { mode: "home", part: "sarees", sw: "sarees", pg: null, pgEdit: false, saved: {}, pcut: {}, cut: 0, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
+  function there(id) { return !st.gone[id] && !ITEMS[id].later; }
+  function live(l) { return l.filter(there); }
+  // A category nobody touched: its newest ready pieces (or bundles), first GRID on the page, the rest on "Shop all".
+  // Pre-order only when the creator adds it (no offer code on pre-order). No colour rule.
+  function autoSplit(c) {
+    var l = Object.keys(ITEMS).map(function (k) { return ITEMS[k]; })
+      .filter(function (x) { return there(x.id) && x.kind !== "pre" && inColour(x, c); })
+      .sort(function (a, b) { return b.added - a.added; }).map(function (x) { return x.id; });
+    return { top: l.slice(0, GRID), rest: l.slice(GRID) };
+  }
+  function auto(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
+  function onPage(c) {   // what the festival page itself shows for a colour
+    var s = st.saved[c];
+    return s && live(s).length ? live(s).slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
+  }
+  function shown(c) {
+    var s = st.saved[c];
+    if (!s) return auto(c);
+    if (!s.length) return [];
+    var l = live(s);
+    return l.length ? l : auto(c);   // every chosen piece sold out: back to automatic, not hidden
+  }
+  function same(a, b) { return a.join() === b.join(); }
+  function dirty() { return !same(st.draft, shown(st.part)) || st.draft.length && cutOf(st.part) !== onPage(st.part).length || (st.reset && !!st.saved[st.part]); }
+
+  function svg(d, w) { return '<svg viewBox="0 0 24 24"' + (w ? ' width="' + w + '" height="' + w + '"' : "") + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = { burger: svg('<path d="M3 6h18M3 12h12M3 18h18"/>').replace("<svg", '<svg class="bg"'), cart: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>', 21), back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>', 24),
+    arr: svg('<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), go: svg('<path d="M9 6l6 6-6 6"/>').replace("<svg", '<svg class="ch"'), find: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>') };
+  var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+  var KITES = '<svg class="art" viewBox="0 0 400 300" aria-hidden="true"><circle cx="330" cy="70" r="44" fill="#F6A623" opacity=".9"/><path d="M170 30 L250 120 L170 210 L90 120 Z" fill="#E36414"/><path d="M170 30 V210 M90 120 H250" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M170 210 Q150 250 190 270 Q230 290 210 300" fill="none" stroke="#fff" stroke-width="2"/><path d="M300 150 L340 196 L300 242 L260 196 Z" fill="#C8102E"/><path d="M300 150 V242 M260 196 H340" stroke="#fff" stroke-width="1.5" opacity=".7"/><path d="M300 242 Q290 270 312 292" fill="none" stroke="#fff" stroke-width="1.5"/></svg>';
+
+  var TINT = { yellow: "#FBF0C9", green: "#DCEFE2", blue: "#DCE8F6", orange: "#FBE2CC", red: "#F8DADA", grey: "#ECECEC", white: "#F7F5F0", purple: "#EBE0F3" };
+  // One photo box for any kind: a photo, a bundle collage (BundleCollage: big + stack) or the category icon.
+  function photo(x, w) {
+    if (x.kind === "bundle") {
+      var n = Math.min(x.img.length, 3);
+      return '<div class="coll n' + n + '">' + x.img.slice(0, 3).map(function (p) { var j = /Hasli|Silver|Terracotta/.test(p); return '<div' + (j ? ' class="mid"' : "") + '><img loading="lazy" src="' + src(p, w) + '" alt=""' + (j ? ' style="object-position:center"' : "") + '></div>'; }).join("") + '</div>';
+    }
+    if (!x.img) return '<div class="ph" style="background:' + (TINT[x.fam] || (x.grp === "Beauty" ? "#FCE0E9" : "#F5F5F5")) + '">' + svg(ICON[x.grp]).replace('stroke-width="2"', 'stroke-width="1.5"') + '<small>sample, no photo</small></div>';
+    return '<img loading="lazy" src="' + src(x.img, w) + '" alt=""' + (x.mid ? ' style="object-position:center"' : "") + ' draggable="false">';
+  }
+
+  // ── Shopper phone: the live festival page; only the colour grid's pieces change ──
+  function tile(id, nth) {
+    var x = ITEMS[id], b = x.kind === "bundle";
+    var label = b ? '<div class="bn">BUNDLE · ' + x.img.length + ' PIECES</div>' : (nth ? "" : '<div class="ct">' + esc(x.cat) + '</div>');
+    var price = b ? money(x.mrp) + '<s>' + money(x.sep) + '</s>' : x.kind === "pre" ? money(x.mrp) : money(shopPrice(x)) + '<s>' + money(x.mrp) + '</s>';
+    return '<div class="ft' + (x.mid ? " mid" : "") + '"><div class="im">' + photo(x, 400) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + (nth ? '<span class="nth">' + nth + '</span>' : "") + '</div>' + label +
+      '<div class="nm"' + (nth ? ' style="margin-top:0"' : "") + '>' + esc(x.name) + '</div><div class="pr">' + price + '</div>' + (x.kind === "pre" ? '<div class="nt">Ready in 21 days · offer code not applied</div>' : "") + '</div>';
+  }
+  // "Shop the palette" (See all): the same list as the grid, all of it, in the same order
+  function seeAllBtn(c) {
+    if (shown(c).length <= onPage(c).length) return "";   // as today: only when the colour has more than the grid shows
+    return '<button type="button" class="seeall" data-see="' + c + '">Shop all ' + COLS[c][0].toLowerCase() + ' ' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>';
+  }
+  function renderListing(P) {
+    var c = st.sw, ids = shown(c);
+    var cats = []; ids.forEach(function (id) { var x = ITEMS[id], k = x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; if (cats.indexOf(k) < 0) cats.push(k); });
+    if (cats.indexOf(st.pchip) < 0) st.pchip = "All";
+    var vis = ids.filter(function (id) { var x = ITEMS[id], k = x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; return st.pchip === "All" || k === st.pchip; });
+    var col = COLS[c][0];
+    var count = st.pchip === "All" ? vis.length + (vis.length === 1 ? " piece" : " pieces") : vis.length + " in " + st.pchip.toLowerCase();
+    P.innerHTML = '<header class="cl-hd"><button type="button" data-back aria-label="Back to the landing page">' + I.back + '</button><div><b>' + col + '</b><small>' + esc(PG().title) + '</small></div></header>' +
+      '<div class="cl-in"><div class="cl-tt"><div><h1 class="fest">' + col + '</h1><div class="sm">' + count + ' · prices shown with WINTER15</div></div></div>' +
+      (cats.length > 1 ? '<div class="cl-ch" role="tablist">' + ["All"].concat(cats).map(function (k) { return '<button type="button" role="tab" data-pchip="' + esc(k) + '" aria-selected="' + (k === st.pchip) + '">' + esc(k) + '</button>'; }).join("") + '</div>' : "") +
+      (st.saved[c] ? '<div class="cl-note">In the order Satish chose. The first ' + GRID + ' are also on the landing page.</div>' : "") +
+      '<div class="fgrid">' + vis.map(function (id) { return tile(id); }).join("") + '</div></div>';
+    P.scrollTop = 0;
+  }
+  function renderPhone() {
+    if (st.view === "palette") { renderListing($("#page")); return; }
+    var P = $("#page"), y = P.scrollTop, cols = CK.filter(function (c) { return shown(c).length; });
+    if (cols.indexOf(st.sw) < 0) st.sw = cols[0];
+    if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>yourstore/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
+    var pg = PG();
+    P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
+      '<section class="hero"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">WINTER15 · 15% OFF</div><h2 class="fest">' + esc(pg.title) + '</h2><p>' + esc(pg.sub) + '</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>' +
+      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Shop by category</h3><div class="sb">Handpicked by Satish</div><div class="sws cats" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '">' + COLS[c][0] + '</button>'; }).join("") + '</div><div class="fgrid">' + onPage(st.sw).map(function (id) { return tile(id); }).join("") + '</div>' + seeAllBtn(st.sw) + '</section>' : "") +
+      '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 15% off<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
+      '<section class="sec"><h3 class="fest">Satish’s picks</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
+      '<section class="clos"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
+    P.scrollTop = y;
+    var own = CK.some(function (c) { return st.saved[c]; }), t = $("#viewtag");
+    t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "AUTOMATIC PIECES";
+  }
+  // Page details: defaults from the coupon, the creator can change them (Aayush, 18 Dec: "give something default in the beginning")
+  var DEF = { title: "Winter picks, 15% off", sub: "Handpicked by Satish. The offer ends 31 Jan." };
+  function PG() { return st.pg || DEF; }
+  function showColour(c) {
+    st.view = "page";
+    if (shown(c).length) st.sw = c;
+    renderPhone();
+    var s = $("#s-colours"), P = $("#page");
+    if (!s) return;
+    P.scrollTop = s.offsetTop - 8; s.classList.add("changed"); setTimeout(function () { s.classList.remove("changed"); }, 1400);
+  }
+
+  // ── Partner app ──
+  function head(t, b) { return '<div class="th"><button type="button" class="bk" ' + (b || 'tabindex="-1"') + ' aria-label="Back">' + I.back + '</button><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + t + '</h2>'; }
+  function coupons() {
+    var lp = st.pg ? '<div class="ln"><div class="r"><span style="width:8px;height:8px;border-radius:50%;background:#16A34A"></span><span style="font-size:12px;font-weight:500">Landing page is on</span><span class="sw" style="margin-left:auto"></span></div><div class="sm" style="margin-top:4px">yourstore/winter15 · ' + esc(st.pg.title) + '</div>' +
+      '<div class="two"><span>Copy link</span><span>See the page</span></div>' +
+      '<div class="waya two-a"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="mk">' + svg('<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>') + 'Edit details</button><button type="button" data-act="ask">' + I.arr + 'Arrange pieces</button></div></div>'
+      : '<div class="ln"><div class="waya"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="mk">' + I.plus + 'Create landing page</button></div><div class="sm" style="margin-top:6px">A page for this offer at yourstore/winter15, with your pieces by category.</div></div>';
+    return head("Discounts & Coupons") + '</div><div class="cw">' +
+      '<div class="cbox"><div class="r"><span class="up">Store-wide discount</span><span class="lk">Set one up →</span></div><div class="sm" style="font-size:14px;color:#6B7280">No store-wide discount active — set 5% or 10% off on the Store Discounts screen.</div></div>' +
+      '<div class="r" style="display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500"><span>Your coupons</span><span class="mk">+ Create coupon</span></div>' +
+      '<div class="cbox"><div class="r"><span class="code">WINTER15</span><span class="off">15% OFF</span><span class="stt">live</span></div><div class="sm">2027-01-20 → 2027-01-31 · Once per customer</div>' +
+      '<div class="r" style="margin-top:8px"><span style="font-size:12px;font-weight:500;color:#B45309">Pause</span><span style="margin-left:auto;font-size:12px;color:#668091">On my store</span><span class="sw"></span></div>' + lp +
+      '<div class="ln"><span style="font-size:12px;font-weight:500;color:#DC3F3F">Delete</span></div></div></div>';
+  }
+  function detailsSheet() {
+    var p = PG();
+    return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">We filled these in from your coupon. Change them if you like.</p>' +
+      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(p.title) + '"></label>' +
+      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(p.sub) + '"></label>' +
+      '<div class="fld ro"><span>Page link</span><b>yourstore/winter15</b></div>' +
+      '<p class="note" style="margin:0;color:#545A70;font-size:12px">Pieces fill themselves by category: your newest pieces first. Arrange them any time.</p>' +
+      '<button type="button" class="pbtn" data-act="mkok">' + (st.pg ? "Save details" : "Create page") + '</button>');
+  }
+  function sheet(t, body, nonew) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3>' + (nonew ? "" : '<span class="newtag" style="position:static">NEW</span>') + '</div>' + body + '</div>'; }
+  function askSheet() {
+    return sheet("Arrange which category?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Pick a category to choose the pieces shoppers see under it. Categories you don\'t touch fill themselves with your newest pieces.</p><div class="lst">' + CK.filter(function (c) { return auto(c).length || st.saved[c]; }).map(function (c) {
+      var l = shown(c), s = st.saved[c], f = ITEMS[l[0] || auto(c)[0]];
+      return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + (f ? photo(f, 120) : "") + '</span><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : onPage(c).length + " on your page" + (l.length > onPage(c).length ? " · " + (l.length - onPage(c).length) + " more on Shop all" : "") + " · " + (s && live(s).length ? "your choice" : "automatic")) + '</small></span>' + I.go + '</button>';
+    }).join("") + '</div>');
+  }
+  function kindLine(x) {
+    if (x.kind === "pre") return '<span class="k">Pre-order</span>';
+    if (x.kind === "bundle") return '<span class="k">Bundle · ' + x.img.length + ' pieces</span>';
+    return "";
+  }
+  // How many the festival page shows: automatic = what the rule picks; once the creator arranges it = the first GRID of their list (Aayush, 18 Dec).
+  function cutOf(c) { return Math.min(same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID, st.draft.length); }
+  function card(id, i, cut) {
+    var x = ITEMS[id], pal = cut != null && i >= cut;
+    return '<div class="card' + (x.mid ? " mid" : "") + (pal ? " pal" : "") + '" data-id="' + id + '">' + (pal ? '<span class="paltag">Only on Shop all</span>' : "") + '<div class="im">' + photo(x, 340) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + '</div><span class="num"' + (x.kind === "pre" ? ' style="top:24px"' : "") + '>' + (i + 1) + '</span>' +
+      '<button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button><button type="button" class="rmx" data-rm="' + id + '" aria-label="Remove ' + esc(x.name) + '">' + I.x + '</button>' +
+      '<div class="bd">' + kindLine(x) + '<div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></div>';
+  }
+  function arrange(hint) {
+    var c = st.part, col = COLS[c][0], n = st.draft.length, left = pool().length, cut = cutOf(c), mine = !same(st.draft, auto(c));
+    var soft = n > 0 && n < FULL;
+    var msg = hint || (n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : mine && n > cut ? "Your list: the first " + cut + " show on your landing page. Drag a piece into the first " + cut + " to show it there." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
+    var canReset = !!st.saved[c] && !st.reset || mine;
+    var onPg = Math.min(n, cut), pal = Math.max(0, n - cut);
+    return head("Arrange " + col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Automatic") + '</span></div>' +
+      '<p class="lead">Choose what shoppers see when they tap <b>' + col + '</b> on your landing page.</p>' +
+      '<div class="stat"><div class="pg"><b>' + onPg + '</b><span>on your landing page</span></div>' + (pal ? '<div class="pl"><b>' + pal + '</b><span>only on “Shop all ' + col.toLowerCase() + '”</span></div>' : "") + '</div>' +
+      '<div class="tools"><button type="button" class="addtop" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces</button><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></div>' +
+      '<div class="qs one" role="group" aria-label="Sort"><span class="lb">Sort</span>' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span></p>' +
+      '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { return card(id, i, cut); }).join("") + '</div></div>' +
+      '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
+  }
+  // Add pieces: only this category (no colour rule). Tabs = its sub-categories (Earrings, Necklaces…) and Pre-order. Pieces already in the list show as "In your list".
+  function kindOf(x) { return x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; }
+  function allowed(x, c) { return inColour(x, c); }
+  function pool() {
+    var c = st.part;
+    return Object.keys(ITEMS).filter(function (id) { return there(id) && st.draft.indexOf(id) < 0 && allowed(ITEMS[id], c); });
+  }
+  function chipList(g) {
+    var c = st.part;
+    return Object.keys(ITEMS).filter(function (id) { var x = ITEMS[id]; return there(id) && allowed(x, c) && (g === "All" || kindOf(x) === g); });
+  }
+  function addSheet() {
+    var c = st.part, col = COLS[c][0], k = st.adding.length, q = st.q.trim().toLowerCase(), g = st.chip;
+    var subs = []; chipList("All").forEach(function (id) { var k = kindOf(ITEMS[id]); if (k !== "Bundles" && subs.indexOf(k) < 0) subs.push(k); });
+    subs.sort(function (a, b) { return (a === "Pre-order") - (b === "Pre-order") || a.localeCompare(b); });
+    var chips = subs.length > 1 ? ["All"].concat(subs) : ["All"];
+    // No search: up to 10 pieces that are not in the list yet, newest first. Search: every match, in the list or not.
+    var SHOW = st.showN || 10;   // pages of 10, "Show more" loads the next 10 (Aayush, 18 Dec)
+    var all = chipList(g).filter(function (id) { return q ? ITEMS[id].name.toLowerCase().indexOf(q) >= 0 : st.draft.indexOf(id) < 0; })
+      .sort(function (a, b) { return ITEMS[b].added - ITEMS[a].added; });
+    var list = q ? all : all.slice(0, SHOW);
+    function op(id) {
+      var x = ITEMS[id], inl = st.draft.indexOf(id) >= 0, on = inl || st.adding.indexOf(id) >= 0;
+      var tag = "";
+      var sub = inl ? "In your list" : (x.kind === "pre" ? "Pre-order · " : x.kind === "bundle" ? "Bundle · " : esc(x.kind === "piece" && x.grp === "Clothes" ? x.cat : x.grp) + " · ") + tag + money(x.mrp);
+      return '<button type="button" class="op' + (inl ? " in" : "") + '" data-add="' + id + '" aria-pressed="' + on + '"' + (inl ? " disabled" : "") + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
+    }
+    var what = g === "All" ? col.toLowerCase() : g === "Pre-order" ? "pre-order pieces" : g.toLowerCase();
+    var lead = q ? '<div class="sect">' + all.length + (all.length === 1 ? " match" : " matches") + '<small>Pieces already on your page show as "In your list".</small></div>'
+      : '<div class="sect">Your ' + what + ', not on your page yet<small>' + (g === "Pre-order" ? "No offer code on pre-order pieces." : "Newest first.") + '</small></div>';
+    var more = !q && all.length > SHOW ? '<button type="button" class="more mbtn" data-act="more">Show ' + Math.min(10, all.length - SHOW) + ' more <small>(' + SHOW + ' of ' + all.length + ')</small></button>' : "";
+    var body = '<div class="pchips" role="group" aria-label="Category">' + chips.map(function (h) { return '<button type="button" class="l-chip" data-chip="' + h + '" aria-pressed="' + (g === h) + '">' + (h === "All" ? "All " + col.toLowerCase() : h) + '</button>'; }).join("") + '</div>' +
+      '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search ' + what + '" value="' + esc(st.q) + '" aria-label="Search ' + what + '"></label>' +
+      '<div class="lst">' + (list.length ? lead + list.map(op).join("") + more : '<p class="empty">' + (q ? "Nothing matches “" + esc(st.q) + "”" + "." : "All your " + what + " are already on your page. Search to see them.") + '</p>') + '</div>' +
+      '<button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Select pieces to add") + '</button>';
+    return sheet("Add to " + col, body);
+  }
+  function confirmSheet() {
+    var c = COLS[st.part][0];
+    return sheet("Hide " + c + "?", '<p class="warnbox">You removed every piece. Shoppers won\'t see ' + c + ' on your page. You can add pieces back any time.</p><div class="two-b"><button type="button" class="pbtn ol" data-act="keep">Keep editing</button><button type="button" class="pbtn red" data-act="hide">Hide ' + c + '</button></div>', true);
+  }
+  function renderPartner(hint) {
+    var P = $("#partner"), o = $("#pscroll"), y = o ? o.scrollTop : 0, l = $("#partner .lst"), ly = l ? l.scrollTop : 0, focusQ = document.activeElement && document.activeElement.id === "q";
+    P.innerHTML = (st.mode === "arrange" ? arrange(hint) : coupons()) + (st.pgEdit ? detailsSheet() : st.mode === "ask" ? askSheet() : st.adding ? addSheet() : st.confirm ? confirmSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
+    if ($("#pscroll")) $("#pscroll").scrollTop = y;
+    if ($("#partner .lst")) $("#partner .lst").scrollTop = ly;
+    if (focusQ && $("#q")) { var q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    $$("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === st.mode); });
+  }
+  var snackT;
+  function snack(m, bad) {
+    var s = $("#snack");
+    s.innerHTML = '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="' + (bad ? "M8.5 8.5l7 7M15.5 8.5l-7 7" : "M7.5 12.5l3 3 6-6.5") + '" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(m) + '</span></div>';
+    s.className = "snack on" + (bad ? " bad" : ""); clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 5000);
+  }
+  function open(c) { st.part = c; st.mode = "arrange"; st.draft = shown(c).slice(); st.cut = onPage(c).length || GRID; st.reset = false; st.quick = null; st.adding = null; st.confirm = false; all(); if ($("#pscroll")) $("#pscroll").scrollTop = 0; showColour(c); }
+  function home() { st.mode = "home"; st.draft = null; st.adding = null; st.confirm = false; all(); }
+  function save(force) {
+    if (st.fail) { snack("Couldn't save. Your changes are still here, please try again.", true); return; }
+    var c = st.part;
+    if (!st.draft.length && !force) { st.confirm = true; renderPartner(); return; }
+    if (st.reset && same(st.draft, auto(c))) { delete st.saved[c]; delete st.pcut[c]; } else { st.saved[c] = st.draft.slice(); st.pcut[c] = cutOf(c); }
+    home(); showColour(c);
+    snack(!st.saved[c] ? "Back to automatic pieces. Shoppers see it now." : st.saved[c].length ? "Saved. Shoppers see it now." : COLS[c][0] + " is hidden on your page.");
+  }
+  function doSwap(a, b) {
+    var i = st.draft.indexOf(a), j = st.draft.indexOf(b); if (i < 0 || j < 0) return;
+    st.draft[i] = b; st.draft[j] = a; st.quick = null; st.reset = false;
+    renderPartner("Swapped places " + (i + 1) + " and " + (j + 1) + ". " + (dirty() ? "Save to show shoppers." : "Back to the saved order."));
+    [a, b].forEach(function (id) { $('#pscroll [data-id="' + id + '"]').classList.add("flash"); });
+  }
+
+  // ── Panel ──
+  function renderPanel() {
+    $$("[data-opt]").forEach(function (g) { [].forEach.call(g.children, function (b) { var on = st[g.dataset.opt] === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); });
+    $("#fail").classList.toggle("on", st.fail); $("#fail").setAttribute("aria-pressed", st.fail);
+    $("#newpiece").disabled = !ITEMS.y9.later;
+    $("#evnote").textContent = st.note;
+    var q = st.mode === "home" ? "?" : "?mode=" + st.mode + (st.mode === "arrange" ? "&part=" + st.part : "");
+    $("#link").value = location.href.split("?")[0].split("#")[0] + q;
+    try { history.replaceState(null, "", q + (document.body.classList.contains("hidepanel") ? "&hidepanel" : "")); } catch (e) {}
+  }
+  function all(h) { renderPhone(); renderPartner(h); renderPanel(); }
+
+  $("#partner").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip]"); if (!t || t.disabled) return;
+    var d = t.dataset;
+    if (d.part) { open(d.part); return; }
+    if (d.chip) { st.chip = d.chip; st.showN = 10; renderPartner(); return; }
+    if (d.add) { var k = st.adding.indexOf(d.add); if (k < 0) st.adding.push(d.add); else st.adding.splice(k, 1); renderPartner(); return; }
+    if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; var n = st.draft.length; renderPartner(!n ? "" : ITEMS[d.rm].name + " removed. " + (n < FULL ? "Add at least " + FULL + " pieces so the grid looks full." : "Save to show shoppers.")); return; }
+    if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
+    if (d.act === "ask") { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; st.mode = "ask"; all(); }
+    if (d.act === "mk") { st.pgEdit = true; renderPartner(); return; }
+    if (d.act === "mkok") { var mk = !st.pg, tt = $("#pt").value.trim(), sb = $("#ps").value.trim(); st.pg = { title: tt || DEF.title, sub: sb || DEF.sub }; st.pgEdit = false; st.view = "page"; all(); $("#page").scrollTop = 0; snack(mk ? "Landing page created. Shoppers see it now." : "Details saved."); return; }
+    if (d.act === "shut") { if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
+    if (d.act === "cancel") home();
+    if (d.act === "more") { var sy = $(".sheet .lst") ? $(".sheet .lst").scrollTop : 0; st.showN = (st.showN || 10) + 10; renderPartner(); if ($(".sheet .lst")) $(".sheet .lst").scrollTop = sy; return; }
+    if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; st.showN = 10; renderPartner(); }
+    if (d.act === "addok") { var n = st.adding.length; st.draft = st.adding.concat(st.draft); st.cut = Math.min(GRID, st.cut + n); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the top. Save to show shoppers."); if ($("#pscroll")) $("#pscroll").scrollTop = 0; }
+    if (d.act === "reset") { st.draft = auto(st.part); st.cut = autoSplit(st.part).top.length; st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
+    if (d.act === "save") save();
+    if (d.act === "keep") { st.confirm = false; renderPartner(); }
+    if (d.act === "hide") { st.confirm = false; save(true); }
+  });
+  $("#partner").addEventListener("input", function (e) { if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
+  $("#page").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sw]"); if (b) { st.sw = b.dataset.sw; renderPhone(); return; }
+    var a = e.target.closest("[data-see]"); if (a) { st.view = "palette"; st.pchip = "All"; renderPhone(); return; }
+    var ch = e.target.closest("[data-pchip]"); if (ch) { st.pchip = ch.dataset.pchip; renderPhone(); return; }
+    if (e.target.closest("[data-back]")) { st.view = "page"; showColour(st.sw); }
+  });
+  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st.pgEdit = false; if (b.dataset.mode !== "home" && !st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; if (b.dataset.mode === "arrange") { if (st.mode !== "arrange") open(st.part); } else { st.draft = null; st.adding = null; st.confirm = false; st.mode = b.dataset.mode; all(); } });
+  $$("[data-opt]").forEach(function (g) { g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st[g.dataset.opt] = b.dataset.v; all(); }); });
+  function lose(ids) { ids.forEach(function (id) { st.gone[id] = 1; }); if (st.draft) st.draft = live(st.draft); }
+  $("#sell").onclick = function () { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; var id = shown(st.sw)[0]; if (!id) return; lose([id]); st.note = ITEMS[id].name + " sold out and left " + COLS[st.sw][0] + " by itself. The other pieces keep their order."; all(); showColour(st.sw); };
+  $("#selloutall").onclick = function () {
+    // Satish's own Bundles choice: two bundles. Both sell out.
+    if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
+    var mine = ["n1", "n3"];
+    st.saved.bundles = mine.slice(); lose(mine);
+    st.note = "Satish had chosen 2 bundles and both sold out. Bundles went back to the automatic pieces instead of disappearing.";
+    if (st.mode === "arrange" && st.part === "bundles") st.mode = "home";
+    all(); showColour("bundles");
+  };
+  $("#newpiece").onclick = function () {
+    ITEMS.y9.later = false; ITEMS.y9.added = 200;
+    if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
+    st.note = st.saved.kurtis ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Kurtis & sets list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Kurtis & sets is automatic, so it shows first there by itself.";
+    all(); showColour("kurtis");
+  };
+  $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
+  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.pcut = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "sarees"; st.pg = null; st.pgEdit = false; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
+  $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
+  addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else if (st.mode === "ask") home(); });
+
+  // ── Drag: same as the live Arrange. The dots drag at once, a finger elsewhere holds 200 ms first ──
+  var drag = null, hold = null;
+  function lift(c, x, y, pid) {
+    if (!c.isConnected) return;
+    var r = c.getBoundingClientRect(), g = c.cloneNode(true);
+    g.classList.add("ghost"); g.style.width = r.width + "px"; document.body.appendChild(g); c.classList.add("from");
+    drag = { id: c.dataset.id, g: g, dx: x - r.left, dy: y - r.top, x: x, y: y, pid: pid, over: null }; tick();
+  }
+  function unhold() { if (hold) { clearTimeout(hold.t); hold = null; } }
+  $("#partner").addEventListener("pointerdown", function (e) {
+    var c = e.target.closest(".arr .card"); if (!c || drag || e.button || e.target.closest(".rmx")) return;
+    if (e.pointerType === "mouse" || e.target.closest(".grip")) { e.preventDefault(); lift(c, e.clientX, e.clientY, e.pointerId); return; }
+    unhold(); hold = { x: e.clientX, y: e.clientY, t: setTimeout(function () { hold = null; lift(c, e.clientX, e.clientY, e.pointerId); }, 200) };
+  });
+  document.addEventListener("touchmove", function (e) { if (drag) e.preventDefault(); }, { passive: false });
+  function aim() {
+    drag.g.style.left = drag.x - drag.dx + "px"; drag.g.style.top = drag.y - drag.dy + "px";
+    var el = document.elementFromPoint(drag.x, drag.y), t = el && el.closest(".arr .card"), id = t ? t.dataset.id : null;
+    drag.over = id === drag.id ? null : id;
+    $$(".arr .card").forEach(function (c) { c.classList.toggle("over", c.dataset.id === drag.over); });
+  }
+  function tick() {
+    if (!drag) return;
+    var s = $("#pscroll"), r = s.getBoundingClientRect();
+    if (drag.y < r.top + 50) s.scrollTop -= 8; else if (drag.y > r.bottom - 50) s.scrollTop += 8;
+    aim(); requestAnimationFrame(tick);
+  }
+  addEventListener("pointermove", function (e) {
+    if (hold && Math.abs(e.clientX - hold.x) + Math.abs(e.clientY - hold.y) > 10) unhold();
+    if (drag && e.pointerId === drag.pid) { drag.x = e.clientX; drag.y = e.clientY; }
+  });
+  function end(ok) {
+    unhold(); if (!drag) return; if (ok) aim();
+    var d = drag; drag = null; d.g.remove();
+    if (ok && d.over) doSwap(d.id, d.over); else $$(".arr .card").forEach(function (c) { c.classList.remove("from", "over"); });
+  }
+  addEventListener("pointerup", function (e) { if (drag && e.pointerId === drag.pid) { drag.x = e.clientX; drag.y = e.clientY; } end(true); });
+  addEventListener("pointercancel", function () { end(false); });
+  $("#partner").addEventListener("keydown", function (e) {
+    var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key], g = e.target.closest(".grip"); if (!step || !g || drag) return;
+    e.preventDefault(); var id = g.closest(".card").dataset.id, to = st.draft[st.draft.indexOf(id) + step];
+    if (to) { doSwap(id, to); $('#pscroll [data-id="' + id + '"] .grip').focus(); }
+  });
+
+  var U = new URLSearchParams(location.search);
+  document.body.classList.toggle("hidepanel", U.has("hidepanel"));
+  if (COLS[U.get("part")]) st.part = U.get("part");
+  if (U.get("mode") === "arrange") open(st.part); else { if (U.get("mode") === "ask") st.mode = "ask"; all(); }
+})();
+</script>
+</body>
+</html>
