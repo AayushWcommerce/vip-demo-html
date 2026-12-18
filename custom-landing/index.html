@@ -562,31 +562,35 @@ button.bk{border:0;background:none;padding:0}
   function famsOf(x) { return x.kind === "bundle" ? x.fam : x.fam ? [x.fam] : []; }
   // Category of a piece = which chip it sits under on the landing page (pre-order sits in its own category)
   function catOf(x) {
-    if (x.kind === "bundle") return "bundles";
+    if (x.kind === "bundle") return "bundles"; if (x.kind === "pre") return "pre";
     if (x.grp === "Jewelry") return "jewelry"; if (x.grp === "Home Decor") return "decor"; if (x.grp === "Beauty") return "beauty"; if (x.grp === "Others") return "others";
-    return /Saree/.test(x.cat) ? "sarees" : /Kurti/.test(x.cat) ? "kurtis" : "dresses";
+    return "clothing";
   }
   // The creator picks which categories and sub-categories the page shows (Aayush, 18 Dec). Nothing is picked by default.
   // sel = { sarees: ["Sarees", ...], bundles: [] }; a page without sel (older demo paths) shows everything.
   function inSel(x) { var p = st.pg; if (!p || !p.sel) return true; var l = p.sel[catOf(x)]; return !!l && (catOf(x) === "bundles" || l.indexOf(x.cat) >= 0); }
   function inColour(x, c) { return catOf(x) === c && inSel(x); }
-  function subsOf(c) { var o = {}; Object.keys(ITEMS).forEach(function (id) { var x = ITEMS[id]; if (catOf(x) === c && !x.later) o[x.cat] = (o[x.cat] || 0) + 1; }); return o; }   // name kept from the festival demo: "in this category"
+  // Full type lists, as on dev (health_concern_type, ONDC fashion 5 / home decor 6), in the store's order (Aayush, 18 Dec: "show full category list of clothing").
+  // Pre-order pieces are clothing, so Pre-order uses the clothing types. Beauty and Others: the types the store has.
+  var CLOTH = ["Sarees", "Ready to Wear Sarees", "Kurti Sets", "Kurti Tops", "Dresses", "Co-ord Sets", "Dress Materials", "Dupattas", "Blouses"];
+  var TYPES = { clothing: CLOTH, pre: CLOTH, jewelry: ["Anklets", "Bangles", "Bracelets", "Earrings", "Necklaces", "Nose Pins", "Rings"], decor: ["Wall Decor", "Showpieces", "Cushion Covers", "Carpets & Mats", "Lamps & Candles"] };
+  function subsOf(c) { var o = {}; (TYPES[c] || []).forEach(function (k) { o[k] = 0; }); Object.keys(ITEMS).forEach(function (id) { var x = ITEMS[id]; if (catOf(x) === c && !x.later) o[x.cat] = (o[x.cat] || 0) + 1; }); return o; }   // name kept from the festival demo: "in this category"
 
-  var COLS = { sarees: ["Sarees"], kurtis: ["Kurtis & sets"], dresses: ["Dresses & co-ords"], jewelry: ["Jewelry"], decor: ["Home Decor"], beauty: ["Beauty"], bundles: ["Bundles"], others: ["Others"] };   // the category chips, in this order
+  var COLS = { clothing: ["Clothing"], jewelry: ["Jewelry"], bundles: ["Bundles"], decor: ["Home Decor"], beauty: ["Beauty"], pre: ["Pre-order"], others: ["Others"] };   // the category chips, in this order
   var CK = Object.keys(COLS), GRID = 8, FULL = 4;   /* landing page shows 8 per category (Aayush, 18 Dec) */   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
   var CHIPS = ["All", "Clothes", "Jewelry", "Bundles", "Home Decor", "Beauty", "Pre-order", "Others"];   // order set by Aayush, 18 Dec
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
   var PICKS = ["g3", "b1", "o1", "y2", "g7"];
 
-  var st = { mode: "home", part: "sarees", sw: "sarees", pg: null, pgEdit: false, saved: {}, pcut: {}, cut: 0, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
+  var st = { mode: "home", part: "clothing", sw: "clothing", pg: null, pgEdit: false, saved: {}, pcut: {}, cut: 0, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "", view: "page", pchip: "All" };
   function there(id) { return !st.gone[id] && !ITEMS[id].later; }
   function live(l) { return l.filter(there); }
   // A category nobody touched: its newest ready pieces (or bundles), first GRID on the page, the rest on "Shop all".
   // Pre-order only when the creator adds it (no offer code on pre-order). No colour rule.
   function autoSplit(c) {
     var l = Object.keys(ITEMS).map(function (k) { return ITEMS[k]; })
-      .filter(function (x) { return there(x.id) && x.kind !== "pre" && inColour(x, c); })
+      .filter(function (x) { return there(x.id) && inColour(x, c); })
       .sort(function (a, b) { return b.added - a.added; }).map(function (x) { return x.id; });
     return { top: l.slice(0, GRID), rest: l.slice(GRID) };
   }
@@ -703,7 +707,7 @@ button.bk{border:0;background:none;padding:0}
   function detailsSheet() {
     var f = st.form, n = Object.keys(f.sel).length;
     var cats = CK.map(function (c) {
-      var on = !!f.sel[c], subs = subsOf(c), keys = Object.keys(subs).sort(), tot = keys.reduce(function (a, k) { return a + subs[k]; }, 0);
+      var on = !!f.sel[c], subs = subsOf(c), keys = Object.keys(subs), tot = keys.reduce(function (a, k) { return a + subs[k]; }, 0);
       return '<div class="pick' + (on ? " on" : "") + '"><button type="button" class="pk" data-cat="' + c + '" aria-pressed="' + on + '"><i class="cbx"></i><b>' + COLS[c][0] + '</b><small>' + tot + (tot === 1 ? " piece" : " pieces") + '</small></button>' +
         (on && c !== "bundles" && keys.length > 1 ? '<div class="sbs">' + keys.map(function (k) { var y = f.sel[c].indexOf(k) >= 0; return '<button type="button" class="l-chip" data-sub="' + c + "|" + k + '" aria-pressed="' + y + '">' + esc(k) + ' · ' + subs[k] + '</button>'; }).join("") + '</div>' : "") + '</div>';
     }).join("");
@@ -711,7 +715,7 @@ button.bk{border:0;background:none;padding:0}
       '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(f.title) + '"></label>' +
       '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(f.sub) + '"></label>' +
       '<div class="fld ro"><span>Page link</span><b>yourstore/winter15</b></div>' +
-      '<div class="fld"><span>What should this page show?</span><small class="pkh">Pick the categories. Untick any type you don\'t want, like Ready to Wear Sarees.</small></div><div class="picks">' + cats + '</div>' +
+      '<div class="fld"><span>What should this page show?</span><small class="pkh">Pick the categories. Untick any type you don\'t want, like Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
       '<p class="note" style="margin:0;color:#545A70;font-size:12px">Each category shows your newest ' + GRID + ' pieces first. You can arrange them any time.</p>' +
       '<button type="button" class="pbtn" data-act="mkok"' + (n ? "" : " disabled") + '>' + (!n ? "Pick at least one category" : st.pg ? "Save details" : "Create page") + '</button>');
   }
@@ -753,7 +757,7 @@ button.bk{border:0;background:none;padding:0}
       '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
   }
   // Add pieces: only this category (no colour rule). Tabs = its sub-categories (Earrings, Necklaces…) and Pre-order. Pieces already in the list show as "In your list".
-  function kindOf(x) { return x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.cat; }
+  function kindOf(x) { return x.kind === "bundle" ? "Bundles" : x.cat; }
   function allowed(x, c) { return inColour(x, c); }
   function pool() {
     var c = st.part;
@@ -766,7 +770,7 @@ button.bk{border:0;background:none;padding:0}
   function addSheet() {
     var c = st.part, col = COLS[c][0], k = st.adding.length, q = st.q.trim().toLowerCase(), g = st.chip;
     var subs = []; chipList("All").forEach(function (id) { var k = kindOf(ITEMS[id]); if (k !== "Bundles" && subs.indexOf(k) < 0) subs.push(k); });
-    subs.sort(function (a, b) { return (a === "Pre-order") - (b === "Pre-order") || a.localeCompare(b); });
+    var TO = TYPES[c] || []; subs.sort(function (a, b) { var i = TO.indexOf(a), j = TO.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b); });   // same order as the store's type list
     var chips = subs.length > 1 ? ["All"].concat(subs) : ["All"];
     // No search: up to 10 pieces that are not in the list yet, newest first. Search: every match, in the list or not.
     var SHOW = st.showN || 10;   // pages of 10, "Show more" loads the next 10 (Aayush, 18 Dec)
@@ -779,9 +783,9 @@ button.bk{border:0;background:none;padding:0}
       var sub = inl ? "In your list" : (x.kind === "pre" ? "Pre-order · " : x.kind === "bundle" ? "Bundle · " : esc(x.kind === "piece" && x.grp === "Clothes" ? x.cat : x.grp) + " · ") + tag + money(x.mrp);
       return '<button type="button" class="op' + (inl ? " in" : "") + '" data-add="' + id + '" aria-pressed="' + on + '"' + (inl ? " disabled" : "") + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
     }
-    var what = g === "All" ? col.toLowerCase() : g === "Pre-order" ? "pre-order pieces" : g.toLowerCase();
+    var what = g === "All" ? (c === "pre" ? "pre-order pieces" : col.toLowerCase()) : g === "Pre-order" ? "pre-order pieces" : g.toLowerCase();
     var lead = q ? '<div class="sect">' + all.length + (all.length === 1 ? " match" : " matches") + '<small>Pieces already on your page show as "In your list".</small></div>'
-      : '<div class="sect">Your ' + what + ', not on your page yet<small>' + (g === "Pre-order" ? "No offer code on pre-order pieces." : "Newest first.") + '</small></div>';
+      : '<div class="sect">Your ' + what + ', not on your page yet<small>' + (c === "pre" ? "No offer code on pre-order pieces." : "Newest first.") + '</small></div>';
     var more = !q && all.length > SHOW ? '<button type="button" class="more mbtn" data-act="more">Show ' + Math.min(10, all.length - SHOW) + ' more <small>(' + SHOW + ' of ' + all.length + ')</small></button>' : "";
     var body = '<div class="pchips" role="group" aria-label="Category">' + chips.map(function (h) { return '<button type="button" class="l-chip" data-chip="' + h + '" aria-pressed="' + (g === h) + '">' + (h === "All" ? "All " + col.toLowerCase() : h) + '</button>'; }).join("") + '</div>' +
       '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search ' + what + '" value="' + esc(st.q) + '" aria-label="Search ' + what + '"></label>' +
@@ -883,11 +887,11 @@ button.bk{border:0;background:none;padding:0}
   $("#newpiece").onclick = function () {
     ITEMS.y9.later = false; ITEMS.y9.added = 200;
     if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
-    st.note = st.saved.kurtis ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Kurtis & sets list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Kurtis & sets is automatic, so it shows first there by itself.";
-    all(); showColour("kurtis");
+    st.note = st.saved.clothing ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Clothing list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Clothing is automatic, so it shows first there by itself.";
+    all(); showColour("clothing");
   };
   $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
-  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.pcut = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "sarees"; st.pg = null; st.pgEdit = false; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
+  $("#fresh").onclick = function () { st.view = "page"; st.saved = {}; st.pcut = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "clothing"; st.pg = null; st.pgEdit = false; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
   $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
   addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else if (st.mode === "ask") home(); });
 
