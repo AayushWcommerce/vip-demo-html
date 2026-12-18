@@ -424,7 +424,10 @@ button.bk{border:0;background:none;padding:0}
   var LOGO = IK + "store/0b571484-fe75-423f-8070-90bc4de4cb4c_TheCraftsArchive_profile_stacked_1080.png?tr=w-96";
   var ICON = {
     Beauty: '<rect x="9" y="3" width="6" height="6" rx="1"/><path d="M9 9l-1 12h8l-1-12"/><path d="M11 13h2"/>',
-    Others: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16"/>'
+    Others: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16"/>',
+    Clothes: '<path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3c-1 2-2 3-4 3s-3-1-4-3z"/>',
+    Jewelry: '<circle cx="12" cy="15" r="5"/><path d="M9 4l3 6 3-6"/>',
+    "Home Decor": '<path d="M9 21h6"/><path d="M12 21v-6"/><path d="M7 15h10l-2-11H9z"/>'
   };
 
   // ── Sample pieces. Photos: the live store's and our category tiles; beauty and others have none, so they show the category icon.
@@ -463,6 +466,25 @@ button.bk{border:0;background:none;padding:0}
     ["be2", "piece", "", "Herbal Kajal", "Eye care", "Beauty", null, 299],
     ["ot1", "piece", "", "Kite and Manja Set", "Festive", "Others", null, 650],
     ["ot2", "piece", "", "Handmade Gift Hamper", "Gifts", "Others", null, 1999],
+    // older pieces: they fill the automatic grid up to 8 and the rest wait in Add pieces (grey tile = sample, no photo)
+    ["yA", "piece", "", "Mustard Mulmul Kurti", "Kurti Tops", "Clothes", "yellow", 1150],
+    ["yB", "piece", "", "Haldi Yellow Chanderi Saree", "Sarees", "Clothes", "yellow", 4200],
+    ["yC", "piece", "", "Gold-plated Temple Jhumkas", "Earrings", "Jewelry", "yellow", 899],
+    ["yD", "piece", "", "Brass Diya Set", "Lamps & Candles", "Home Decor", "yellow", 1299],
+    ["yE", "piece", "", "Turmeric Cotton Saree", "Sarees", "Clothes", "yellow", 2650],
+    ["yF", "piece", "", "Marigold Door Toran", "Wall Decor", "Home Decor", "yellow", 799],
+    ["yG", "piece", "", "Lemon Yellow Kurti Set", "Kurti Sets", "Clothes", "yellow", 2750],
+    ["gA", "piece", "bb515409-b706-408f-9546-e465609fbff7_Nirmal.webp", "Olive Kalamkari Cotton Saree", "Sarees", "Clothes", "green", 3600],
+    ["gB", "piece", "2e474337-0772-4384-85fe-d9433834fd1d_Virtual%20Model-a87c377e-d2eb-431b-a6ec-d1fa1dd259b4.webp", "Green Print Sambalpuri Kurti", "Kurti Tops", "Clothes", "green", 950],
+    ["gC", "piece", "", "Green Glass Bangles", "Bangles", "Jewelry", "green", 450],
+    ["bA", "piece", "fe8a54f9-a286-4abc-b781-93d6e4c8d333_Motibharat.webp", "Blue Embroidered Stud Earrings", "Earrings", "Jewelry", "blue", 550, 1],
+    ["bB", "piece", "", "Indigo Dabu Kurti Set", "Kurti Sets", "Clothes", "blue", 2600],
+    ["bC", "piece", "", "Indigo Block Print Cushion", "Cushion Covers", "Home Decor", "blue", 749],
+    ["bD", "piece", "", "Blue Pottery Vase", "Showpieces", "Home Decor", "blue", 1199],
+    ["oA", "piece", "", "Saffron Cotton Kurti", "Kurti Tops", "Clothes", "orange", 1100],
+    ["oB", "piece", "", "Orange Bandhani Saree", "Sarees", "Clothes", "orange", 3900],
+    ["oC", "piece", "", "Terracotta Diya Set", "Lamps & Candles", "Home Decor", "orange", 599],
+    ["oD", "piece", "", "Amber Bead Necklace", "Necklaces", "Jewelry", "orange", 1250, 1],
     ["y9", "piece", "66429bba-b8b9-4d60-ba5b-b6b4fdfe3969_IMG_20261028_132133%20(AI%20Fashion%20Models).webp", "Duck Egg Blue Sharara Set", "Kurti Sets", "Clothes", "blue", 3850]
   ];
   var ITEMS = {};
@@ -588,7 +610,7 @@ button.bk{border:0;background:none;padding:0}
       '<div class="qs" role="group" aria-label="Quick sorts">' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
       '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></p>' +
       '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(card).join("") +
-      '<button type="button" class="addc" data-act="add"' + (full || !left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (full ? "Full, " + MAX + " of " + MAX : !left ? "Nothing left to add" : n + " of " + MAX) + '</small></button></div></div>' +
+      '<button type="button" class="addc" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (full ? "Full, " + MAX + " of " + MAX + " · remove one to add" : !left ? "Nothing left to add" : n + " of " + MAX) + '</small></button></div></div>' +
       '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
   }
   // Everything the creator could add to this colour, by the "pieces without a colour" option
@@ -616,13 +638,13 @@ button.bk{border:0;background:none;padding:0}
       return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + on + '"' + (!on && k >= room ? " disabled" : "") + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
     }
     function group(t, sub, ids) { return ids.length ? '<div class="sect">' + t + (sub ? '<small>' + sub + '</small>' : "") + '</div>' + ids.map(op).join("") : ""; }
-    var body = '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search your pieces" value="' + esc(st.q) + '" aria-label="Search your pieces"></label>' +
+    var body = (room <= 0 ? '<p class="hint">' + COLS[c][0] + ' already has ' + MAX + ' pieces, the most it can show. Remove a piece first, then add another.</p>' : "") + '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search your pieces" value="' + esc(st.q) + '" aria-label="Search your pieces"></label>' +
       '<div class="pchips" role="group" aria-label="Category">' + CHIPS.map(function (g) { return '<button type="button" class="l-chip" data-chip="' + g + '" aria-pressed="' + (st.chip === g) + '">' + g + '</button>'; }).join("") + '</div>' +
       '<div class="lst">' + (list.length ? group(COLS[c][0] + " pieces", "", mine) +
         group("Pieces without a colour", "Add one only if it suits " + COLS[c][0] + ".", none) +
         group("Other colours", "", other) : '<p class="empty">No pieces here. Only live, in-stock pieces of your store show.</p>') +
       (st.nocol === "c" ? '<p class="empty">Pieces without a colour don\'t show here.</p>' : "") + '</div>' +
-      '<button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Room for " + room + " more") + '</button>';
+      '<button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : room <= 0 ? "Full: remove a piece first" : "Room for " + room + " more") + '</button>';
     return sheet("Add to " + COLS[c][0], body);
   }
   function confirmSheet() {
