@@ -597,7 +597,7 @@ button.bk{border:0;background:none;padding:0}
   function subsOf(c) { var o = {}; (TYPES[c] || []).forEach(function (k) { o[k] = 0; }); Object.keys(ITEMS).forEach(function (id) { var x = ITEMS[id]; if (catOf(x) === c && !x.later) o[x.cat] = (o[x.cat] || 0) + 1; }); return o; }   // name kept from the festival demo: "in this category"
 
   var COLS = { clothing: ["Fashion"], jewelry: ["Jewelry"], bundles: ["Bundles"], decor: ["Home Decor"], beauty: ["Beauty"], pre: ["Pre-order"], others: ["Others"] };   // the category chips, in this order
-  var CK = Object.keys(COLS), GRID = 8, FULL = 4;   /* landing page shows 8 per category (Aayush, 18 Dec) */   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
+  var CK = Object.keys(COLS), GRID = 8, ALLMAX = 12, FULL = 4;   /* landing page shows 8 per category (Aayush, 18 Dec) */   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
   var CHIPS = ["All", "Clothes", "Jewelry", "Bundles", "Home Decor", "Beauty", "Pre-order", "Others"];   // order set by Aayush, 18 Dec
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
@@ -611,8 +611,15 @@ button.bk{border:0;background:none;padding:0}
   function autoSplit(c) {
     var l = Object.keys(ITEMS).map(function (k) { return ITEMS[k]; })
       .filter(function (x) { return there(x.id) && inColour(x, c); })
-      .sort(function (a, b) { return b.added - a.added; }).map(function (x) { return x.id; });
-    return { top: l.slice(0, GRID), rest: l.slice(GRID) };
+      .sort(function (a, b) { return b.added - a.added; });
+    // Default per category (Aayush, 18 Dec): newest 2 of each type (Sarees 2, Kurti Sets 2…), max GRID.
+    // If that gives fewer than GRID (few types), the next newest of the category fill up to GRID. Bundles have no types: newest GRID.
+    var per = {}, top = [];
+    l.forEach(function (x) { var k = c === "bundles" ? x.id : x.cat; if (top.length < GRID && (per[k] || 0) < 2) { per[k] = (per[k] || 0) + 1; top.push(x); } });
+    l.forEach(function (x) { if (top.length < GRID && top.indexOf(x) < 0) top.push(x); });
+    top.sort(function (a, b) { return b.added - a.added; });
+    var ids = top.map(function (x) { return x.id; });
+    return { top: ids, rest: l.map(function (x) { return x.id; }).filter(function (id) { return ids.indexOf(id) < 0; }) };
   }
   // Option A (Aayush, 18 Dec): the automatic list = the newest GRID only. The rest of the category waits in Add pieces.
   // "Shop all" shows the whole category while automatic, and the creator's list once they save their own.
@@ -687,7 +694,7 @@ button.bk{border:0;background:none;padding:0}
     // "All" first (Aayush, 18 Dec: same as the festival page): the first 2 of each picked category, in chip order.
     var tabs = cols.length > 1 ? ["all"].concat(cols) : cols;
     if (tabs.indexOf(st.sw) < 0) st.sw = tabs[0];
-    var grid = st.sw === "all" ? [].concat.apply([], cols.map(function (c) { return onPage(c).slice(0, 2); })).slice(0, GRID) : onPage(st.sw);   // All also keeps the 8 limit (Aayush, 18 Dec)
+    var grid = st.sw === "all" ? [].concat.apply([], cols.map(function (c) { return onPage(c).slice(0, 2); })).slice(0, ALLMAX) : onPage(st.sw);   // All: 2 from each category, max 12 (Aayush, 18 Dec)
     if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>thecraftsarchive.com/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
     var pg = PG();
     P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
