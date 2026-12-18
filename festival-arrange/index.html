@@ -523,7 +523,7 @@ button.bk{border:0;background:none;padding:0}
 
   var COLS = { yellow: ["Yellow", "#D4A017"], green: ["Green", "#1F7A4D"], blue: ["Blue", "#2C6FB7"], orange: ["Orange", "#E07B24"] };
   var CK = Object.keys(COLS), GRID = 12, FULL = 4;   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
-  var CHIPS = ["All", "Clothes", "Jewelry", "Home Decor", "Beauty", "Others", "Pre-order", "Bundles"];
+  var CHIPS = ["All", "Clothes", "Bundles", "Jewelry", "Home Decor", "Beauty", "Pre-order", "Others"];   // Bundles up front, Others last (Aayush, 18 Dec)
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
   var PICKS = ["g3", "b1", "o1", "y2", "g7"];
