@@ -311,13 +311,49 @@ button.bk{border:0;background:none;padding:0}
 .sheet .op .sdot{width:48px;height:48px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .pos .wide{grid-column:1/-1}
 @media (max-width:430px){.stage{gap:18px}.device,.col3,.panel{width:100%}}
+/* v2: all categories, pre-order, bundles, picker */
+.pre{position:absolute;left:0;top:0;z-index:2;white-space:nowrap;border-radius:0 0 8px 0;background:#FF512A;padding:3px 5px 2px;font-size:8px;font-weight:500;line-height:1;color:#fff}
+.ft .im .pre{font-size:9px;padding:4px 7px 3px}
+.coll{position:absolute;inset:0;display:grid;grid-template-columns:62% 1fr;gap:2px;background:#fff}
+.coll.n2{grid-template-columns:58% 1fr}
+.coll div{position:relative;overflow:hidden;background:#F7F4F0}
+.coll div:first-child{grid-row:span 2}
+.coll.n2 div:first-child{grid-row:auto}
+.coll img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.coll .mid img,.im .mid{object-position:center}
+.ft .bn{font-size:11px;letter-spacing:1px;font-weight:500;color:#C73F21}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:#545A70}
+.ph svg{width:42%;height:42%}
+.ph small{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:#6E6E6E}
+.ft .nt{font-size:11px;color:#6E6E6E;margin-top:-4px}
+.card .bd .k{display:block;font-size:10px;font-weight:500;color:#C73F21;letter-spacing:.3px}
+.card .bd .k.g{color:#668091}
+.srch{display:flex;align-items:center;gap:8px;height:44px;margin:4px 0 0;padding:0 12px;border:1px solid #E8EAF0;border-radius:12px;color:#668091}
+.srch svg{width:18px;height:18px;flex:none}
+.srch input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;color:#192438;background:none}
+.pchips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.pchips .l-chip{height:32px;padding:0 12px;font-weight:400}
+.pchips .l-chip[aria-pressed=true]{background:#192438;border-color:#192438;color:#fff}
+.sect{margin:14px 0 -2px;font-size:12px;font-weight:500;color:#545A70;letter-spacing:.2px}
+.sect small{display:block;font-weight:300;color:#668091}
+.sheet .op .thumb{position:relative;width:48px;height:56px;flex:none;border-radius:8px;overflow:hidden;background:#F5F5F5}
+.sheet .op .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.sheet .op .thumb .coll img{position:absolute}
+.sheet .op .thumb .ph svg{width:55%;height:55%}
+.sheet .empty{margin-top:14px;font-size:13px;color:#668091}
+.warnbox{margin:4px 0 0;padding:12px;border-radius:12px;background:#FFF5E6;color:#7A4B00;font-size:14px;line-height:1.45}
+.two-b{display:flex;gap:10px;margin-top:14px}
+.two-b .pbtn{flex:1;margin:0}
+.pbtn.red{background:#DC3F3F}
+.hint.soft{color:#7A4B00}
+.sheet .op .thumb .ph small{display:none}
 </style>
 </head>
 <body>
 
 <div class="intro">
   <h1>Arrange pieces on the festival page</h1>
-  <p>Same Arrange as the one live today, now for yourstore/sankranti. Phone = the live festival page design. Partner column = today's Coupons and Products pages. Only the parts tagged <b>NEW</b> are new. Pieces, categories, prices and coupon are <b>samples</b>.</p>
+  <p>The creator chooses the pieces in each festival colour on yourstore/sankranti: from every category, plus pre-order pieces and bundles. Colours they don't touch fill themselves. Phone = the live festival page. Partner column = today's Coupons page. Only the parts tagged <b>NEW</b> are new. Pieces, prices and coupon are <b>samples</b>.</p>
 </div>
 
 <div class="stage">
@@ -330,38 +366,33 @@ button.bk{border:0;background:none;padding:0}
     <div class="pcard">
       <div class="eyebrow">Try it</div>
       <ol>
-        <li>In the partner app, tap <b style="font-weight:500">Arrange pieces</b>.</li>
-        <li>Choose a part of the page, for example Home Decor.</li>
-        <li>Drag a piece onto another to swap. Tap × to remove. Tap Add pieces to select more.</li>
-        <li>Tap <b style="font-weight:500">Save</b> and look at the shopper's phone.</li>
+        <li>On the coupon card, tap <b style="font-weight:500">Arrange pieces</b>, then a colour.</li>
+        <li>Tap × to remove a piece. Drag one onto another to swap.</li>
+        <li>Tap <b style="font-weight:500">Add pieces</b>: filter by category or search, select, add.</li>
+        <li>Tap <b style="font-weight:500">Save</b> and tap that colour on the shopper's phone.</li>
       </ol>
     </div>
     <div class="pcard">
-      <div class="eyebrow">Way in, partner app</div>
-      <div class="pos" data-opt="entry">
-        <button type="button" data-v="a">A · Coupon card<span>Next to Copy link</span></button>
-        <button type="button" data-v="b">B · Products page<span>A Festival page tile</span></button>
+      <div class="eyebrow">Colours nobody touched fill with</div>
+      <div class="pos" data-opt="auto">
+        <button type="button" data-v="a">A · Ready pieces<span>All categories, no pre-order or bundles</span></button>
+        <button type="button" data-v="b">B · Everything<span>Also pre-order and bundles</span></button>
       </div>
-    </div>
-    <div class="pcard">
-      <div class="eyebrow">Home Decor, place on the page</div>
-      <div class="pos" data-opt="place">
-        <button type="button" data-v="a">A · After colours<span>Higher on the page</span></button>
-        <button type="button" data-v="b">B · After picks<span>Clothes stay first</span></button>
-      </div>
-      <div class="eyebrow">Home Decor, look</div>
-      <div class="pos" data-opt="look">
-        <button type="button" data-v="a">A · Grid<span>Like the colours</span></button>
-        <button type="button" data-v="b">B · Row<span>Scrolls sideways</span></button>
+      <div class="eyebrow">Pieces without a colour</div>
+      <div class="pos" data-opt="nocol">
+        <button type="button" data-v="a">A · Can be added<span>In their own list</span></button>
+        <button type="button" data-v="b">B · Any piece<span>Even another colour</span></button>
+        <button type="button" data-v="c" class="wide">C · Never<span>Only pieces of this colour</span></button>
       </div>
     </div>
     <div class="pcard">
       <div class="eyebrow">Later on</div>
       <div class="pos">
-        <button type="button" id="sell">Decor piece sells out<span>It leaves the page</span></button>
-        <button type="button" id="none">No Home Decor left<span>Section is hidden</span></button>
+        <button type="button" id="sell">A piece sells out<span>It leaves the page</span></button>
+        <button type="button" id="selloutall">Creator's Yellow pieces sell out<span>Back to automatic</span></button>
+        <button type="button" id="newpiece">Creator adds a blue piece<span>Where does it go?</span></button>
         <button type="button" id="fail" aria-pressed="false">Save fails<span>Changes stay on screen</span></button>
-        <button type="button" id="fresh">Start again<span>Default page</span></button>
+        <button type="button" id="fresh" class="wide">Start again<span>Default page</span></button>
       </div>
       <span class="note" id="evnote" aria-live="polite"></span>
     </div>
@@ -374,8 +405,8 @@ button.bk{border:0;background:none;padding:0}
 
   <div class="col3">
     <div class="tabs" id="tabs" role="tablist" aria-label="Partner app screen">
-      <button type="button" role="tab" data-mode="home">1 · Way in</button>
-      <button type="button" role="tab" data-mode="ask">2 · Which part</button>
+      <button type="button" role="tab" data-mode="home">1 · Coupon</button>
+      <button type="button" role="tab" data-mode="ask">2 · Colour</button>
       <button type="button" role="tab" data-mode="arrange">3 · Arrange</button>
     </div>
     <section class="partner" id="partner" aria-label="Partner app"></section>
@@ -391,107 +422,134 @@ button.bk{border:0;background:none;padding:0}
   var IK = "https://ik.imagekit.io/3quk5czhx/";
   function src(p, w) { return /^f_/.test(p) ? p : IK + "temp/" + p + "?tr=w-" + w; }
   var LOGO = IK + "store/0b571484-fe75-423f-8070-90bc4de4cb4c_TheCraftsArchive_profile_stacked_1080.png?tr=w-96";
-
-  // ── Sample pieces. Photos: the live store's (clothes, jewelry) and our own category tiles (Home Decor). [photo, name, category, MRP, centre crop] ──
-  var ITEMS = {
-    y1: ["8f448a93-74b5-447f-a2b3-20eb630c3cde_model_34turn%20(14).webp", "", "", 0],
-    y2: ["413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "Yellow Cotton Saree", "Sarees", 3450],
-    y3: ["4fe7fd1e-f4ca-4e99-8eca-37a4bb5981e6_Adarsh.webp", "Pale Yellow Kota Saree", "Sarees", 2950],
-    y4: ["446f9481-55f1-4fe3-8ba5-7965a260da7e_model_34turn%20(14).webp", "Golden Rod Sharara Set", "Kurti Sets", 3000],
-    g1: ["ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "Green Dharmavaram Silk Saree", "Sarees", 11500],
-    g2: ["66471b96-81a9-4ef8-81ed-b02e5095edff_AI%20Fashion%20Models-14a909d4-c0a9-5d01-adfb-0faa5ca09daf.webp", "Green Brown Silk Saree", "Sarees", 21000],
-    g3: ["87f5ff42-faad-4b1b-a24d-b0f3eec5a68a_AI%20Fashion%20Models-4a866eca-ebf0-4d70-bd36-fb835609de10.webp", "Green Pre-Draped Saree Set", "Ready to Wear Sarees", 3150],
-    g4: ["ac2e0c48-b392-4608-9ddf-43c307f9465f_IMG_20261126_114715%20(AI%20Fashion%20Models)%20(1).webp", "Green Mulmul Cotton Kurti Set", "Kurti Sets", 2875],
-    g5: ["479a15fb-4cfe-4f24-b5f7-979cb9bc909f_SP1JVT0021_Kurti_1%20(Virtual%20Model).webp", "Green Sambalpuri Kurti", "Kurti Tops", 900],
-    g6: ["36b13f80-b393-48ca-85b7-be6c92a82519_Virtual%20Model-d98e2541-6451-4841-9eba-a75a6fa5e8a5.webp", "Sage Sambalpuri Kurti", "Kurti Tops", 900],
-    g7: ["345cc0e4-40a3-4549-8ee0-2f225d273d0d_IMG_20260729_142950__01%20(AI%20Fashion%20Models).webp", "Green Saree, Red Border", "Sarees", 4850],
-    b1: ["1d9e42c8-8bbd-42f6-a304-7120b15b748c_AI%20Fashion%20Models-14141d48-6cca-5754-8196-d886ffedeba2.webp", "Cerulean Pure Silk Saree", "Sarees", 13250],
-    b2: ["e4cfaa7a-439b-4b3b-95c9-74fc22a6573a_AI%20Fashion%20Models-82850820-9b3b-5921-8b28-e4f5724da68b.webp", "Navy Cotton Saree", "Sarees", 2650],
-    b3: ["03285f28-d1eb-4f10-bc20-ab0363dfbc47_AI%20Fashion%20Models-84747e00-260d-58db-8778-edf89a579831.webp", "Dark Indigo Silk Saree", "Sarees", 13250],
-    o1: ["620830c8-5e01-48d6-a504-f3ae966f703c_AI%20Fashion%20Models-19b836ef-879c-57e4-b4f3-79ded63d26ff.webp", "Orange Pure Silk Saree", "Sarees", 13250],
-    o2: ["b808f72b-6b9f-4037-ba89-c74d0e108a74_AI%20Fashion%20Models-e011d369-ca3e-4e66-b2ae-f30490c03c21.webp", "Orange and Blue Saree", "Sarees", 3200],
-    o3: ["789c8f7b-458e-476e-8702-7026251605c8_AI%20Fashion%20Models-88b38240-3bdd-535e-a624-495097a3c017.webp", "Rust Dharmavaram Silk Saree", "Sarees", 15000],
-    j1: ["e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp", "Hasli Necklace", "Necklaces", 1850, 1],
-    j2: ["64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "German Silver Set", "Necklaces", 1450, 1],
-    j3: ["46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp", "Terracotta Earrings", "Earrings", 650, 1],
-    j4: ["aa200aba-8fdd-4d45-8715-8d21dd7ffc3e_Lambani.webp", "Lambani Necklace", "Necklaces", 1250, 1],
-    d1: ["f_showpieces_v1_comp.webp", "Brass Puja Showpiece Set", "Showpieces", 2999, 1],
-    d2: ["f_lamps_candles_v1_comp.webp", "Hand-Painted Lamp", "Lamps & Candles", 1499, 1],
-    d3: ["f_cushion_covers_v1_comp.webp", "Block Print Cushion Covers", "Cushion Covers", 699, 1],
-    d4: ["f_wall_decor_v1_comp.webp", "Botanical Wall Frames", "Wall Decor", 1999, 1],
-    d5: ["f_carpets_mats_v1_comp.webp", "Cotton Dhurrie Rug", "Carpets & Mats", 2499, 1]
+  var ICON = {
+    Beauty: '<rect x="9" y="3" width="6" height="6" rx="1"/><path d="M9 9l-1 12h8l-1-12"/><path d="M11 13h2"/>',
+    Others: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16"/>'
   };
-  delete ITEMS.y1;
-  Object.keys(ITEMS).forEach(function (k, i) { var r = ITEMS[k]; ITEMS[k] = { id: k, img: r[0], name: r[1], cat: r[2], mrp: r[3], mid: !!r[4], added: 100 - i }; });
+
+  // ── Sample pieces. Photos: the live store's and our category tiles; beauty and others have none, so they show the category icon.
+  // [id, kind, photo(s), name, category, chip group, colour family (null = no colour set), price, centre crop, bundle: separately]
+  var ROWS = [
+    ["y1", "piece", "413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "Yellow Cotton Saree", "Sarees", "Clothes", "yellow", 3450],
+    ["y2", "piece", "446f9481-55f1-4fe3-8ba5-7965a260da7e_model_34turn%20(14).webp", "Golden Rod Peplum Sharara Set", "Kurti Sets", "Clothes", "yellow", 3000],
+    ["j1", "piece", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp", "Silver Hasli Choker", "Necklaces", "Jewelry", "grey", 1850, 1],
+    ["j5", "piece", "8e55e7c4-03f2-456e-951d-49bcc5e748ed_paka%20meenakari.webp", "Meenakari Gold Jhumkas", "Earrings", "Jewelry", "yellow", 2450, 1],
+    ["d1", "piece", "f_showpieces_v1_comp.webp", "Brass Puja Showpiece Set", "Showpieces", "Home Decor", "yellow", 2999, 1],
+    ["be3", "piece", "", "Haldi Ubtan Face Pack", "Skin care", "Beauty", "yellow", 399],
+    ["g1", "piece", "ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "Green Dharmavaram Silk Saree", "Sarees", "Clothes", "green", 11500],
+    ["g2", "piece", "66471b96-81a9-4ef8-81ed-b02e5095edff_AI%20Fashion%20Models-14a909d4-c0a9-5d01-adfb-0faa5ca09daf.webp", "Green Brown Silk Saree", "Sarees", "Clothes", "green", 21000],
+    ["g3", "piece", "87f5ff42-faad-4b1b-a24d-b0f3eec5a68a_AI%20Fashion%20Models-4a866eca-ebf0-4d70-bd36-fb835609de10.webp", "Green Pre-Draped Saree Set", "Ready to Wear Sarees", "Clothes", "green", 3150],
+    ["g4", "piece", "ac2e0c48-b392-4608-9ddf-43c307f9465f_IMG_20261126_114715%20(AI%20Fashion%20Models)%20(1).webp", "Green Mulmul Cotton Kurti Set", "Kurti Sets", "Clothes", "green", 2875],
+    ["g5", "piece", "479a15fb-4cfe-4f24-b5f7-979cb9bc909f_SP1JVT0021_Kurti_1%20(Virtual%20Model).webp", "Sambalpuri Cotton Ikat Kurti", "Kurti Tops", "Clothes", "green", 900],
+    ["g7", "piece", "345cc0e4-40a3-4549-8ee0-2f225d273d0d_IMG_20260729_142950__01%20(AI%20Fashion%20Models).webp", "Green Saree, Red Border", "Sarees", "Clothes", "green", 4850],
+    ["b1", "piece", "1d9e42c8-8bbd-42f6-a304-7120b15b748c_AI%20Fashion%20Models-14141d48-6cca-5754-8196-d886ffedeba2.webp", "Cerulean Pure Silk Saree", "Sarees", "Clothes", "blue", 13250],
+    ["b2", "piece", "4fe7fd1e-f4ca-4e99-8eca-37a4bb5981e6_Adarsh.webp", "Peacock Blue Kota Doria Saree", "Sarees", "Clothes", "blue", 2950],
+    ["b3", "piece", "03285f28-d1eb-4f10-bc20-ab0363dfbc47_AI%20Fashion%20Models-84747e00-260d-58db-8778-edf89a579831.webp", "Dark Indigo Silk Saree", "Sarees", "Clothes", "blue", 13250],
+    ["o1", "piece", "620830c8-5e01-48d6-a504-f3ae966f703c_AI%20Fashion%20Models-19b836ef-879c-57e4-b4f3-79ded63d26ff.webp", "Orange Pure Silk Saree", "Sarees", "Clothes", "orange", 13250],
+    ["o3", "piece", "789c8f7b-458e-476e-8702-7026251605c8_AI%20Fashion%20Models-88b38240-3bdd-535e-a624-495097a3c017.webp", "Rust Dharmavaram Silk Saree", "Sarees", "Clothes", "orange", 15000],
+    ["j3", "piece", "46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp", "Terracotta Earrings", "Earrings", "Jewelry", "orange", 650, 1],
+    ["d2", "piece", "f_lamps_candles_v1_comp.webp", "Hand-Painted Lamp", "Lamps & Candles", "Home Decor", "orange", 1499, 1],
+    ["d3", "piece", "f_cushion_covers_v1_comp.webp", "Block Print Cushion Covers", "Cushion Covers", "Home Decor", "orange", 699, 1],
+    ["j2", "piece", "64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "German Silver Necklace Set", "Necklaces", "Jewelry", "grey", 1450, 1],
+    ["d4", "piece", "f_wall_decor_v1_comp.webp", "Botanical Wall Frames", "Wall Decor", "Home Decor", "white", 1999, 1],
+    ["d5", "piece", "f_carpets_mats_v1_comp.webp", "Cotton Dhurrie Rug", "Carpets & Mats", "Home Decor", "grey", 2499, 1],
+    ["c9", "piece", "9b6428aa-d134-4832-abaf-0fcb9f55fd9d_IMG_20261126_123323%20(AI%20Fashion%20Models).webp", "Red Sanganeri Print Kurti Set", "Kurti Sets", "Clothes", "red", 2450],
+    ["p1", "pre", "7b8c1cd3-b5ca-42b5-a59f-f6ee937b57b9_AI%20Fashion%20Models-65646502-2095-5dfd-99e5-21861c6a3d77.webp", "Paithani Silk Saree, woven to order", "Sarees", "Clothes", "green", 21500],
+    ["p2", "pre", "6191d993-bbad-4deb-8fc1-40a95bce2fc2_IMG_20260730_102650%20(AI%20Fashion%20Models).webp", "Teal Silk Saree, woven to order", "Sarees", "Clothes", "green", 5200],
+    ["p3", "pre", "d7b3a6fe-508e-476d-b39e-4454c92431df_AI%20Fashion%20Models-5eed755c-bfa1-562d-b9e2-f499c4f97260.webp", "Plum Paithani, woven to order", "Sarees", "Clothes", "purple", 22500],
+    ["n1", "bundle", ["413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp"], "Haldi Day Saree + Hasli", "Bundle", "Bundles", ["yellow", "grey"], 4790, 0, 5300],
+    ["n2", "bundle", ["ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp"], "Pongal Saree + Silver Set", "Bundle", "Bundles", ["green", "grey", "orange"], 12600, 0, 13600],
+    ["be1", "piece", "", "Kumkum & Haldi Gift Box", "Puja essentials", "Beauty", null, 450],
+    ["be2", "piece", "", "Herbal Kajal", "Eye care", "Beauty", null, 299],
+    ["ot1", "piece", "", "Kite and Manja Set", "Festive", "Others", null, 650],
+    ["ot2", "piece", "", "Handmade Gift Hamper", "Gifts", "Others", null, 1999],
+    ["y9", "piece", "66429bba-b8b9-4d60-ba5b-b6b4fdfe3969_IMG_20261028_132133%20(AI%20Fashion%20Models).webp", "Duck Egg Blue Sharara Set", "Kurti Sets", "Clothes", "blue", 3850]
+  ];
+  var ITEMS = {};
+  ROWS.forEach(function (r, i) {
+    ITEMS[r[0]] = { id: r[0], kind: r[1], img: r[2], name: r[3], cat: r[4], grp: r[5], fam: r[6], mrp: r[7], mid: !!r[8], sep: r[9], added: 100 - i };
+  });
+  ITEMS.y9.later = true;   // the piece the creator adds to the store later on
   var OFF = 10;   // the sample coupon, SANKRANTI10
-  function offer(x) { return Math.round(x.mrp * (100 - OFF)) / 100; }
+  function shopPrice(x) { return x.kind === "piece" ? Math.round(x.mrp * (100 - OFF)) / 100 : x.mrp; }   // pre-order never gets the code; bundle: its own price
+  function famsOf(x) { return x.kind === "bundle" ? x.fam : x.fam ? [x.fam] : []; }
+  function inColour(x, c) { return famsOf(x).indexOf(c) >= 0; }
 
-  // ── The parts of the page with pieces. def = what the page picks by itself today; pool = everything that may go there ──
-  var ALLC = ["y2", "y3", "y4", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "b1", "b2", "b3", "o1", "o2", "o3"];
-  var PARTS = {
-    yellow: { name: "Yellow", dot: "#D4A017", max: 8, def: ["y2", "y3", "y4"], pool: ["y2", "y3", "y4"] },
-    green: { name: "Green", dot: "#1F7A4D", max: 8, def: ["g1", "g2", "g3", "g4", "g5", "g6"], pool: ["g1", "g2", "g3", "g4", "g5", "g6", "g7"] },
-    blue: { name: "Blue", dot: "#2C6FB7", max: 8, def: ["b1", "b2"], pool: ["b1", "b2", "b3"] },
-    orange: { name: "Orange", dot: "#E07B24", max: 8, def: ["o1", "o2"], pool: ["o1", "o2", "o3"] },
-    decor: { name: "Home Decor", max: 8, def: ["d1", "d2", "d3", "d4", "d5"], pool: ["d1", "d2", "d3", "d4", "d5"] },
-    picks: { name: "Satish's picks", max: 5, min: 3, def: ["g3", "b1", "o2", "y4", "g7"], pool: ALLC.concat(["j1", "j2", "j3", "j4", "d1", "d2", "d3", "d4", "d5"]) }
-  };
-  var COLS = ["yellow", "green", "blue", "orange"], ORDER = COLS.concat(["decor", "picks"]);
+  var COLS = { yellow: ["Yellow", "#D4A017"], green: ["Green", "#1F7A4D"], blue: ["Blue", "#2C6FB7"], orange: ["Orange", "#E07B24"] };
+  var CK = Object.keys(COLS), MAX = 8, FULL = 4;
+  var CHIPS = ["All", "Clothes", "Jewelry", "Home Decor", "Beauty", "Others", "Pre-order", "Bundles"];
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
+  var PICKS = ["g3", "b1", "o1", "y2", "g7"];
 
-  // ── State ──
-  var st = { entry: "a", place: "a", look: "a", mode: "home", part: "decor", sw: "yellow", saved: {}, gone: {}, draft: null, reset: false, quick: null, adding: null, fail: false, note: "" };
-  function live(l) { return l.filter(function (id) { return !st.gone[id]; }); }
-  function shown(p) { return live(st.saved[p] || PARTS[p].def); }
-  function rest(p) { return live(PARTS[p].pool).filter(function (id) { return st.draft.indexOf(id) < 0; }); }
+  var st = { auto: "a", nocol: "a", mode: "home", part: "yellow", sw: "yellow", saved: {}, gone: {}, draft: null, quick: null, adding: null, chip: "All", q: "", confirm: false, fail: false, note: "" };
+  function there(id) { return !st.gone[id] && !ITEMS[id].later; }
+  function live(l) { return l.filter(there); }
+  function auto(c) {   // what a colour shows when the creator never touched it: newest first, max 2 per category, 8
+    var per = {}, out = [];
+    Object.keys(ITEMS).map(function (k) { return ITEMS[k]; })
+      .filter(function (x) { return there(x.id) && inColour(x, c) && (x.kind === "piece" || st.auto === "b"); })
+      .sort(function (a, b) { return b.added - a.added; })
+      .forEach(function (x) { var k = x.cat; if (out.length < MAX && (per[k] || 0) < 2) { per[k] = (per[k] || 0) + 1; out.push(x.id); } });
+    return out;
+  }
+  function shown(c) {
+    var s = st.saved[c];
+    if (!s) return auto(c);
+    if (!s.length) return [];
+    var l = live(s);
+    return l.length ? l : auto(c);   // every chosen piece sold out: back to automatic, not hidden
+  }
   function same(a, b) { return a.join() === b.join(); }
   function dirty() { return !same(st.draft, shown(st.part)) || (st.reset && !!st.saved[st.part]); }
 
   function svg(d, w) { return '<svg viewBox="0 0 24 24"' + (w ? ' width="' + w + '" height="' + w + '"' : "") + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var I = { burger: svg('<path d="M3 6h18M3 12h12M3 18h18"/>').replace("<svg", '<svg class="bg"'), cart: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>', 21), back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>', 24),
-    arr: svg('<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), go: svg('<path d="M9 6l6 6-6 6"/>').replace("<svg", '<svg class="ch"') };
+    arr: svg('<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), go: svg('<path d="M9 6l6 6-6 6"/>').replace("<svg", '<svg class="ch"'), find: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>') };
   var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   var KITES = '<svg class="art" viewBox="0 0 400 300" aria-hidden="true"><circle cx="330" cy="70" r="44" fill="#F6A623" opacity=".9"/><path d="M170 30 L250 120 L170 210 L90 120 Z" fill="#E36414"/><path d="M170 30 V210 M90 120 H250" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M170 210 Q150 250 190 270 Q230 290 210 300" fill="none" stroke="#fff" stroke-width="2"/><path d="M300 150 L340 196 L300 242 L260 196 Z" fill="#C8102E"/><path d="M300 150 V242 M260 196 H340" stroke="#fff" stroke-width="1.5" opacity=".7"/><path d="M300 242 Q290 270 312 292" fill="none" stroke="#fff" stroke-width="1.5"/></svg>';
 
-  // ── Shopper phone ──
-  function tile(id, nth) {
-    var x = ITEMS[id];
-    return '<div class="ft' + (x.mid ? " mid" : "") + '"><div class="im"><img loading="lazy" src="' + src(x.img, 400) + '" alt="">' + (nth ? '<span class="nth">' + nth + '</span>' : "") + '</div>' + (nth ? "" : '<div class="ct">' + esc(x.cat) + '</div>') +
-      '<div class="nm"' + (nth ? ' style="margin-top:0"' : "") + '>' + esc(x.name) + '</div><div class="pr">' + money(offer(x)) + '<s>' + money(x.mrp) + '</s></div></div>';
+  // One photo box for any kind: a photo, a bundle collage (BundleCollage: big + stack) or the category icon.
+  function photo(x, w) {
+    if (x.kind === "bundle") {
+      var n = Math.min(x.img.length, 3);
+      return '<div class="coll n' + n + '">' + x.img.slice(0, 3).map(function (p) { var j = /Hasli|Silver|Terracotta/.test(p); return '<div' + (j ? ' class="mid"' : "") + '><img loading="lazy" src="' + src(p, w) + '" alt=""' + (j ? ' style="object-position:center"' : "") + '></div>'; }).join("") + '</div>';
+    }
+    if (!x.img) return '<div class="ph" style="background:' + (x.grp === "Beauty" ? "#FCE0E9" : "#F5F5F5") + '">' + svg(ICON[x.grp]).replace('stroke-width="2"', 'stroke-width="1.5"') + '<small>sample, no photo</small></div>';
+    return '<img loading="lazy" src="' + src(x.img, w) + '" alt=""' + (x.mid ? ' style="object-position:center"' : "") + ' draggable="false">';
   }
-  function grid(l) { return '<div class="fgrid">' + l.map(function (id) { return tile(id); }).join("") + '</div>'; }
-  function row(l, n) { return '<div class="frow">' + l.map(function (id, i) { return tile(id, n && i + 1); }).join("") + '</div>'; }
-  function decor() {
-    var l = shown("decor"); if (!l.length) return "";
-    return '<section class="sec" id="s-decor"><span class="newtag">NEW SECTION</span><h3 class="fest">Home Decor for Sankranti</h3><div class="sb">Wall decor, showpieces, lamps and more</div>' + (st.look === "a" ? grid(l) : row(l)) + '</section>';
+
+  // ── Shopper phone: the live festival page; only the colour grid's pieces change ──
+  function tile(id, nth) {
+    var x = ITEMS[id], b = x.kind === "bundle";
+    var label = b ? '<div class="bn">BUNDLE · ' + x.img.length + ' PIECES</div>' : (nth ? "" : '<div class="ct">' + esc(x.cat) + '</div>');
+    var price = b ? money(x.mrp) + '<s>' + money(x.sep) + '</s>' : x.kind === "pre" ? money(x.mrp) : money(shopPrice(x)) + '<s>' + money(x.mrp) + '</s>';
+    return '<div class="ft' + (x.mid ? " mid" : "") + '"><div class="im">' + photo(x, 400) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + (nth ? '<span class="nth">' + nth + '</span>' : "") + '</div>' + label +
+      '<div class="nm"' + (nth ? ' style="margin-top:0"' : "") + '>' + esc(x.name) + '</div><div class="pr">' + price + '</div>' + (x.kind === "pre" ? '<div class="nt">Ready in 21 days · festival code not applied</div>' : "") + '</div>';
   }
   function renderPhone() {
-    var P = $("#page"), y = P.scrollTop, cols = COLS.filter(function (c) { return shown(c).length; });
+    var P = $("#page"), y = P.scrollTop, cols = CK.filter(function (c) { return shown(c).length; });
     if (cols.indexOf(st.sw) < 0) st.sw = cols[0];
-    var picks = shown("picks");
     P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
       '<section class="hero"><div class="ln"></div><div class="dots"></div>' + KITES + '<div class="in"><div class="eb">THE SANKRANTI EDIT</div><h2 class="fest">New harvest, new handloom</h2><p>For Bhogi, Pongal and kite days. Handpicked by Satish.</p><div class="of"><b class="fest">10% off</b>till 16 Jan</div><div class="cd"><b>SANKRANTI10</b>Auto-applied at checkout</div></div></section>' +
-      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Wear the colours of Sankranti</h3><div class="sb">Harvest yellow, fresh green and kite-sky blue</div><div class="sws" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '"><i style="background:' + PARTS[c].dot + '"></i>' + PARTS[c].name + '</button>'; }).join("") + '</div>' + grid(shown(st.sw)) + '</section>' : "") +
-      (st.place === "a" ? decor() : "") +
-      '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit for Sankranti.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j1.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 10% festive<b>' + money(offer(ITEMS.b1) + offer(ITEMS.j1) + offer(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
-      (picks.length >= 3 ? '<section class="sec" id="s-picks"><h3 class="fest">Satish’s picks for Sankranti</h3><div class="sb">Today’s top five, chosen from the whole store</div>' + row(picks, true) + '</section>' : "") +
-      (st.place === "b" ? decor() : "") +
+      (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Wear the colours of Sankranti</h3><div class="sb">Harvest yellow, fresh green and kite-sky blue</div><div class="sws" role="tablist">' + cols.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '"><i style="background:' + COLS[c][1] + '"></i>' + COLS[c][0] + '</button>'; }).join("") + '</div><div class="fgrid">' + shown(st.sw).map(function (id) { return tile(id); }).join("") + '</div></section>' : "") +
+      '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit for Sankranti.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 10% festive<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
+      '<section class="sec"><h3 class="fest">Satish’s picks for Sankranti</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
       '<section class="clos"><div class="dots"></div><h3 class="fest">Ring in Sankranti in handloom</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
     P.scrollTop = y;
-    var own = ORDER.some(function (p) { return st.saved[p]; }), t = $("#viewtag");
-    t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "DEFAULT PAGE";
+    var own = CK.some(function (c) { return st.saved[c]; }), t = $("#viewtag");
+    t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "AUTOMATIC PIECES";
   }
-  function showPart(p) {   // take the shopper's phone to the part that changed
-    var c = COLS.indexOf(p) >= 0; if (c && shown(p).length) st.sw = p;
+  function showColour(c) {
+    if (shown(c).length) st.sw = c;
     renderPhone();
-    var s = $("#s-" + (c ? "colours" : p)), P = $("#page");
+    var s = $("#s-colours"), P = $("#page");
     if (!s) return;
     P.scrollTop = s.offsetTop - 8; s.classList.add("changed"); setTimeout(function () { s.classList.remove("changed"); }, 1400);
   }
 
-  // ── Partner app: ways in ──
-  function head(t, b) { return '<div class="th">' + '<button type="button" class="bk" ' + (b || 'tabindex="-1"') + ' aria-label="Back">' + I.back + '</button><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + t + '</h2>'; }
+  // ── Partner app ──
+  function head(t, b) { return '<div class="th"><button type="button" class="bk" ' + (b || 'tabindex="-1"') + ' aria-label="Back">' + I.back + '</button><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + t + '</h2>'; }
   function coupons() {
     return head("Discounts & Coupons") + '</div><div class="cw">' +
       '<div class="cbox"><div class="r"><span class="up">Store-wide discount</span><span class="lk">Set one up →</span></div><div class="sm" style="font-size:14px;color:#6B7280">No store-wide discount active — set 5% or 10% off on the Store Discounts screen.</div></div>' +
@@ -500,56 +558,83 @@ button.bk{border:0;background:none;padding:0}
       '<div class="r" style="margin-top:8px"><span style="font-size:12px;font-weight:500;color:#B45309">Pause</span><span style="margin-left:auto;font-size:12px;color:#668091">On my store</span><span class="sw"></span></div>' +
       '<div class="ln"><div class="r"><span style="width:8px;height:8px;border-radius:50%;background:#16A34A"></span><span style="font-size:12px;font-weight:500">Festival page is on</span><span class="sw" style="margin-left:auto"></span></div>' +
       '<div class="two"><span>Copy link</span><span>See the page</span></div>' +
-      (st.entry === "a" ? '<div class="waya"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="ask">' + I.arr + 'Arrange pieces</button></div>' : "") + '</div>' +
+      '<div class="waya"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="ask">' + I.arr + 'Arrange pieces</button></div></div>' +
       '<div class="ln"><span style="font-size:12px;font-weight:500;color:#DC3F3F">Delete</span></div></div></div>';
   }
-  var TL = [["All", "#F5F5F5", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', 25], ["Festival page", "#FFE4C7", '<path d="M12 3l7 8-7 8-7-8z"/><path d="M12 3v16M5 11h14M12 19c-1 2 2 1 1 3"/>', 6, 1], ["Sarees", "#FEEFEB", '<path d="M12 3c-2 0-3 1.5-3.5 3.5L4 21h16l-4.5-14.5C15 4.5 14 3 12 3z"/><path d="M8 9c1.2.6 2.6.6 4 0s2.8-.4 4 0"/>', 11], ["Kurti Sets", "#FFEBB8", '<path d="M9 2.5 5 5.5l1.7 2.6L8 7.4V16h8V7.4l1.3.7L19 5.5l-4-3"/><path d="M9 2.5l3 3.2 3-3.2"/>', 2], ["Home Decor", "#DCE8D5", '<path d="M9 3h6l3 9H6z"/><path d="M12 12v8M8 20h8"/>', 5]];
-  var NAV = [["Home", '<path d="M4 4h6v8H4zM14 4h6v5h-6zM14 13h6v7h-6zM4 16h6v4H4z"/>'], ["Products", '<path d="M5 8h14l1 12H4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'], ["Insights", '<path d="M6 20v-5M12 20V9M18 20V5"/>'], ["Orders", '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 8L12 13l8.7-5M12 22v-9"/>'], ["Settings", '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>']];
-  function thin(d) { return svg(d).replace('stroke-width="2"', 'stroke-width="1.5"'); }
-  function products() {
-    return '<div class="ph1"><h2>Products</h2><span>' + svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', 20) + '</span></div><div class="ptabs"><div class="on">My Store Products <i>25</i></div><div>Add More Products <i>10</i></div></div>' +
-      '<div class="pscroll" style="padding:0 0 12px"><div class="ftr"><div class="row">' + TL.map(function (t) { return '<div class="tile" aria-pressed="' + !!t[4] + '" style="background:' + t[1] + '"><span class="ct">' + t[3] + '</span>' + (t[4] ? '<span class="newtag" style="top:-6px;left:6px;outline:2px solid #fff">NEW</span>' : "") + thin(t[2]) + '<span class="lb">' + t[0] + '</span></div>'; }).join("") + '</div></div>' +
-      '<div class="selrow"><span>Sankranti page</span><span class="arow"><span class="newtag" style="top:-11px;right:4px">NEW</span><button type="button" data-act="ask">' + I.arr + 'Arrange</button></span></div>' +
-      shown("picks").map(function (id) { var x = ITEMS[id]; return '<div class="cc"><div class="top"><img src="' + src(x.img, 160) + '" alt=""><div class="t"><div class="nm">' + esc(x.name) + '</div><span class="br">The Crafts Archive</span><span class="chip">' + esc(x.cat) + '</span></div></div></div>'; }).join("") + '</div>' +
-      '<div class="bnav">' + NAV.map(function (v) { return '<div' + (v[0] === "Products" ? ' class="on"' : "") + '><span>' + thin(v[1]) + '</span>' + v[0] + '</div>'; }).join("") + '</div>';
-  }
+  function sheet(t, body, nonew) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3>' + (nonew ? "" : '<span class="newtag" style="position:static">NEW</span>') + '</div>' + body + '</div>'; }
   function askSheet() {
-    return sheet("Arrange which part?", '<div class="lst">' + ORDER.map(function (p) {
-      var l = shown(p), q = PARTS[p];
-      return '<button type="button" class="op" data-part="' + p + '"' + (live(q.pool).length ? "" : " disabled") + '>' + (q.dot ? '<i class="sdot" style="background:' + q.dot + '"></i>' : '<img src="' + (l[0] ? src(ITEMS[l[0]].img, 160) : "") + '" alt="">') + '<span><b>' + (q.dot ? "Colours: " : "") + esc(q.name) + '</b><small>' + l.length + (l.length === 1 ? " piece · " : " pieces · ") + (st.saved[p] ? "your pieces" : "automatic") + '</small></span>' + I.go + '</button>';
+    return sheet("Arrange which colour?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">These are the Sankranti colours on your page. Colours you don\'t change fill themselves.</p><div class="lst">' + CK.map(function (c) {
+      var l = shown(c), s = st.saved[c];
+      return '<button type="button" class="op" data-part="' + c + '"><i class="sdot" style="background:' + COLS[c][1] + '"></i><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : l.length + (l.length === 1 ? " piece · " : " pieces · ") + (s && live(s).length ? "your pieces" : "automatic")) + '</small></span>' + I.go + '</button>';
     }).join("") + '</div>');
   }
-  function sheet(t, body) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3><span class="newtag" style="position:static">NEW</span></div>' + body + '</div>'; }
-
-  // ── Partner app: arrange one part ──
+  function kindLine(x) {
+    if (x.kind === "pre") return '<span class="k">Pre-order</span>';
+    if (x.kind === "bundle") return '<span class="k">Bundle · ' + x.img.length + ' pieces</span>';
+    return x.fam ? "" : '<span class="k g">No colour set</span>';
+  }
   function card(id, i) {
     var x = ITEMS[id];
-    return '<div class="card' + (x.mid ? " mid" : "") + '" data-id="' + id + '"><div class="im"><img src="' + src(x.img, 340) + '" alt="" draggable="false"></div><span class="num">' + (i + 1) + '</span>' +
+    return '<div class="card' + (x.mid ? " mid" : "") + '" data-id="' + id + '"><div class="im">' + photo(x, 340) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + '</div><span class="num"' + (x.kind === "pre" ? ' style="top:24px"' : "") + '>' + (i + 1) + '</span>' +
       '<button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button><button type="button" class="rmx" data-rm="' + id + '" aria-label="Remove ' + esc(x.name) + '">' + I.x + '</button>' +
-      '<div class="bd"><div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></div>';
+      '<div class="bd">' + kindLine(x) + '<div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></div>';
   }
   function arrange(hint) {
-    var q = PARTS[st.part], n = st.draft.length, full = n >= q.max, left = rest(st.part).length, few = q.min && n > 0 && n < q.min;
-    var msg = few ? "This part needs at least " + q.min + " pieces." : hint || (n ? "Hold a piece, then drag it onto another to swap their places." : "No pieces. Shoppers won't see this part after you save.");
-    return head("Arrange " + esc(q.name), 'data-act="cancel"') + '</div>' +
+    var c = st.part, n = st.draft.length, full = n >= MAX, left = pool().length;
+    var soft = n > 0 && n < FULL;
+    var msg = hint || (n === 0 ? COLS[c][0] + " has no pieces. If you save, shoppers won't see " + COLS[c][0] + " on your page." : soft ? "Add at least " + FULL + " pieces so the grid looks full." : "Hold a piece, then drag it onto another to swap their places.");
+    var canReset = !!st.saved[c] && !st.reset || !same(st.draft, auto(c));
+    return head("Arrange " + COLS[c][0], 'data-act="cancel"') + '</div>' +
       '<div class="qs" role="group" aria-label="Quick sorts">' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
-      '<p class="hint"><span aria-live="polite">' + esc(msg) + '</span><button type="button" class="lnk" data-act="reset"' + (st.saved[st.part] && !st.reset || !same(st.draft, live(q.def)) ? "" : " disabled") + '>Back to default</button></p>' +
+      '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></p>' +
       '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(card).join("") +
-      '<button type="button" class="addc" data-act="add"' + (full || !left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (full ? "Full, " + q.max + " of " + q.max : !left ? "All pieces are in" : n + " of " + q.max) + '</small></button></div></div>' +
-      '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() && !few ? "" : " disabled") + '>Save</button></div>';
+      '<button type="button" class="addc" data-act="add"' + (full || !left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (full ? "Full, " + MAX + " of " + MAX : !left ? "Nothing left to add" : n + " of " + MAX) + '</small></button></div></div>' +
+      '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
+  }
+  // Everything the creator could add to this colour, by the "pieces without a colour" option
+  function pool() {
+    var c = st.part;
+    return Object.keys(ITEMS).filter(function (id) {
+      var x = ITEMS[id];
+      if (!there(id) || st.draft.indexOf(id) >= 0) return false;
+      if (inColour(x, c)) return true;
+      if (st.nocol === "b") return true;
+      return st.nocol === "a" && !famsOf(x).length;
+    });
   }
   function addSheet() {
-    var q = PARTS[st.part], room = q.max - st.draft.length, k = st.adding.length;
-    return sheet("Add pieces", '<div class="lst">' + rest(st.part).map(function (id) {
+    var c = st.part, room = MAX - st.draft.length, k = st.adding.length, q = st.q.trim().toLowerCase();
+    var list = pool().filter(function (id) {
+      var x = ITEMS[id], g = st.chip;
+      var okChip = g === "All" || (g === "Pre-order" ? x.kind === "pre" : g === "Bundles" ? x.kind === "bundle" : x.grp === g && x.kind === "piece");
+      return okChip && (!q || x.name.toLowerCase().indexOf(q) >= 0);
+    }).sort(function (a, b) { return ITEMS[b].added - ITEMS[a].added; });
+    var mine = list.filter(function (id) { return inColour(ITEMS[id], c); }), none = list.filter(function (id) { return !famsOf(ITEMS[id]).length; }), other = list.filter(function (id) { return famsOf(ITEMS[id]).length && !inColour(ITEMS[id], c); });
+    function op(id) {
       var x = ITEMS[id], on = st.adding.indexOf(id) >= 0;
-      return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + on + '"' + (!on && k >= room ? " disabled" : "") + '><img src="' + src(x.img, 160) + '" alt=""' + (x.mid ? ' style="object-position:center"' : "") + '><span><b>' + esc(x.name) + '</b><small>' + esc(x.cat) + ' · ' + money(x.mrp) + '</small></span><i class="cbx"></i></button>';
-    }).join("") + '</div><button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Room for " + room + " more") + '</button>');
+      var sub = (x.kind === "pre" ? "Pre-order · " : x.kind === "bundle" ? "Bundle · " : esc(x.grp) + " · ") + (x.kind === "piece" && x.fam && !inColour(x, c) ? x.fam[0].toUpperCase() + x.fam.slice(1) + " · " : "") + money(x.mrp);
+      return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + on + '"' + (!on && k >= room ? " disabled" : "") + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
+    }
+    function group(t, sub, ids) { return ids.length ? '<div class="sect">' + t + (sub ? '<small>' + sub + '</small>' : "") + '</div>' + ids.map(op).join("") : ""; }
+    var body = '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search your pieces" value="' + esc(st.q) + '" aria-label="Search your pieces"></label>' +
+      '<div class="pchips" role="group" aria-label="Category">' + CHIPS.map(function (g) { return '<button type="button" class="l-chip" data-chip="' + g + '" aria-pressed="' + (st.chip === g) + '">' + g + '</button>'; }).join("") + '</div>' +
+      '<div class="lst">' + (list.length ? group(COLS[c][0] + " pieces", "", mine) +
+        group("Pieces without a colour", "Add one only if it suits " + COLS[c][0] + ".", none) +
+        group("Other colours", "", other) : '<p class="empty">No pieces here. Only live, in-stock pieces of your store show.</p>') +
+      (st.nocol === "c" ? '<p class="empty">Pieces without a colour don\'t show here.</p>' : "") + '</div>' +
+      '<button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Room for " + room + " more") + '</button>';
+    return sheet("Add to " + COLS[c][0], body);
+  }
+  function confirmSheet() {
+    var c = COLS[st.part][0];
+    return sheet("Hide " + c + "?", '<p class="warnbox">You removed every piece. Shoppers won\'t see ' + c + ' on your page. You can add pieces back any time.</p><div class="two-b"><button type="button" class="pbtn ol" data-act="keep">Keep editing</button><button type="button" class="pbtn red" data-act="hide">Hide ' + c + '</button></div>', true);
   }
   function renderPartner(hint) {
-    var P = $("#partner"), o = $("#pscroll"), y = o ? o.scrollTop : 0, l = $("#partner .lst"), ly = l ? l.scrollTop : 0;
-    P.innerHTML = (st.mode === "arrange" ? arrange(hint) : st.entry === "a" ? coupons() : products()) + (st.mode === "ask" ? askSheet() : st.adding ? addSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
+    var P = $("#partner"), o = $("#pscroll"), y = o ? o.scrollTop : 0, l = $("#partner .lst"), ly = l ? l.scrollTop : 0, focusQ = document.activeElement && document.activeElement.id === "q";
+    P.innerHTML = (st.mode === "arrange" ? arrange(hint) : coupons()) + (st.mode === "ask" ? askSheet() : st.adding ? addSheet() : st.confirm ? confirmSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
     if ($("#pscroll")) $("#pscroll").scrollTop = y;
     if ($("#partner .lst")) $("#partner .lst").scrollTop = ly;
+    if (focusQ && $("#q")) { var q = $("#q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
     $$("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === st.mode); });
   }
   var snackT;
@@ -558,13 +643,15 @@ button.bk{border:0;background:none;padding:0}
     s.innerHTML = '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="' + (bad ? "M8.5 8.5l7 7M15.5 8.5l-7 7" : "M7.5 12.5l3 3 6-6.5") + '" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(m) + '</span></div>';
     s.className = "snack on" + (bad ? " bad" : ""); clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 5000);
   }
-  function open(p) { st.part = p; st.mode = "arrange"; st.draft = shown(p).slice(); st.reset = false; st.quick = null; st.adding = null; all(); if ($("#pscroll")) $("#pscroll").scrollTop = 0; showPart(p); }
-  function home() { st.mode = "home"; st.draft = null; st.adding = null; all(); }
-  function save() {
+  function open(c) { st.part = c; st.mode = "arrange"; st.draft = shown(c).slice(); st.reset = false; st.quick = null; st.adding = null; st.confirm = false; all(); if ($("#pscroll")) $("#pscroll").scrollTop = 0; showColour(c); }
+  function home() { st.mode = "home"; st.draft = null; st.adding = null; st.confirm = false; all(); }
+  function save(force) {
     if (st.fail) { snack("Couldn't save. Your changes are still here, please try again.", true); return; }
-    var p = st.part;
-    if (st.reset && same(st.draft, live(PARTS[p].def))) delete st.saved[p]; else st.saved[p] = st.draft.slice();
-    home(); showPart(p); snack(st.saved[p] ? "Saved. Shoppers see it now." : "Back to the default pieces. Shoppers see it now.");
+    var c = st.part;
+    if (!st.draft.length && !force) { st.confirm = true; renderPartner(); return; }
+    if (st.reset && same(st.draft, auto(c))) delete st.saved[c]; else st.saved[c] = st.draft.slice();
+    home(); showColour(c);
+    snack(!st.saved[c] ? "Back to automatic pieces. Shoppers see it now." : st.saved[c].length ? "Saved. Shoppers see it now." : COLS[c][0] + " is hidden on your page.");
   }
   function doSwap(a, b) {
     var i = st.draft.indexOf(a), j = st.draft.indexOf(b); if (i < 0 || j < 0) return;
@@ -577,39 +664,55 @@ button.bk{border:0;background:none;padding:0}
   function renderPanel() {
     $$("[data-opt]").forEach(function (g) { [].forEach.call(g.children, function (b) { var on = st[g.dataset.opt] === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); });
     $("#fail").classList.toggle("on", st.fail); $("#fail").setAttribute("aria-pressed", st.fail);
-    var left = live(PARTS.decor.pool).length; $("#sell").disabled = $("#none").disabled = !left;
+    $("#newpiece").disabled = !ITEMS.y9.later;
     $("#evnote").textContent = st.note;
-    var q = "?entry=" + st.entry + "&place=" + st.place + "&look=" + st.look + (st.mode !== "home" ? "&mode=" + st.mode : "") + (st.mode === "arrange" ? "&part=" + st.part : "");
+    var q = "?auto=" + st.auto + "&nocol=" + st.nocol + (st.mode !== "home" ? "&mode=" + st.mode : "") + (st.mode === "arrange" ? "&part=" + st.part : "");
     $("#link").value = location.href.split("?")[0].split("#")[0] + q;
     try { history.replaceState(null, "", q + (document.body.classList.contains("hidepanel") ? "&hidepanel" : "")); } catch (e) {}
   }
   function all(h) { renderPhone(); renderPartner(h); renderPanel(); }
 
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q]"); if (!t || t.disabled) return;
+    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip]"); if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.part) { open(d.part); return; }
+    if (d.chip) { st.chip = d.chip; renderPartner(); return; }
     if (d.add) { var k = st.adding.indexOf(d.add); if (k < 0) st.adding.push(d.add); else st.adding.splice(k, 1); renderPartner(); return; }
-    if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; renderPartner(st.draft.length ? ITEMS[d.rm].name + " removed. Save to show shoppers." : ""); return; }
+    if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; var n = st.draft.length; renderPartner(!n ? "" : ITEMS[d.rm].name + " removed. " + (n < FULL ? "Add at least " + FULL + " pieces so the grid looks full." : "Save to show shoppers.")); return; }
     if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
     if (d.act === "ask") { st.mode = "ask"; all(); }
-    if (d.act === "shut") { if (st.adding) { st.adding = null; renderPartner(); } else home(); }
+    if (d.act === "shut") { if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
-    if (d.act === "add") { st.adding = []; renderPartner(); }
+    if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; renderPartner(); }
     if (d.act === "addok") { var n = st.adding.length; st.draft = st.draft.concat(st.adding); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the end. Save to show shoppers."); }
-    if (d.act === "reset") { st.draft = live(PARTS[st.part].def); st.reset = true; st.quick = null; renderPartner("These are the default pieces. Save to show shoppers."); }
+    if (d.act === "reset") { st.draft = auto(st.part); st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
     if (d.act === "save") save();
+    if (d.act === "keep") { st.confirm = false; renderPartner(); }
+    if (d.act === "hide") { st.confirm = false; save(true); }
   });
+  $("#partner").addEventListener("input", function (e) { if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
   $("#page").addEventListener("click", function (e) { var b = e.target.closest("[data-sw]"); if (b) { st.sw = b.dataset.sw; renderPhone(); } });
-  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.mode === "arrange") { if (st.mode !== "arrange") open(st.part); } else { st.draft = null; st.adding = null; st.mode = b.dataset.mode; all(); } });
-  $$("[data-opt]").forEach(function (g) { g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st[g.dataset.opt] = b.dataset.v; if (g.dataset.opt === "entry") home(); else { all(); showPart("decor"); } }); });
+  $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.mode === "arrange") { if (st.mode !== "arrange") open(st.part); } else { st.draft = null; st.adding = null; st.confirm = false; st.mode = b.dataset.mode; all(); } });
+  $$("[data-opt]").forEach(function (g) { g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; st[g.dataset.opt] = b.dataset.v; all(); if (g.dataset.opt === "auto") showColour(st.sw); }); });
   function lose(ids) { ids.forEach(function (id) { st.gone[id] = 1; }); if (st.draft) st.draft = live(st.draft); }
-  $("#sell").onclick = function () { var id = shown("decor")[0] || live(PARTS.decor.pool)[0]; lose([id]); st.note = ITEMS[id].name + " sold out and left the page by itself. The other pieces keep their order."; all(); showPart("decor"); };
-  $("#none").onclick = function () { lose(PARTS.decor.pool); st.note = "No Home Decor in stock, so shoppers don't see the section."; if (st.mode === "arrange" && st.part === "decor") home(); all(); };
+  $("#sell").onclick = function () { var id = shown(st.sw)[0]; if (!id) return; lose([id]); st.note = ITEMS[id].name + " sold out and left " + COLS[st.sw][0] + " by itself. The other pieces keep their order."; all(); showColour(st.sw); };
+  $("#selloutall").onclick = function () {
+    // Satish's own Yellow choice (made here if he has none): the bundle, the kite set and the gift box. All three sell out.
+    var mine = ["n1", "ot1", "be1"];
+    st.saved.yellow = mine.slice(); lose(mine);
+    st.note = "Satish had chosen 3 pieces for Yellow and all 3 sold out. Yellow went back to the automatic pieces instead of disappearing.";
+    if (st.mode === "arrange" && st.part === "yellow") st.mode = "home";
+    all(); showColour("yellow");
+  };
+  $("#newpiece").onclick = function () {
+    ITEMS.y9.later = false; ITEMS.y9.added = 200;
+    st.note = st.saved.blue ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Blue pieces, so it doesn't join them by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Blue is automatic, so it shows first there by itself.";
+    all(); showColour("blue");
+  };
   $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
-  $("#fresh").onclick = function () { st.saved = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "yellow"; home(); $("#page").scrollTop = 0; };
+  $("#fresh").onclick = function () { st.saved = {}; st.gone = {}; st.fail = false; st.note = ""; st.sw = "yellow"; ITEMS.y9.later = true; ITEMS.y9.added = 100 - ROWS.length + 1; home(); $("#page").scrollTop = 0; };
   $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
-  addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (st.adding) { st.adding = null; renderPartner(); } else if (st.mode === "ask") home(); });
+  addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else if (st.mode === "ask") home(); });
 
   // ── Drag: same as the live Arrange. The dots drag at once, a finger elsewhere holds 200 ms first ──
   var drag = null, hold = null;
@@ -657,8 +760,9 @@ button.bk{border:0;background:none;padding:0}
 
   var U = new URLSearchParams(location.search);
   document.body.classList.toggle("hidepanel", U.has("hidepanel"));
-  ["entry", "place", "look"].forEach(function (k) { if (U.get(k) === "b") st[k] = "b"; });
-  if (PARTS[U.get("part")]) st.part = U.get("part");
+  if (U.get("auto") === "b") st.auto = "b";
+  if (/^[bc]$/.test(U.get("nocol") || "")) st.nocol = U.get("nocol");
+  if (COLS[U.get("part")]) st.part = U.get("part");
   if (U.get("mode") === "arrange") open(st.part); else { if (U.get("mode") === "ask") st.mode = "ask"; all(); }
 })();
 </script>
