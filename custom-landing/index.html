@@ -406,6 +406,11 @@ button.bk{border:0;background:none;padding:0}
 .sbs .l-chip{background:#fff;color:#9AA3B5;border:1px dashed #C9D1D9;text-decoration:line-through}
 .sbs .l-chip[aria-pressed="true"]{background:#192438;color:#fff;border:1px solid #192438;text-decoration:none}
 .sbs .l-chip[aria-pressed="true"]::before{content:"✓ ";font-weight:600}
+.pkr{display:flex;align-items:center}
+.pk.cb{width:auto;padding:12px 4px 12px 12px}
+.pko{flex:1;display:flex;align-items:center;gap:8px;padding:12px 12px 12px 6px;background:none;border:0;font:inherit;text-align:left;color:#192438;min-width:0}
+.pko b{font-size:14px;font-weight:500;flex:1}.pko small{font-size:12px;color:#668091}
+.pko .chev{width:16px;height:16px;color:#668091;transition:transform .15s;flex:none}.pick.open .chev{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -712,14 +717,18 @@ button.bk{border:0;background:none;padding:0}
     var f = st.form, n = Object.keys(f.sel).length;
     var cats = CK.map(function (c) {
       var on = !!f.sel[c], subs = subsOf(c), keys = Object.keys(subs), tot = keys.reduce(function (a, k) { return a + subs[k]; }, 0);
-      return '<div class="pick' + (on ? " on" : "") + '"><button type="button" class="pk" data-cat="' + c + '" aria-pressed="' + on + '"><i class="cbx"></i><b>' + COLS[c][0] + '</b><small>' + tot + (tot === 1 ? " piece" : " pieces") + '</small></button>' +
-        (on && c !== "bundles" && keys.length > 1 ? '<div class="sbs">' + keys.map(function (k) { var y = f.sel[c].indexOf(k) >= 0; return '<button type="button" class="l-chip" data-sub="' + c + "|" + k + '" aria-pressed="' + y + '">' + esc(k) + ' · ' + subs[k] + '</button>'; }).join("") + '</div>' : "") + '</div>';
+      // Tick box = tick only. Tapping the name opens its types; one category open at a time (Aayush, 18 Dec).
+      var hasT = c !== "bundles" && keys.length > 1, opn = hasT && f.open === c, nOn = on ? (c === "bundles" ? 0 : f.sel[c].length) : 0;
+      var sum = !hasT ? tot + (tot === 1 ? " piece" : " pieces") : !on ? tot + (tot === 1 ? " piece" : " pieces") : nOn === keys.length ? "All types" : nOn + " of " + keys.length + " types";
+      return '<div class="pick' + (on ? " on" : "") + (opn ? " open" : "") + '"><div class="pkr"><button type="button" class="pk cb" data-cat="' + c + '" aria-pressed="' + on + '" aria-label="Show ' + COLS[c][0] + '"><i class="cbx"></i></button>' +
+        '<button type="button" class="pko" ' + (hasT ? 'data-open="' + c + '" aria-expanded="' + opn + '"' : 'data-cat="' + c + '"') + '><b>' + COLS[c][0] + '</b><small>' + sum + '</small>' + (hasT ? '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : "") + '</button></div>' +
+        (opn ? '<div class="sbs">' + keys.map(function (k) { var y = on && f.sel[c].indexOf(k) >= 0; return '<button type="button" class="l-chip" data-sub="' + c + "|" + k + '" aria-pressed="' + y + '">' + esc(k) + ' · ' + subs[k] + '</button>'; }).join("") + '</div>' : "") + '</div>';
     }).join("");
     return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">We filled in the title from your coupon. Change it if you like.</p>' +
       '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(f.title) + '"></label>' +
       '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(f.sub) + '"></label>' +
       '<div class="fld ro"><span>Page link</span><b>yourstore/winter15</b></div>' +
-      '<div class="fld"><span>What should this page show?</span><small class="pkh">Pick the categories. Untick any type you don\'t want, like Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
+      '<div class="fld"><span>What should this page show?</span><small class="pkh">Tick a category to show it. Tap its name to choose types, like no Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
       '<p class="note" style="margin:0;color:#545A70;font-size:12px">Each category shows your newest ' + GRID + ' pieces first. You can arrange them any time.</p>' +
       '<button type="button" class="pbtn" data-act="mkok"' + (n ? "" : " disabled") + '>' + (!n ? "Pick at least one category" : st.pg ? "Save details" : "Create page") + '</button>');
   }
@@ -846,7 +855,7 @@ button.bk{border:0;background:none;padding:0}
   function all(h) { renderPhone(); renderPartner(h); renderPanel(); }
 
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip],[data-cat],[data-sub]"); if (!t || t.disabled) return;
+    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip],[data-cat],[data-sub],[data-open]"); if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.part) { open(d.part); return; }
     if (d.chip) { st.chip = d.chip; st.showN = 10; renderPartner(); return; }
@@ -855,8 +864,9 @@ button.bk{border:0;background:none;padding:0}
     if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
     if (d.act === "ask") { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; st.mode = "ask"; all(); }
     if (d.act === "mk") { var p0 = PG(); st.form = { title: p0.title, sub: p0.sub, sel: JSON.parse(JSON.stringify(st.pg && st.pg.sel || {})) }; st.pgEdit = true; renderPartner(); return; }
+    if (d.open) { st.form.open = st.form.open === d.open ? null : d.open; renderPartner(); return; }
     if (d.cat) { var F = st.form.sel; if (F[d.cat]) delete F[d.cat]; else F[d.cat] = Object.keys(subsOf(d.cat)); renderPartner(); return; }
-    if (d.sub) { var ab = d.sub.split("|"), L = st.form.sel[ab[0]], ix = L.indexOf(ab[1]); if (ix >= 0) L.splice(ix, 1); else L.push(ab[1]); if (!L.length) delete st.form.sel[ab[0]]; renderPartner(); return; }
+    if (d.sub) { var ab = d.sub.split("|"), L = st.form.sel[ab[0]] || (st.form.sel[ab[0]] = []), ix = L.indexOf(ab[1]); if (ix >= 0) L.splice(ix, 1); else L.push(ab[1]); if (!L.length) delete st.form.sel[ab[0]]; renderPartner(); return; }
     if (d.act === "mkok") { var mk = !st.pg, tt = st.form.title.trim(), sb = st.form.sub.trim(); st.pg = { title: tt || DEF.title, sub: sb || DEF.sub, sel: st.form.sel }; st.pgEdit = false; st.view = "page"; all(); $("#page").scrollTop = 0; snack(mk ? "Landing page created. Shoppers see it now." : "Details saved."); return; }
     if (d.act === "shut") { if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
