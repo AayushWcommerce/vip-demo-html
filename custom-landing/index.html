@@ -904,7 +904,7 @@ button.bk{border:0;background:none;padding:0}
   $("#partner").addEventListener("input", function (e) { if (e.target.id === "pt") st.form.title = e.target.value; if (e.target.id === "ps") st.form.sub = e.target.value; if (e.target.id === "q") { st.q = e.target.value; renderPartner(); } });
   $("#page").addEventListener("click", function (e) {
     var b = e.target.closest("[data-sw]"); if (b) { st.sw = b.dataset.sw; renderPhone(); return; }
-    var a = e.target.closest("[data-see]"); if (a) { st.view = "palette"; st.pchip = "All"; renderPhone(); return; }
+    var a = e.target.closest("[data-see]"); if (a) { var f1 = CK.filter(function (k) { return shown(k).length; })[0]; st.view = "palette"; st.pchip = a.dataset.see === "all" && f1 ? COLS[f1][0] : "All"; renderPhone(); return; }   // Shop all pieces opens on the first picked category (Aayush, 18 Dec)
     var ch = e.target.closest("[data-pchip]"); if (ch) { st.pchip = ch.dataset.pchip; renderPhone(); return; }
     if (e.target.closest("[data-back]")) { st.view = "page"; showColour(st.sw); }
   });
