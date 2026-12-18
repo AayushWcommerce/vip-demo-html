@@ -360,6 +360,7 @@ button.bk{border:0;background:none;padding:0}
 .cl-note{font-size:12px;color:#5C5C5C;background:#F7F4F0;border-radius:10px;padding:8px 12px}
 .cl-in .fgrid{margin-top:6px}
 .cut{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#EEF0FF;color:#3B45B5;font-size:12px;line-height:1.4}.cut b{font-weight:600}.cut span{color:#545A70}
+.sheet .op.in{opacity:1;cursor:default;background:#F7F8FA}.sheet .op.in .cbx{border-color:#9AA3B5;background:#9AA3B5}.sheet .op.in small{color:#16A34A;font-weight:500}
 </style>
 </head>
 <body>
@@ -460,6 +461,7 @@ button.bk{border:0;background:none;padding:0}
     ["p1", "pre", "7b8c1cd3-b5ca-42b5-a59f-f6ee937b57b9_AI%20Fashion%20Models-65646502-2095-5dfd-99e5-21861c6a3d77.webp", "Paithani Silk Saree, woven to order", "Sarees", "Clothes", "green", 21500],
     ["p2", "pre", "6191d993-bbad-4deb-8fc1-40a95bce2fc2_IMG_20260730_102650%20(AI%20Fashion%20Models).webp", "Teal Silk Saree, woven to order", "Sarees", "Clothes", "green", 5200],
     ["p3", "pre", "d7b3a6fe-508e-476d-b39e-4454c92431df_AI%20Fashion%20Models-5eed755c-bfa1-562d-b9e2-f499c4f97260.webp", "Plum Paithani, woven to order", "Sarees", "Clothes", "purple", 22500],
+    ["p4", "pre", "", "Mustard Kanjivaram, woven to order", "Sarees", "Clothes", "yellow", 18500],
     ["n1", "bundle", ["413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp"], "Haldi Day Saree + Hasli", "Bundle", "Bundles", ["yellow", "grey"], 4790, 0, 5300],
     ["n2", "bundle", ["ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp"], "Pongal Saree + Silver Set", "Bundle", "Bundles", ["green", "grey", "orange"], 12600, 0, 13600],
     ["be1", "piece", "", "Kumkum & Haldi Gift Box", "Puja essentials", "Beauty", null, 450],
@@ -640,37 +642,41 @@ button.bk{border:0;background:none;padding:0}
       '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
   }
   // Everything the creator could add to this colour, by the "pieces without a colour" option
-  function pool() {
+  // Add pieces. "All" = every piece tagged with this colour (clothes, jewelry, decor, beauty, yellow pre-order, bundles with a yellow piece).
+  // The other chips = every piece of that kind in any colour, this colour first. Clothes never leave their colour,
+  // so they live only under "All" and pre-order (all clothing) only in this colour. Pieces already in the list show as "In your list". (Aayush, 18 Dec)
+  function kindOf(x) { return x.kind === "pre" ? "Pre-order" : x.kind === "bundle" ? "Bundles" : x.grp; }
+  function allowed(x, c) { return (x.grp !== "Clothes" && x.kind !== "pre") || inColour(x, c); }
+  function pool() {   // what can still be added (used for "Nothing left to add")
+    var c = st.part;
+    return Object.keys(ITEMS).filter(function (id) { return there(id) && st.draft.indexOf(id) < 0 && allowed(ITEMS[id], c); });
+  }
+  function chipList(g) {
     var c = st.part;
     return Object.keys(ITEMS).filter(function (id) {
       var x = ITEMS[id];
-      if (!there(id) || st.draft.indexOf(id) >= 0) return false;
-      // clothes (ready or pre-order) only in this colour; jewelry, Home Decor, beauty, others and bundles in any colour (Aayush, 18 Dec)
-      return x.grp !== "Clothes" || inColour(x, c);
+      if (!there(id) || !allowed(x, c)) return false;
+      return g === "All" ? inColour(x, c) : kindOf(x) === g;
     });
   }
   function addSheet() {
-    var c = st.part, k = st.adding.length, q = st.q.trim().toLowerCase();
-    var list = pool().filter(function (id) {
-      var x = ITEMS[id], g = st.chip;
-      var okChip = g === "All" || (g === "Pre-order" ? x.kind === "pre" : g === "Bundles" ? x.kind === "bundle" : x.grp === g && x.kind === "piece");
-      return okChip && (!q || x.name.toLowerCase().indexOf(q) >= 0);
-    }).sort(function (a, b) { return ITEMS[b].added - ITEMS[a].added; });
-    var mine = list.filter(function (id) { return inColour(ITEMS[id], c); }), none = list.filter(function (id) { return !famsOf(ITEMS[id]).length; }), other = list.filter(function (id) { return famsOf(ITEMS[id]).length && !inColour(ITEMS[id], c); });
+    var c = st.part, col = COLS[c][0], k = st.adding.length, q = st.q.trim().toLowerCase(), g = st.chip;
+    var chips = CHIPS.filter(function (h) { return h !== "Clothes" && (h === "All" || h === g || chipList(h).length); });
+    var list = chipList(g).filter(function (id) { return !q || ITEMS[id].name.toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return (inColour(ITEMS[b], c) - inColour(ITEMS[a], c)) || (ITEMS[b].added - ITEMS[a].added); });
     function op(id) {
-      var x = ITEMS[id], on = st.adding.indexOf(id) >= 0;
-      var sub = (x.kind === "pre" ? "Pre-order · " : x.kind === "bundle" ? "Bundle · " : esc(x.grp) + " · ") + (x.kind === "piece" && x.fam && !inColour(x, c) ? x.fam[0].toUpperCase() + x.fam.slice(1) + " · " : "") + money(x.mrp);
-      return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + on + '"' + "" + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
+      var x = ITEMS[id], inl = st.draft.indexOf(id) >= 0, on = inl || st.adding.indexOf(id) >= 0;
+      var tag = x.kind === "bundle" ? "" : !x.fam ? "No colour · " : !inColour(x, c) ? x.fam[0].toUpperCase() + x.fam.slice(1) + " · " : "";
+      var sub = inl ? "In your list" : (x.kind === "pre" ? "Pre-order · " : x.kind === "bundle" ? "Bundle · " : esc(x.kind === "piece" && x.grp === "Clothes" ? x.cat : x.grp) + " · ") + tag + money(x.mrp);
+      return '<button type="button" class="op' + (inl ? " in" : "") + '" data-add="' + id + '" aria-pressed="' + on + '"' + (inl ? " disabled" : "") + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
     }
-    function group(t, sub, ids) { return ids.length ? '<div class="sect">' + t + (sub ? '<small>' + sub + '</small>' : "") + '</div>' + ids.map(op).join("") : ""; }
-    var body = '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search your pieces" value="' + esc(st.q) + '" aria-label="Search your pieces"></label>' +
-      '<div class="pchips" role="group" aria-label="Category">' + CHIPS.filter(function (g) { return g === "All" || g === st.chip || pool().some(function (id) { var x = ITEMS[id]; return g === "Pre-order" ? x.kind === "pre" : g === "Bundles" ? x.kind === "bundle" : x.grp === g && x.kind === "piece"; }); }).map(function (g) { return '<button type="button" class="l-chip" data-chip="' + g + '" aria-pressed="' + (st.chip === g) + '">' + g + '</button>'; }).join("") + '</div>' +
-      '<div class="lst">' + (list.length ? group(COLS[c][0] + " pieces", "", mine) +
-        group("Pieces without a colour", "Add one only if it suits " + COLS[c][0] + ".", none) +
-        group("Other colours", "Jewelry, Home Decor and more tagged with another colour. Clothes stay " + COLS[c][0] + " only.", other) : '<p class="empty">No pieces here. Only live, in-stock pieces of your store show.</p>') +
-'</div>' +
+    var lead = g === "All" ? '<div class="sect">Everything tagged ' + col + '<small>Pieces already on your page show as "In your list".</small></div>'
+      : '<div class="sect">All your ' + (g === "Pre-order" ? col.toLowerCase() + " pre-order pieces" : g.toLowerCase()) + '<small>' + (g === "Pre-order" ? "Pre-order pieces are clothes, so only " + col + " ones." : col + " first, then other colours. Add one if it suits " + col + ".") + '</small></div>';
+    var body = '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="' + (g === "All" ? "Search " + col.toLowerCase() + " pieces" : "Search " + g.toLowerCase()) + '" value="' + esc(st.q) + '" aria-label="Search"></label>' +
+      '<div class="pchips" role="group" aria-label="Category">' + chips.map(function (h) { return '<button type="button" class="l-chip" data-chip="' + h + '" aria-pressed="' + (g === h) + '">' + (h === "All" ? "All " + col.toLowerCase() : h) + '</button>'; }).join("") + '</div>' +
+      '<div class="lst">' + (list.length ? lead + list.map(op).join("") : '<p class="empty">' + (q ? "Nothing matches “" + esc(st.q) + "”" + (g === "All" ? " in " + col.toLowerCase() + "." : ".") : "No pieces here. Only live, in-stock pieces of your store show.") + '</p>') + '</div>' +
       '<button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Select pieces to add") + '</button>';
-    return sheet("Add to " + COLS[c][0], body);
+    return sheet("Add to " + col, body);
   }
   function confirmSheet() {
     var c = COLS[st.part][0];
