@@ -415,6 +415,7 @@ button.bk{border:0;background:none;padding:0}
 .hu{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #D5DDE2;padding:0}
 .hu[aria-checked="true"]{box-shadow:0 0 0 2px #4862EE}
 .hun{font-size:13px;font-weight:500;color:#192438;margin-left:2px}
+.fld input::placeholder{color:#A3ACB9}
 </style>
 </head>
 <body>
@@ -731,9 +732,9 @@ button.bk{border:0;background:none;padding:0}
         '<button type="button" class="pko" ' + (hasT ? 'data-open="' + c + '" aria-expanded="' + opn + '"' : 'data-cat="' + c + '"') + '><b>' + COLS[c][0] + '</b><small>' + sum + '</small>' + (hasT ? '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : "") + '</button></div>' +
         (opn ? '<div class="sbs">' + keys.map(function (k) { var y = on && f.sel[c].indexOf(k) >= 0; return '<button type="button" class="l-chip" data-sub="' + c + "|" + k + '" aria-pressed="' + y + '">' + esc(k) + ' · ' + subs[k] + '</button>'; }).join("") + '</div>' : "") + '</div>';
     }).join("");
-    return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">We filled in the title from your coupon. Change it if you like.</p>' +
-      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(f.title) + '"></label>' +
-      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(f.sub) + '"></label>' +
+    return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Leave the title or subtitle empty to use the grey suggestion.</p>' +
+      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" placeholder="' + esc(DEF.title) + '" value="' + esc(f.title) + '"></label>' +
+      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" placeholder="' + esc(DEF.sub) + '" value="' + esc(f.sub) + '"></label>' +
       '<div class="fld"><span>Banner colour</span><div class="hues" role="radiogroup" aria-label="Banner colour">' + HUES.map(function (h) { var on = (f.color || HUES[0][1]) === h[1]; return '<button type="button" class="hu" role="radio" data-hue="' + h[1] + '" aria-checked="' + on + '" aria-label="' + h[0] + '" style="background:' + h[1] + '"></button>'; }).join("") + '<b class="hun">' + HUES.filter(function (h) { return h[1] === (f.color || HUES[0][1]); })[0][0] + '</b></div></div>' +
       '<div class="fld ro"><span>Page link</span><b>thecraftsarchive.com/winter15</b></div>' +
       '<div class="fld"><span>What should this page show?</span><small class="pkh">Tick a category to show it. Tap its name to choose types, like no Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
@@ -871,7 +872,7 @@ button.bk{border:0;background:none;padding:0}
     if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; var n = st.draft.length; renderPartner(!n ? "" : ITEMS[d.rm].name + " removed. " + (n < FULL ? "Add at least " + FULL + " pieces so the grid looks full." : "Save to show shoppers.")); return; }
     if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
     if (d.act === "ask") { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; st.mode = "ask"; all(); }
-    if (d.act === "mk") { var p0 = PG(); st.form = { title: p0.title, sub: p0.sub, sel: JSON.parse(JSON.stringify(st.pg && st.pg.sel || {})), color: st.pg && st.pg.color }; st.pgEdit = true; renderPartner(); return; }
+    if (d.act === "mk") { var p0 = PG(); st.form = { title: p0.title === DEF.title ? "" : p0.title, sub: p0.sub === DEF.sub ? "" : p0.sub, sel: JSON.parse(JSON.stringify(st.pg && st.pg.sel || {})), color: st.pg && st.pg.color }; st.pgEdit = true; renderPartner(); return; }
     if (d.hue) { st.form.color = d.hue; renderPartner(); return; }
     if (d.open) { st.form.open = st.form.open === d.open ? null : d.open; renderPartner(); return; }
     if (d.cat) { var F = st.form.sel; if (F[d.cat]) delete F[d.cat]; else F[d.cat] = Object.keys(subsOf(d.cat)); renderPartner(); return; }
