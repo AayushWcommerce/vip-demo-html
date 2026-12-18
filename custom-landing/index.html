@@ -411,18 +411,22 @@ button.bk{border:0;background:none;padding:0}
 .pko{flex:1;display:flex;align-items:center;gap:8px;padding:12px 12px 12px 6px;background:none;border:0;font:inherit;text-align:left;color:#192438;min-width:0}
 .pko b{font-size:14px;font-weight:500;flex:1}.pko small{font-size:12px;color:#668091}
 .pko .chev{width:16px;height:16px;color:#668091;transition:transform .15s;flex:none}.pick.open .chev{transform:rotate(180deg)}
+.hues{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:2px}
+.hu{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #D5DDE2;padding:0}
+.hu[aria-checked="true"]{box-shadow:0 0 0 2px #4862EE}
+.hun{font-size:13px;font-weight:500;color:#192438;margin-left:2px}
 </style>
 </head>
 <body>
 
 <div class="intro">
   <h1>Custom landing page for an offer</h1>
-  <p>From any coupon, the creator makes a landing page (yourstore/winter15) with the same sections as the festival pages, but by category instead of colour. They pick which categories and types it shows; each fills itself with their newest 8 pieces; they can arrange any of them. The 9 festival pages stay as they are. Phone = the shopper's page. Partner column = today's Coupons page. Only the parts tagged <b>NEW</b> are new. Pieces, prices, coupon and text are <b>samples</b>.</p>
+  <p>From any coupon, the creator makes a landing page (thecraftsarchive.com/winter15) with the same sections as the festival pages, but by category instead of colour. They pick which categories and types it shows; each fills itself with their newest 8 pieces; they can arrange any of them. The 9 festival pages stay as they are. Phone = the shopper's page. Partner column = today's Coupons page. Only the parts tagged <b>NEW</b> are new. Pieces, prices, coupon and text are <b>samples</b>.</p>
 </div>
 
 <div class="stage">
   <div class="device">
-    <div class="switch"><div class="swlabel" style="padding:6px 0"><span>Shopper</span><b>yourstore/winter15</b></div></div>
+    <div class="switch"><div class="swlabel" style="padding:6px 0"><span>Shopper</span><b>thecraftsarchive.com/winter15</b></div></div>
     <div class="phone" id="phone"><div class="page" id="page"></div><span class="viewtag" id="viewtag"></span></div>
   </div>
 
@@ -673,16 +677,16 @@ button.bk{border:0;background:none;padding:0}
     var tabs = cols.length > 1 ? ["all"].concat(cols) : cols;
     if (tabs.indexOf(st.sw) < 0) st.sw = tabs[0];
     var grid = st.sw === "all" ? [].concat.apply([], cols.map(function (c) { return onPage(c).slice(0, 2); })) : onPage(st.sw);
-    if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>yourstore/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
+    if (!st.pg) { P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header><div class="nolp"><b>No landing page yet</b><span>thecraftsarchive.com/winter15 opens once Satish creates it from the WINTER15 coupon.</span></div>'; return; }
     var pg = PG();
     P.innerHTML = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>' +
-      '<section class="hero"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">WINTER15 · 15% OFF</div><h2 class="fest">' + esc(pg.title) + '</h2><p>' + esc(pg.sub) + '</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>' +
+      '<section class="hero" style="background:' + hue() + '"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">WINTER15 · 15% OFF</div><h2 class="fest">' + esc(pg.title) + '</h2><p>' + esc(pg.sub) + '</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>' +
       (cols.length ? '<section class="sec" id="s-colours"><h3 class="fest">Shop by category</h3><div class="sb">Handpicked by Satish</div><div class="sws cats" role="tablist">' + tabs.map(function (c) { return '<button type="button" role="tab" data-sw="' + c + '" aria-selected="' + (c === st.sw) + '">' + (c === "all" ? "All" : COLS[c][0]) + '</button>'; }).join("") + '</div><div class="fgrid">' + grid.map(function (id) { return tile(id); }).join("") + '</div>' + (st.sw === "all" ? '<button type="button" class="seeall" data-see="all">Shop all pieces ' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16) + '</button>' : seeAllBtn(st.sw)) + '</section>' : "") +
       '<section class="sec soft"><h3 class="fest">Complete the look</h3><div class="sb">Paired by Satish. One tap, a whole outfit.</div><div class="look"><div class="big"><img loading="lazy" src="' + src(ITEMS.b1.img, 400) + '" alt="">' + ITEMS.b1.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j2.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j2.name + '</div><div><img loading="lazy" src="' + src(ITEMS.j3.img, 200) + '" alt="" style="object-position:center">' + ITEMS.j3.name + '</div><div class="tot"><span>3 pieces · 15% off<b>' + money(shopPrice(ITEMS.b1) + shopPrice(ITEMS.j2) + shopPrice(ITEMS.j3)) + '</b></span><span>Shop the look</span></div></div></section>' +
       '<section class="sec"><h3 class="fest">Satish’s picks</h3><div class="sb">Today’s top five, chosen from the whole store</div><div class="frow">' + live(PICKS).map(function (id, i) { return tile(id, i + 1); }).join("") + '</div></section>' +
       '<section class="sec"><h3 class="fest">From the journal</h3><div class="sb">Stories from Satish\'s weavers</div><div class="jn">' +
         [["y2", "How a Dharmavaram silk saree is woven", "4 min read"], ["j2", "Caring for German silver jewelry", "3 min read"]].map(function (a) { return '<div class="ja"><img loading="lazy" src="' + src(ITEMS[a[0]].img, 400) + '" alt=""><div><b>' + a[1] + '</b><small>' + a[2] + '</small></div></div>'; }).join("") + '</div></section>' +
-      '<section class="clos"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
+      '<section class="clos" style="background:' + hue() + '"><div class="dots"></div><h3 class="fest">Shop more from The Crafts Archive</h3><p>Most pieces are one of a kind. When one is gone, it is gone.</p><div>Shop the full catalog →</div></section>';
     P.scrollTop = y;
     var own = CK.some(function (c) { return st.saved[c]; }), t = $("#viewtag");
     t.className = "viewtag " + (own ? "new" : "old"); t.textContent = own ? "CREATOR'S PIECES" : "DEFAULT PIECES";
@@ -690,6 +694,9 @@ button.bk{border:0;background:none;padding:0}
   // Page details: defaults from the coupon, the creator can change them (Aayush, 18 Dec: "give something default in the beginning")
   var DEF = { title: "Winter picks", sub: "Handpicked by Satish. The offer ends 31 Jan." };
   function PG() { return st.pg || DEF; }
+  // Banner colour, picked by the creator in Page details (Aayush, 18 Dec). Default = the festival blue.
+  var HUES = [["Indigo", "#0E3B57"], ["Maroon", "#6B1D2A"], ["Forest", "#1F4D3A"], ["Plum", "#43264F"], ["Teal", "#0F5257"], ["Charcoal", "#2E2E33"]];
+  function hue() { return (st.pg && st.pg.color) || HUES[0][1]; }
   function showColour(c) {
     st.view = "page";
     if (shown(c).length) st.sw = c;
@@ -702,10 +709,10 @@ button.bk{border:0;background:none;padding:0}
   // ── Partner app ──
   function head(t, b) { return '<div class="th"><button type="button" class="bk" ' + (b || 'tabindex="-1"') + ' aria-label="Back">' + I.back + '</button><h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + t + '</h2>'; }
   function coupons() {
-    var lp = st.pg ? '<div class="ln"><div class="r"><span style="width:8px;height:8px;border-radius:50%;background:#16A34A"></span><span style="font-size:12px;font-weight:500">Landing page is on</span><span class="sw" style="margin-left:auto"></span></div><div class="sm" style="margin-top:4px">yourstore/winter15 · ' + esc(st.pg.title) + '</div>' +
+    var lp = st.pg ? '<div class="ln"><div class="r"><span style="width:8px;height:8px;border-radius:50%;background:#16A34A"></span><span style="font-size:12px;font-weight:500">Landing page is on</span><span class="sw" style="margin-left:auto"></span></div><div class="sm" style="margin-top:4px">thecraftsarchive.com/winter15 · ' + esc(st.pg.title) + '</div>' +
       '<div class="two"><span>Copy link</span><span>See the page</span></div>' +
       '<div class="waya two-a"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="mk">' + svg('<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>') + 'Edit details</button><button type="button" data-act="ask">' + I.arr + 'Arrange pieces</button></div></div>'
-      : '<div class="ln"><div class="waya"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="mk">' + I.plus + 'Create landing page</button></div><div class="sm" style="margin-top:6px">A page for this offer at yourstore/winter15, with your pieces by category.</div></div>';
+      : '<div class="ln"><div class="waya"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="mk">' + I.plus + 'Create landing page</button></div><div class="sm" style="margin-top:6px">A page for this offer at thecraftsarchive.com/winter15, with your pieces by category.</div></div>';
     return head("Discounts & Coupons") + '</div><div class="cw">' +
       '<div class="cbox"><div class="r"><span class="up">Store-wide discount</span><span class="lk">Set one up →</span></div><div class="sm" style="font-size:14px;color:#6B7280">No store-wide discount active — set 5% or 10% off on the Store Discounts screen.</div></div>' +
       '<div class="r" style="display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500"><span>Your coupons</span><span class="mk">+ Create coupon</span></div>' +
@@ -727,7 +734,8 @@ button.bk{border:0;background:none;padding:0}
     return sheet(st.pg ? "Page details" : "Create landing page", '<p class="note" style="margin:0;color:#545A70;font-size:13px">We filled in the title from your coupon. Change it if you like.</p>' +
       '<label class="fld"><span>Title</span><input id="pt" maxlength="40" value="' + esc(f.title) + '"></label>' +
       '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" value="' + esc(f.sub) + '"></label>' +
-      '<div class="fld ro"><span>Page link</span><b>yourstore/winter15</b></div>' +
+      '<div class="fld"><span>Banner colour</span><div class="hues" role="radiogroup" aria-label="Banner colour">' + HUES.map(function (h) { var on = (f.color || HUES[0][1]) === h[1]; return '<button type="button" class="hu" role="radio" data-hue="' + h[1] + '" aria-checked="' + on + '" aria-label="' + h[0] + '" style="background:' + h[1] + '"></button>'; }).join("") + '<b class="hun">' + HUES.filter(function (h) { return h[1] === (f.color || HUES[0][1]); })[0][0] + '</b></div></div>' +
+      '<div class="fld ro"><span>Page link</span><b>thecraftsarchive.com/winter15</b></div>' +
       '<div class="fld"><span>What should this page show?</span><small class="pkh">Tick a category to show it. Tap its name to choose types, like no Dupattas or Blouses.</small></div><div class="picks">' + cats + '</div>' +
       '<p class="note" style="margin:0;color:#545A70;font-size:12px">Each category shows your newest ' + GRID + ' pieces first. You can arrange them any time.</p>' +
       '<button type="button" class="pbtn" data-act="mkok"' + (n ? "" : " disabled") + '>' + (!n ? "Pick at least one category" : st.pg ? "Save details" : "Create page") + '</button>');
@@ -855,7 +863,7 @@ button.bk{border:0;background:none;padding:0}
   function all(h) { renderPhone(); renderPartner(h); renderPanel(); }
 
   $("#partner").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip],[data-cat],[data-sub],[data-open]"); if (!t || t.disabled) return;
+    var t = e.target.closest("[data-act],[data-part],[data-add],[data-rm],[data-q],[data-chip],[data-cat],[data-sub],[data-open],[data-hue]"); if (!t || t.disabled) return;
     var d = t.dataset;
     if (d.part) { open(d.part); return; }
     if (d.chip) { st.chip = d.chip; st.showN = 10; renderPartner(); return; }
@@ -863,11 +871,12 @@ button.bk{border:0;background:none;padding:0}
     if (d.rm) { st.draft = st.draft.filter(function (id) { return id !== d.rm; }); st.reset = false; var n = st.draft.length; renderPartner(!n ? "" : ITEMS[d.rm].name + " removed. " + (n < FULL ? "Add at least " + FULL + " pieces so the grid looks full." : "Save to show shoppers.")); return; }
     if (d.q) { var s = QUICK.filter(function (x) { return x[0] === d.q; })[0]; st.quick = s[0]; st.reset = false; st.draft.sort(function (a, b) { return s[2](ITEMS[a], ITEMS[b]); }); renderPartner("Sorted: " + s[1] + ". You can still drag pieces."); return; }
     if (d.act === "ask") { if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub }; st.mode = "ask"; all(); }
-    if (d.act === "mk") { var p0 = PG(); st.form = { title: p0.title, sub: p0.sub, sel: JSON.parse(JSON.stringify(st.pg && st.pg.sel || {})) }; st.pgEdit = true; renderPartner(); return; }
+    if (d.act === "mk") { var p0 = PG(); st.form = { title: p0.title, sub: p0.sub, sel: JSON.parse(JSON.stringify(st.pg && st.pg.sel || {})), color: st.pg && st.pg.color }; st.pgEdit = true; renderPartner(); return; }
+    if (d.hue) { st.form.color = d.hue; renderPartner(); return; }
     if (d.open) { st.form.open = st.form.open === d.open ? null : d.open; renderPartner(); return; }
     if (d.cat) { var F = st.form.sel; if (F[d.cat]) delete F[d.cat]; else F[d.cat] = Object.keys(subsOf(d.cat)); renderPartner(); return; }
     if (d.sub) { var ab = d.sub.split("|"), L = st.form.sel[ab[0]] || (st.form.sel[ab[0]] = []), ix = L.indexOf(ab[1]); if (ix >= 0) L.splice(ix, 1); else L.push(ab[1]); if (!L.length) delete st.form.sel[ab[0]]; renderPartner(); return; }
-    if (d.act === "mkok") { var mk = !st.pg, tt = st.form.title.trim(), sb = st.form.sub.trim(); st.pg = { title: tt || DEF.title, sub: sb || DEF.sub, sel: st.form.sel }; st.pgEdit = false; st.view = "page"; all(); $("#page").scrollTop = 0; snack(mk ? "Landing page created. Shoppers see it now." : "Details saved."); return; }
+    if (d.act === "mkok") { var mk = !st.pg, tt = st.form.title.trim(), sb = st.form.sub.trim(); st.pg = { title: tt || DEF.title, sub: sb || DEF.sub, sel: st.form.sel, color: st.form.color }; st.pgEdit = false; st.view = "page"; all(); $("#page").scrollTop = 0; snack(mk ? "Landing page created. Shoppers see it now." : "Details saved."); return; }
     if (d.act === "shut") { if (st.pgEdit) { st.pgEdit = false; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
     if (d.act === "more") { var sy = $(".sheet .lst") ? $(".sheet .lst").scrollTop : 0; st.showN = (st.showN || 10) + 10; renderPartner(); if ($(".sheet .lst")) $(".sheet .lst").scrollTop = sy; return; }
