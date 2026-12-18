@@ -581,7 +581,7 @@ button.bk{border:0;background:none;padding:0}
   var TYPES = { clothing: CLOTH, pre: CLOTH, jewelry: ["Anklets", "Bangles", "Bracelets", "Earrings", "Necklaces", "Nose Pins", "Rings"], decor: ["Wall Decor", "Showpieces", "Cushion Covers", "Carpets & Mats", "Lamps & Candles"] };
   function subsOf(c) { var o = {}; (TYPES[c] || []).forEach(function (k) { o[k] = 0; }); Object.keys(ITEMS).forEach(function (id) { var x = ITEMS[id]; if (catOf(x) === c && !x.later) o[x.cat] = (o[x.cat] || 0) + 1; }); return o; }   // name kept from the festival demo: "in this category"
 
-  var COLS = { clothing: ["Clothing"], jewelry: ["Jewelry"], bundles: ["Bundles"], decor: ["Home Decor"], beauty: ["Beauty"], pre: ["Pre-order"], others: ["Others"] };   // the category chips, in this order
+  var COLS = { clothing: ["Fashion"], jewelry: ["Jewelry"], bundles: ["Bundles"], decor: ["Home Decor"], beauty: ["Beauty"], pre: ["Pre-order"], others: ["Others"] };   // the category chips, in this order
   var CK = Object.keys(COLS), GRID = 8, FULL = 4;   /* landing page shows 8 per category (Aayush, 18 Dec) */   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
   var CHIPS = ["All", "Clothes", "Jewelry", "Bundles", "Home Decor", "Beauty", "Pre-order", "Others"];   // order set by Aayush, 18 Dec
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
@@ -901,7 +901,7 @@ button.bk{border:0;background:none;padding:0}
   $("#newpiece").onclick = function () {
     ITEMS.y9.later = false; ITEMS.y9.added = 200;
     if (!st.pg) st.pg = { title: DEF.title, sub: DEF.sub };
-    st.note = st.saved.clothing ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Clothing list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Clothing is on default, so it shows first there by itself.";
+    st.note = st.saved.clothing ? "Satish added Duck Egg Blue Sharara Set to his store. He saved his own Fashion list, so it doesn't join it by itself: he can add it from Add pieces." : "Satish added Duck Egg Blue Sharara Set to his store. Fashion is on default, so it shows first there by itself.";
     all(); showColour("clothing");
   };
   $("#fail").onclick = function () { st.fail = !st.fail; renderPanel(); };
