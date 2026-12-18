@@ -361,6 +361,10 @@ button.bk{border:0;background:none;padding:0}
 .cl-in .fgrid{margin-top:6px}
 .cut{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#EEF0FF;color:#3B45B5;font-size:12px;line-height:1.4}.cut b{font-weight:600}.cut span{color:#545A70}
 .sheet .op.in{opacity:1;cursor:default;background:#F7F8FA}.sheet .op.in .cbx{border-color:#9AA3B5;background:#9AA3B5}.sheet .op.in small{color:#16A34A;font-weight:500}
+.sheet:has(.srch){display:flex;flex-direction:column;max-height:calc(100% - 16px)}
+.sheet:has(.srch) .lst{flex:1 1 auto;min-height:0;max-height:none}
+.sheet:has(.srch) .srch{flex:none;margin-top:10px}.sheet:has(.srch) .pchips{flex:none;margin-top:2px}
+.sheet .more{margin:4px 0 0;text-align:center;font-size:12px;color:#668091}
 </style>
 </head>
 <body>
@@ -662,19 +666,24 @@ button.bk{border:0;background:none;padding:0}
   function addSheet() {
     var c = st.part, col = COLS[c][0], k = st.adding.length, q = st.q.trim().toLowerCase(), g = st.chip;
     var chips = CHIPS.filter(function (h) { return h !== "Clothes" && (h === "All" || h === g || chipList(h).length); });
-    var list = chipList(g).filter(function (id) { return !q || ITEMS[id].name.toLowerCase().indexOf(q) >= 0; })
+    // No search: up to 10 pieces that are not in the list yet, newest first. Search: every match, in the list or not.
+    var SHOW = 10;
+    var all = chipList(g).filter(function (id) { return q ? ITEMS[id].name.toLowerCase().indexOf(q) >= 0 : st.draft.indexOf(id) < 0; })
       .sort(function (a, b) { return (inColour(ITEMS[b], c) - inColour(ITEMS[a], c)) || (ITEMS[b].added - ITEMS[a].added); });
+    var list = q ? all : all.slice(0, SHOW);
     function op(id) {
       var x = ITEMS[id], inl = st.draft.indexOf(id) >= 0, on = inl || st.adding.indexOf(id) >= 0;
       var tag = x.kind === "bundle" ? "" : !x.fam ? "No colour · " : !inColour(x, c) ? x.fam[0].toUpperCase() + x.fam.slice(1) + " · " : "";
       var sub = inl ? "In your list" : (x.kind === "pre" ? "Pre-order · " : x.kind === "bundle" ? "Bundle · " : esc(x.kind === "piece" && x.grp === "Clothes" ? x.cat : x.grp) + " · ") + tag + money(x.mrp);
       return '<button type="button" class="op' + (inl ? " in" : "") + '" data-add="' + id + '" aria-pressed="' + on + '"' + (inl ? " disabled" : "") + '><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + sub + '</small></span><i class="cbx"></i></button>';
     }
-    var lead = g === "All" ? '<div class="sect">Everything tagged ' + col + '<small>Pieces already on your page show as "In your list".</small></div>'
-      : '<div class="sect">All your ' + (g === "Pre-order" ? col.toLowerCase() + " pre-order pieces" : g.toLowerCase()) + '<small>' + (g === "Pre-order" ? "Pre-order pieces are clothes, so only " + col + " ones." : col + " first, then other colours. Add one if it suits " + col + ".") + '</small></div>';
-    var body = '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="' + (g === "All" ? "Search " + col.toLowerCase() + " pieces" : "Search " + g.toLowerCase()) + '" value="' + esc(st.q) + '" aria-label="Search"></label>' +
-      '<div class="pchips" role="group" aria-label="Category">' + chips.map(function (h) { return '<button type="button" class="l-chip" data-chip="' + h + '" aria-pressed="' + (g === h) + '">' + (h === "All" ? "All " + col.toLowerCase() : h) + '</button>'; }).join("") + '</div>' +
-      '<div class="lst">' + (list.length ? lead + list.map(op).join("") : '<p class="empty">' + (q ? "Nothing matches “" + esc(st.q) + "”" + (g === "All" ? " in " + col.toLowerCase() + "." : ".") : "No pieces here. Only live, in-stock pieces of your store show.") + '</p>') + '</div>' +
+    var what = g === "All" ? col.toLowerCase() + " pieces" : g === "Pre-order" ? col.toLowerCase() + " pre-order pieces" : g.toLowerCase();
+    var lead = q ? '<div class="sect">' + all.length + (all.length === 1 ? " match" : " matches") + '<small>Pieces already on your page show as "In your list".</small></div>'
+      : '<div class="sect">' + (g === "All" ? "Tagged " + col + ", not on your page yet" : "Your " + what + ", not on your page yet") + '<small>' + (g === "All" ? "Any category." : g === "Pre-order" ? "Pre-order pieces are clothes, so only " + col + " ones." : col + " first, then other colours.") + '</small></div>';
+    var more = !q && all.length > SHOW ? '<p class="more">Showing ' + SHOW + ' of ' + all.length + '. Search to find the rest.</p>' : "";
+    var body = '<div class="pchips" role="group" aria-label="Category">' + chips.map(function (h) { return '<button type="button" class="l-chip" data-chip="' + h + '" aria-pressed="' + (g === h) + '">' + (h === "All" ? "All " + col.toLowerCase() : h) + '</button>'; }).join("") + '</div>' +
+      '<label class="srch">' + I.find + '<input id="q" type="search" placeholder="Search ' + what + '" value="' + esc(st.q) + '" aria-label="Search ' + what + '"></label>' +
+      '<div class="lst">' + (list.length ? lead + list.map(op).join("") + more : '<p class="empty">' + (q ? "Nothing matches “" + esc(st.q) + "”" + (g === "All" ? " in " + col.toLowerCase() + "." : ".") : "All your " + what + " are already on your page. Search to see them.") + '</p>') + '</div>' +
       '<button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Select pieces to add") + '</button>';
     return sheet("Add to " + col, body);
   }
