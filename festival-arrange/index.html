@@ -565,6 +565,8 @@ button.bk{border:0;background:none;padding:0}
         else { ok = (per[g] || 0) < EXTRA[g]; if (ok) per[g] = (per[g] || 0) + 1; }
         (ok ? top : rest).push(x.id);
       });
+    // Fill: if the picks are under GRID, the next newest clothes of the colour fill up to GRID (Aayush, 18 Dec: 11 vs 12 confused the demo).
+    rest.slice().forEach(function (id) { var x = ITEMS[id]; if (top.length < GRID && x.kind === "piece" && x.grp === "Clothes") { top.push(id); rest.splice(rest.indexOf(id), 1); } });
     return { top: top, rest: rest };
   }
   function auto(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
