@@ -365,6 +365,24 @@ button.bk{border:0;background:none;padding:0}
 .sheet:has(.srch) .lst{flex:1 1 auto;min-height:0;max-height:none}
 .sheet:has(.srch) .srch{flex:none;margin-top:10px}.sheet:has(.srch) .pchips{flex:none;margin-top:2px}
 .sheet .more{margin:4px 0 0;text-align:center;font-size:12px;color:#668091}
+.addrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 10px;font-size:12px;color:#545A70}
+.addrow b{color:#192438;font-weight:600}
+.addtop{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1.5px solid #4862EE;border-radius:10px;background:#F1F3FE;color:#4862EE;font-size:13px;font-weight:500}
+.addtop svg{width:16px;height:16px}.addtop:disabled{border-color:#D5DDE2;background:#F9FAFB;color:#668091}
+.arr .card.pal .im,.arr .card.pal .bd{opacity:.5}
+.paltag{position:absolute;z-index:2;left:50%;top:44%;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 10px;border-radius:999px;background:#192438;color:#fff;font-size:11px;font-weight:500}
+.th .mode{margin-left:auto;flex:none;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.th .mode.auto{background:#EEF1F4;color:#545A70}.th .mode.own{background:#E7F6EC;color:#15803D}
+.lead{margin:0;padding:2px 16px 8px;font-size:13px;line-height:1.45;color:#545A70}.lead b{color:#192438;font-weight:600}
+.stat{display:flex;gap:8px;padding:0 16px 10px}
+.stat>div{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.3}
+.stat b{font-size:18px;font-weight:600}
+.stat .pg{background:#EEF0FF;color:#3B45B5}.stat .pl{background:#F3F4F6;color:#545A70}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 8px}
+.tools .lnk{font-size:13px}
+.qs.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;padding-top:0}
+.qs.one .lb{flex:none;font-size:12px;color:#668091}.qs.one .l-chip{flex:none;white-space:nowrap}
+.hint{padding-top:2px}
 </style>
 </head>
 <body>
@@ -504,7 +522,7 @@ button.bk{border:0;background:none;padding:0}
   function inColour(x, c) { return famsOf(x).indexOf(c) >= 0; }
 
   var COLS = { yellow: ["Yellow", "#D4A017"], green: ["Green", "#1F7A4D"], blue: ["Blue", "#2C6FB7"], orange: ["Orange", "#E07B24"] };
-  var CK = Object.keys(COLS), GRID = 16, FULL = 4;   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
+  var CK = Object.keys(COLS), GRID = 12, FULL = 4;   // one list per colour, no cap: the festival page shows the first 16, "Shop the palette" shows all of it
   var CHIPS = ["All", "Clothes", "Jewelry", "Home Decor", "Beauty", "Others", "Pre-order", "Bundles"];
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
@@ -514,9 +532,9 @@ button.bk{border:0;background:none;padding:0}
   function there(id) { return !st.gone[id] && !ITEMS[id].later; }
   function live(l) { return l.filter(there); }
   // A colour nobody touched. Clothes exactly as today: newest, max 2 per sub-category, max 8.
-  // Added on top (Aayush, 18 Dec): the newest 2 Home Decor, 2 jewelry, 2 beauty and 2 bundles (a bundle counts when any one piece has the colour).
+  // Added on top (Aayush, 18 Dec): the newest 1 Home Decor, 1 jewelry, 1 beauty and 1 bundle (a bundle counts when any one piece has the colour).
   // Others and pre-order only when the creator adds them. The page shows just these picks; every other piece of the colour is under "Shop the palette".
-  var EXTRA = { "Home Decor": 2, Jewelry: 2, Beauty: 2, Bundles: 2 };
+  var EXTRA = { "Home Decor": 1, Jewelry: 1, Beauty: 1, Bundles: 1 };   // 1 each (Aayush, 18 Dec: 16 was too long)
   function autoSplit(c) {
     var per = {}, nCl = 0, top = [], rest = [];
     Object.keys(ITEMS).map(function (k) { return ITEMS[k]; })
@@ -627,9 +645,9 @@ button.bk{border:0;background:none;padding:0}
   }
   function sheet(t, body, nonew) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3>' + (nonew ? "" : '<span class="newtag" style="position:static">NEW</span>') + '</div>' + body + '</div>'; }
   function askSheet() {
-    return sheet("Arrange which colour?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">These are the Sankranti colours on your page. Colours you don\'t change fill themselves.</p><div class="lst">' + CK.map(function (c) {
+    return sheet("Arrange which colour?", '<p class="note" style="margin:0;color:#545A70;font-size:13px">Pick a colour to choose the pieces shoppers see under it. Colours you don\'t touch are filled automatically.</p><div class="lst">' + CK.map(function (c) {
       var l = shown(c), s = st.saved[c];
-      return '<button type="button" class="op" data-part="' + c + '"><i class="sdot" style="background:' + COLS[c][1] + '"></i><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : l.length + (l.length === 1 ? " piece · " : " pieces · ") + (l.length > GRID ? GRID + " on the page · " : "") + (s && live(s).length ? "your pieces" : "automatic")) + '</small></span>' + I.go + '</button>';
+      return '<button type="button" class="op" data-part="' + c + '"><i class="sdot" style="background:' + COLS[c][1] + '"></i><span><b>' + COLS[c][0] + '</b><small>' + (s && !s.length ? "Hidden on your page" : onPage(c).length + " on your page" + (l.length > onPage(c).length ? " · " + (l.length - onPage(c).length) + " more on the palette page" : "") + " · " + (s && live(s).length ? "your choice" : "automatic")) + '</small></span>' + I.go + '</button>';
     }).join("") + '</div>');
   }
   function kindLine(x) {
@@ -637,22 +655,26 @@ button.bk{border:0;background:none;padding:0}
     if (x.kind === "bundle") return '<span class="k">Bundle · ' + x.img.length + ' pieces</span>';
     return !x.fam ? '<span class="k g">No colour set</span>' : x.fam !== st.part ? '<span class="k g">' + x.fam[0].toUpperCase() + x.fam.slice(1) + ' piece</span>' : "";
   }
-  function card(id, i) {
-    var x = ITEMS[id];
-    return '<div class="card' + (x.mid ? " mid" : "") + '" data-id="' + id + '"><div class="im">' + photo(x, 340) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + '</div><span class="num"' + (x.kind === "pre" ? ' style="top:24px"' : "") + '>' + (i + 1) + '</span>' +
+  function cutOf(c) { return same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID; }   // how many the festival page shows
+  function card(id, i, cut) {
+    var x = ITEMS[id], pal = cut != null && i >= cut;
+    return '<div class="card' + (x.mid ? " mid" : "") + (pal ? " pal" : "") + '" data-id="' + id + '">' + (pal ? '<span class="paltag">Only on palette page</span>' : "") + '<div class="im">' + photo(x, 340) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + '</div><span class="num"' + (x.kind === "pre" ? ' style="top:24px"' : "") + '>' + (i + 1) + '</span>' +
       '<button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button><button type="button" class="rmx" data-rm="' + id + '" aria-label="Remove ' + esc(x.name) + '">' + I.x + '</button>' +
       '<div class="bd">' + kindLine(x) + '<div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></div>';
   }
   function arrange(hint) {
-    var c = st.part, n = st.draft.length, left = pool().length;
+    var c = st.part, col = COLS[c][0], n = st.draft.length, left = pool().length, cut = cutOf(c), mine = !same(st.draft, auto(c));
     var soft = n > 0 && n < FULL;
-    var msg = hint || (n === 0 ? COLS[c][0] + " has no pieces. If you save, shoppers won't see " + COLS[c][0] + " on your page." : soft ? "Add at least " + FULL + " pieces so the grid looks full." : "Hold a piece, then drag it onto another to swap their places.");
-    var canReset = !!st.saved[c] && !st.reset || !same(st.draft, auto(c));
-    return head("Arrange " + COLS[c][0], 'data-act="cancel"') + '</div>' +
-      '<div class="qs" role="group" aria-label="Quick sorts">' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
-      '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></p>' +
-      '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { var cut = same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID; return card(id, i) + (i === cut - 1 && st.draft.length > cut ? '<div class="cut"><b>↑ First ' + cut + ': on the festival page</b><span>↓ The rest: only on “Shop ' + COLS[c][0].toLowerCase() + ' palette”</span></div>' : ""); }).join("") +
-      '<button type="button" class="addc" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces<small>' + (!left ? "Nothing left to add" : n + (n === 1 ? " piece" : " pieces") + (function () { var cut = same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID; return n > cut ? " · first " + cut + " on the page" : " · all on the page"; })()) + '</small></button></div></div>' +
+    var msg = hint || (n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
+    var canReset = !!st.saved[c] && !st.reset || mine;
+    var onPg = Math.min(n, cut), pal = Math.max(0, n - cut);
+    return head("Arrange " + col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Automatic") + '</span></div>' +
+      '<p class="lead">Choose what shoppers see when they tap <b>' + col + '</b> on your Sankranti page.</p>' +
+      '<div class="stat"><div class="pg"><b>' + onPg + '</b><span>on your festival page</span></div>' + (pal ? '<div class="pl"><b>' + pal + '</b><span>only on “Shop ' + col.toLowerCase() + ' palette”</span></div>' : "") + '</div>' +
+      '<div class="tools"><button type="button" class="addtop" data-act="add"' + (!left ? " disabled" : "") + '>' + I.plus + 'Add pieces</button><button type="button" class="lnk" data-act="reset"' + (canReset ? "" : " disabled") + '>Back to automatic</button></div>' +
+      '<div class="qs one" role="group" aria-label="Sort"><span class="lb">Sort</span>' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="hint' + (soft && !hint || n === 0 && !hint ? " soft" : "") + '"><span aria-live="polite">' + esc(msg) + '</span></p>' +
+      '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(function (id, i) { return card(id, i, cut); }).join("") + '</div></div>' +
       '<div class="pbar"><button type="button" class="pbtn ol" data-act="cancel">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save</button></div>';
   }
   // Everything the creator could add to this colour, by the "pieces without a colour" option
@@ -756,7 +778,7 @@ button.bk{border:0;background:none;padding:0}
     if (d.act === "shut") { if (st.adding) { st.adding = null; renderPartner(); } else if (st.confirm) { st.confirm = false; renderPartner(); } else home(); }
     if (d.act === "cancel") home();
     if (d.act === "add") { st.adding = []; st.chip = "All"; st.q = ""; renderPartner(); }
-    if (d.act === "addok") { var n = st.adding.length; st.draft = st.draft.concat(st.adding); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the end." + (st.draft.length > GRID ? " Only the first " + GRID + " show on the festival page: drag a piece up to show it there." : " Save to show shoppers.")); }
+    if (d.act === "addok") { var n = st.adding.length; st.draft = st.adding.concat(st.draft); st.adding = null; st.reset = false; st.quick = null; renderPartner(n + (n === 1 ? " piece" : " pieces") + " added at the top. Save to show shoppers."); if ($("#pscroll")) $("#pscroll").scrollTop = 0; }
     if (d.act === "reset") { st.draft = auto(st.part); st.reset = true; st.quick = null; renderPartner("These are the automatic pieces. Save to show shoppers."); }
     if (d.act === "save") save();
     if (d.act === "keep") { st.confirm = false; renderPartner(); }
