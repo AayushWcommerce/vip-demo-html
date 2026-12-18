@@ -570,7 +570,7 @@ button.bk{border:0;background:none;padding:0}
   function auto(c) { var a = autoSplit(c); return a.top.concat(a.rest); }
   function onPage(c) {   // what the festival page itself shows for a colour
     var s = st.saved[c];
-    return s && live(s).length ? live(s).slice(0, st.pcut[c] || GRID) : s && !s.length ? [] : autoSplit(c).top;
+    return s && live(s).length ? live(s).slice(0, GRID) : s && !s.length ? [] : autoSplit(c).top;
   }
   function shown(c) {
     var s = st.saved[c];
@@ -674,8 +674,8 @@ button.bk{border:0;background:none;padding:0}
     if (x.kind === "bundle") return '<span class="k">Bundle · ' + x.img.length + ' pieces</span>';
     return !x.fam ? '<span class="k g">No colour set</span>' : x.fam !== st.part ? '<span class="k g">' + x.fam[0].toUpperCase() + x.fam.slice(1) + ' piece</span>' : "";
   }
-  // How many the festival page shows. Starts at what shoppers see now; a swap, sort or remove keeps it; adding raises it (max GRID). (Aayush, 18 Dec: a swap jumped 9 → 12)
-  function cutOf(c) { return Math.min(st.cut, st.draft.length); }
+  // How many the festival page shows: automatic = what the rule picks; once the creator arranges it = the first GRID of their list (Aayush, 18 Dec).
+  function cutOf(c) { return Math.min(same(st.draft, auto(c)) ? autoSplit(c).top.length : GRID, st.draft.length); }
   function card(id, i, cut) {
     var x = ITEMS[id], pal = cut != null && i >= cut;
     return '<div class="card' + (x.mid ? " mid" : "") + (pal ? " pal" : "") + '" data-id="' + id + '">' + (pal ? '<span class="paltag">Only on palette page</span>' : "") + '<div class="im">' + photo(x, 340) + (x.kind === "pre" ? '<span class="pre">Pre-order</span>' : "") + '</div><span class="num"' + (x.kind === "pre" ? ' style="top:24px"' : "") + '>' + (i + 1) + '</span>' +
@@ -685,7 +685,7 @@ button.bk{border:0;background:none;padding:0}
   function arrange(hint) {
     var c = st.part, col = COLS[c][0], n = st.draft.length, left = pool().length, cut = cutOf(c), mine = !same(st.draft, auto(c));
     var soft = n > 0 && n < FULL;
-    var msg = hint || (n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
+    var msg = hint || (n === 0 ? col + " is empty. If you save, shoppers won't see " + col + " on your page." : soft ? "Add at least " + FULL + " pieces so it looks full." : mine && n > cut ? "Your list: the first " + cut + " show on your festival page. Drag a piece into the first " + cut + " to show it there." : "Tap × to remove. Hold a piece and drag it onto another to swap.");
     var canReset = !!st.saved[c] && !st.reset || mine;
     var onPg = Math.min(n, cut), pal = Math.max(0, n - cut);
     return head("Arrange " + col, 'data-act="cancel"') + '<span class="mode ' + (mine ? "own" : "auto") + '">' + (mine ? "Your choice" : "Automatic") + '</span></div>' +
