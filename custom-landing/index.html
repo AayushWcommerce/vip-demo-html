@@ -504,7 +504,7 @@ button.bk{border:0;background:none;padding:0}
     ["j1", "piece", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp", "Silver Hasli Choker", "Necklaces", "Jewelry", "grey", 1850, 1],
     ["j5", "piece", "8e55e7c4-03f2-456e-951d-49bcc5e748ed_paka%20meenakari.webp", "Meenakari Gold Jhumkas", "Earrings", "Jewelry", "yellow", 2450, 1],
     ["d1", "piece", "f_showpieces_v1_comp.webp", "Brass Puja Showpiece Set", "Showpieces", "Home Decor", "yellow", 2999, 1],
-    ["be3", "piece", "https://images.unsplash.com/photo-1663175963868-dfc4d93c8433", "Haldi Ubtan Face Pack", "Skin care", "Beauty", "yellow", 399],
+    ["be3", "piece", "https://images.unsplash.com/photo-1663175963868-dfc4d93c8433", "Haldi Ubtan Face Pack", "Face Care Essentials", "Beauty", "yellow", 399],
     ["g1", "piece", "ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "Green Dharmavaram Silk Saree", "Sarees", "Clothes", "green", 11500],
     ["g2", "piece", "66471b96-81a9-4ef8-81ed-b02e5095edff_AI%20Fashion%20Models-14a909d4-c0a9-5d01-adfb-0faa5ca09daf.webp", "Green Brown Silk Saree", "Sarees", "Clothes", "green", 21000],
     ["g3", "piece", "87f5ff42-faad-4b1b-a24d-b0f3eec5a68a_AI%20Fashion%20Models-4a866eca-ebf0-4d70-bd36-fb835609de10.webp", "Green Pre-Draped Saree Set", "Ready to Wear Sarees", "Clothes", "green", 3150],
@@ -529,8 +529,8 @@ button.bk{border:0;background:none;padding:0}
     ["p4", "pre", "8dfd09f6-9292-40df-9fa7-24ea14a8599f_IMG_20261124_160906%20(AI%20Fashion%20Models).webp", "Gadwal Yellow Saree, woven to order", "Sarees", "Clothes", "yellow", 2351],
     ["n1", "bundle", ["413309cf-0020-41f5-b665-42a8e67876f7_Padmavathi.webp", "e69390de-0b76-47db-a013-c4270fa1b1b3_Hasli.webp"], "Haldi Day Saree + Hasli", "Bundle", "Bundles", ["yellow", "grey"], 4790, 0, 5300],
     ["n2", "bundle", ["ed8a2644-a8a3-4c06-b13b-885264e092ef_AI%20Fashion%20Models-00ee3fef-bdba-56e2-bbdd-6c1a3fbcd7cd.webp", "64c59178-cc82-4b8a-962e-1f17d985ae5a_German%20Silver.webp", "46d283c6-db9d-4360-b999-4aa2593b02c7_Terracotta.webp"], "Pongal Saree + Silver Set", "Bundle", "Bundles", ["green", "grey", "orange"], 12600, 0, 13600],
-    ["be1", "piece", "https://images.unsplash.com/photo-1692902288471-4beec045f56d", "Silver Kumkum Box", "Puja essentials", "Beauty", null, 450],
-    ["be2", "piece", "https://images.unsplash.com/photo-1620804587331-effc68d47d7e", "Herbal Kajal", "Eye care", "Beauty", null, 299],
+    ["be1", "piece", "https://images.unsplash.com/photo-1692902288471-4beec045f56d", "Silver Kumkum Box", "Body Care Essentials", "Beauty", null, 450],
+    ["be2", "piece", "https://images.unsplash.com/photo-1620804587331-effc68d47d7e", "Herbal Kajal", "Face Care Essentials", "Beauty", null, 299],
     ["ot1", "piece", "https://images.unsplash.com/photo-1571849291280-89f81a772893", "Sankranti Kite Set", "Festive", "Others", null, 650],
     ["ot2", "piece", "https://images.unsplash.com/photo-1508899203029-1c9eb493c9bd", "Handmade Gift Hamper", "Gifts", "Others", null, 1999],
     // older pieces. Photos, names and prices from the live store (HandloomVerse); colours as tagged there.
@@ -588,12 +588,15 @@ button.bk{border:0;background:none;padding:0}
   }
   // The creator picks which categories and sub-categories the page shows (Aayush, 18 Dec). Nothing is picked by default.
   // sel = { sarees: ["Sarees", ...], bundles: [] }; a page without sel (older demo paths) shows everything.
-  function inSel(x) { var p = st.pg; if (!p || !p.sel) return true; var l = p.sel[catOf(x)]; return !!l && (catOf(x) === "bundles" || l.indexOf(x.cat) >= 0); }
+  function inSel(x) { var p = st.pg; if (!p || !p.sel) return true; var l = p.sel[catOf(x)]; return !!l && (NOTYPE[catOf(x)] || l.indexOf(x.cat) >= 0); }
   function inColour(x, c) { return catOf(x) === c && inSel(x); }
   // Full type lists, as on dev (health_concern_type, ONDC fashion 5 / home decor 6), in the store's order (Aayush, 18 Dec: "show full category list of clothing").
   // Pre-order pieces are clothing, so Pre-order uses the clothing types. Beauty and Others: the types the store has.
   var CLOTH = ["Sarees", "Ready to Wear Sarees", "Kurti Sets", "Kurti Tops", "Dresses", "Co-ord Sets", "Dress Materials", "Dupattas", "Blouses"];
-  var TYPES = { clothing: CLOTH, pre: CLOTH, jewelry: ["Anklets", "Bangles", "Bracelets", "Earrings", "Necklaces", "Nose Pins", "Rings"], decor: ["Wall Decor", "Showpieces", "Cushion Covers", "Carpets & Mats", "Lamps & Candles"] };
+  var TYPES = { clothing: CLOTH, pre: CLOTH, jewelry: ["Anklets", "Bangles", "Bracelets", "Earrings", "Necklaces", "Nose Pins", "Rings"], decor: ["Wall Decor", "Showpieces", "Cushion Covers", "Carpets & Mats", "Lamps & Candles"],
+    // Beauty: the 14 types of the master list (dev DB health_concern_type, ONDC 1), checked 19 Dec
+    beauty: ["Face Care Essentials", "Hair Care Essentials", "Body Care Essentials", "Bath & Body", "Essential Oils", "Acne Prone Skin", "Anti-Ageing", "Blemish Control", "Dry & Sensitive skin", "Skin Brightening", "Skin Dehydration", "Hair Growth", "Hair, Skin & Nails", "Dental Issues"] };
+  var NOTYPE = { bundles: 1, others: 1 };   // no type picking: bundles have none, Others has no master list (Aayush, 19 Dec)
   function subsOf(c) { var o = {}; (TYPES[c] || []).forEach(function (k) { o[k] = 0; }); Object.keys(ITEMS).forEach(function (id) { var x = ITEMS[id]; if (catOf(x) === c && !x.later) o[x.cat] = (o[x.cat] || 0) + 1; }); return o; }   // name kept from the festival demo: "in this category"
 
   var COLS = { clothing: ["Fashion"], jewelry: ["Jewelry"], bundles: ["Bundles"], decor: ["Home Decor"], beauty: ["Beauty"], pre: ["Pre-order"], others: ["Others"] };   // the category chips, in this order
@@ -747,7 +750,7 @@ button.bk{border:0;background:none;padding:0}
     var cats = CK.map(function (c) {
       var on = !!f.sel[c], subs = subsOf(c), keys = Object.keys(subs), tot = keys.reduce(function (a, k) { return a + subs[k]; }, 0);
       // Tick box = tick only. Tapping the name opens its types; one category open at a time (Aayush, 18 Dec).
-      var hasT = c !== "bundles" && keys.length > 1, opn = hasT && f.open === c, nOn = on ? (c === "bundles" ? 0 : f.sel[c].length) : 0;
+      var hasT = !NOTYPE[c] && keys.length > 1, opn = hasT && f.open === c, nOn = on ? (NOTYPE[c] ? 0 : f.sel[c].length) : 0;
       var sum = !hasT ? tot + (tot === 1 ? " piece" : " pieces") : !on ? tot + (tot === 1 ? " piece" : " pieces") : nOn === keys.length ? "All types" : nOn + " of " + keys.length + " types";
       return '<div class="pick' + (on ? " on" : "") + (opn ? " open" : "") + '"><div class="pkr"><button type="button" class="pk cb" data-cat="' + c + '" aria-pressed="' + on + '" aria-label="Show ' + COLS[c][0] + '"><i class="cbx"></i></button>' +
         '<button type="button" class="pko" ' + (hasT ? 'data-open="' + c + '" aria-expanded="' + opn + '"' : 'data-cat="' + c + '"') + '><b>' + COLS[c][0] + '</b><small>' + sum + '</small>' + (hasT ? '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : "") + '</button></div>' +
