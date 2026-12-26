@@ -179,6 +179,12 @@
     var x = ITEMS[id];
     return '<div class="card' + (x.mid ? " mid" : "") + '" data-id="' + id + '"><div class="im" style="position:relative">' + photo(x, 340) + '</div><span class="num">' + (i + 1) + '</span><button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button><button type="button" class="rmx" style="color:#2C2C2C" data-rm="' + id + '" aria-label="Remove ' + esc(x.name) + '">' + I.x + '</button><div class="bd"><div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></div>';
   }
+  // Search while choosing: every typed word must be in the name, colour or fabric. Only the open type is searched.
+  function found(ids) { var w = (st.find || "").toLowerCase().split(/\s+/).filter(Boolean); return ids.filter(function (id) { var x = ITEMS[id], t = [x.name, x.fam ? cap(x.fam) : "", x.fab || ""].join(" ").toLowerCase(); return w.every(function (z) { return t.indexOf(z) >= 0; }); }); }
+  function findBox() { var n = (st.key.split("|")[1] || NAME[st.part]).toLowerCase(); return '<div class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="text" autocomplete="off" placeholder="Search ' + esc(n) + '" aria-label="Search ' + esc(n) + '" value="' + esc(st.find || "") + '"><button type="button" data-act="nofind" aria-label="Clear search"' + (st.find ? "" : " hidden") + '>' + I.x + '</button></div>'; }
+  function noHit() { return '<div class="zero"><b>No pieces found</b><span>Try another name, colour or fabric.</span></div>'; }
+  function pickGrid() { var l = found(POOL[st.key]); return l.length ? '<div class="pgrid">' + l.map(pcard).join("") + '</div>' : noHit(); }
+  function addRows() { var l = found(POOL[st.key].filter(function (id) { return st.draft.indexOf(id) < 0; })); return l.length ? l.map(function (id) { var x = ITEMS[id]; return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + (st.adding.indexOf(id) >= 0) + '"><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + money(x.mrp) + '</small></span><i class="cbx"></i></button>'; }).join("") : noHit(); }
   function pcard(id) {
     var x = ITEMS[id], i = st.draft.indexOf(id);
     return '<button type="button" class="card pickc' + (x.mid ? " mid" : "") + '" data-tog="' + id + '" aria-pressed="' + (i >= 0) + '"><div class="im">' + photo(x, 340) + '<span class="tk">' + (i >= 0 ? i + 1 : "") + '</span></div><div class="bd"><div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></button>';
@@ -192,7 +198,7 @@
     if (st.flow === "1") {
       h += '<div class="seg"><button type="button" data-view="pick" aria-pressed="' + !arr + '">Choose</button><button type="button" data-view="order" aria-pressed="' + arr + '"' + (n ? "" : " disabled") + '>Arrange' + (n ? " · " + n : "") + '</button></div>';
       g = arr ? sorts() + '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(acard).join("") + '</div></div>'
-        : '<p class="line1">Tap the pieces to show on your page.</p><div class="pscroll" id="pscroll"><div class="pgrid">' + POOL[st.key].map(pcard).join("") + '</div></div>';
+        : findBox() + '<p class="line1">Tap the pieces to show on your page.</p><div class="pscroll" id="pscroll">' + pickGrid() + '</div>';
     } else {
       g = n ? '<div class="tools"><button type="button" class="addtop" data-act="add"' + (n === POOL[st.key].length ? " disabled" : "") + '>' + I.plus + 'Add pieces</button></div>' + sorts() + '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(acard).join("") + '</div></div>'
         : '<div class="pscroll" id="pscroll"><div class="zero"><b>No pieces chosen yet</b><button type="button" class="addtop" data-act="add">' + I.plus + 'Add pieces</button></div></div>';
@@ -200,8 +206,8 @@
     return h + g + '<div class="pbar"><button type="button" class="pbtn ol" data-act="back">' + (dirty() ? "Cancel" : "Back") + '</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save' + (tot ? " · " + tot : "") + '</button></div>';
   }
   function addSheet() {
-    var l = POOL[st.key].filter(function (id) { return st.draft.indexOf(id) < 0; }), k = st.adding.length;
-    return sheet("Add " + (st.key.split("|")[1] || NAME[st.part]).toLowerCase(), '<div class="lst">' + l.map(function (id) { var x = ITEMS[id]; return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + (st.adding.indexOf(id) >= 0) + '"><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + money(x.mrp) + '</small></span><i class="cbx"></i></button>'; }).join("") + '</div><button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Select pieces") + '</button>');
+    var k = st.adding.length;
+    return sheet("Add " + (st.key.split("|")[1] || NAME[st.part]).toLowerCase(), findBox() + '<div class="lst">' + addRows() + '</div><button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Select pieces") + '</button>');
   }
   function renderPartner() {
     var P = $("#partner"), keep = function (s) { var e = $(s); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; }, a = keep("#pscroll"), t = keep("#partner .ty"), l = keep("#partner .lst"), q = keep("#partner .qs"), cf = keep("#cform"), hu = keep("#partner .hues");
@@ -211,7 +217,7 @@
   }
   var snackT;
   function snack(m) { var s = $("#snack"); s.innerHTML = '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + m + '</span></div>'; s.className = "snack on"; clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 4000); }
-  function openType(k) { st.key = k; st.draft = st.d[k] = st.d[k] || []; st.quick = null; if (!st.draft.length) st.view = "pick"; }
+  function openType(k) { st.key = k; st.draft = st.d[k] = st.d[k] || []; st.quick = null; st.find = ""; if (!st.draft.length) st.view = "pick"; }
   function open(c) { st.part = c; st.mode = "edit"; st.d = clone(st.chosen); st.view = "pick"; openType(typesOf(c, POOL)[0]); renderPartner(); $("#pscroll").scrollTop = 0; panel(); }
   function go(m) { st.mode = m; st.adding = null; st.leave = null; if (m === "mk") st.pf = clone({ title: "", sub: "", color: HUES[0][1] }), st.pg && (st.pf = clone(st.pg)); renderPartner(); panel(); }
   $("#partner").addEventListener("click", function (ev) {
@@ -239,12 +245,14 @@
     if (d.act === "drop") go(st.leave);
     if (d.act === "keep") { var to = st.leave; saveNow(); go(to); snack("Saved. Shoppers see it now."); }
     if (d.act === "shut") { if (st.leave) { st.leave = null; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else go("home"); }
-    if (d.act === "add") { st.adding = []; renderPartner(); }
+    if (d.act === "nofind") { st.find = ""; renderPartner(); $("#find").focus(); return; }
+    if (d.act === "add") { st.find = ""; st.adding = []; renderPartner(); }
     if (d.act === "addok") { st.adding.forEach(function (id) { st.draft.push(id); }); st.adding = null; st.quick = null; renderPartner(); }
     if (d.act === "save") { saveNow(); renderPartner(); snack("Saved. Shoppers see it now."); }
   });
   $("#partner").addEventListener("input", function (ev) {
     var t = ev.target, v = t.value;
+    if (t.id === "find") { st.find = v; t.nextElementSibling.hidden = !v; var box = $(st.adding ? "#partner .lst" : "#pscroll"); box.innerHTML = st.adding ? addRows() : pickGrid(); box.scrollTop = 0; return; }
     if (t.id === "pt" || t.id === "ps") { st.pf[t.id === "pt" ? "title" : "sub"] = v; $("#" + t.id + "c").textContent = v.length + (t.id === "pt" ? "/40" : "/80"); return; }
     if (t.id === "ccode") { t.value = st.form.code = v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); }
     else if (t.id === "cs") st.form.start = v; else if (t.id === "ce") st.form.end = v; else return;
