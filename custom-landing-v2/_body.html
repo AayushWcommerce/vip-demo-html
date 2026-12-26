@@ -1,0 +1,36 @@
+<div class="intro">
+  <h1>Custom landing page: new design</h1>
+  <p>Compare <b>3 shopper layouts</b> and <b>2 ways for the creator to choose pieces</b>. Nothing is chosen for the creator, there is no "All" tab, and shoppers can filter by price (and size for clothing). Pieces, prices, sizes and coupon are samples.</p>
+</div>
+<div class="stage">
+  <div class="device">
+    <div class="switch"><div class="swlabel" style="padding:6px 0"><span>Shopper</span><b>thecraftsarchive.com/winter15</b></div></div>
+    <div class="phone" id="phone"><div class="page" id="page"></div><div id="psheet"></div></div>
+  </div>
+  <div class="panel">
+    <div class="pcard"><div class="eyebrow">Shopper layout</div>
+      <div class="pos one" data-opt="lay">
+        <button type="button" data-v="a">A · Categories, then types<span>Two rows, like today without "All"</span></button>
+        <button type="button" data-v="b">B · One row of pictures<span>Every type in one row, one tap to any piece</span></button>
+        <button type="button" data-v="c">C · One long page<span>A section per type, tabs jump to it</span></button>
+      </div></div>
+    <div class="pcard"><div class="eyebrow">Creator chooses pieces</div>
+      <div class="pos one" data-opt="flow">
+        <button type="button" data-v="1">1 · Tap to select<span>All pieces shown, tap the ones you want</span></button>
+        <button type="button" data-v="2">2 · Start empty, add<span>Empty page, pick from a list</span></button>
+      </div></div>
+    <div class="pcard"><div class="eyebrow">Banner and end of page</div>
+      <div class="pos" data-opt="hero"><button type="button" data-v="full">Banner as today</button><button type="button" data-v="short">Shorter banner</button></div>
+      <div class="pos" data-opt="end"><button type="button" data-v="on">With Shop more</button><button type="button" data-v="off">Without it</button></div></div>
+    <div class="pcard"><div class="eyebrow">Page state</div>
+      <div class="pos"><button type="button" id="sample">Sample page<span>Pieces already chosen</span></button><button type="button" id="fresh">Start from zero<span>Nothing chosen</span></button></div></div>
+    <div class="pcard"><div class="eyebrow">Link to this view</div>
+      <div class="linkbox"><input id="link" readonly aria-label="Link to this view"><button type="button" id="copy">Copy</button></div></div>
+  </div>
+  <div class="col3">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Partner app screen">
+      <button type="button" role="tab" data-mode="home">1 · Coupon</button><button type="button" role="tab" data-mode="ask">2 · Category</button><button type="button" role="tab" data-mode="edit">3 · Pieces</button>
+    </div>
+    <section class="partner" id="partner" aria-label="Partner app"></section>
+  </div>
+</div>

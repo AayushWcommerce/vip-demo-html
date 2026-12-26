@@ -1,0 +1,8 @@
+  var U = new URLSearchParams(location.search);
+  document.body.classList.toggle("hidepanel", U.has("hidepanel"));
+  [["lay", "abc"], ["flow", "12"]].forEach(function (o) { var v = U.get(o[0]); if (v && v.length === 1 && o[1].indexOf(v) >= 0) st[o[0]] = v; });
+  if (U.get("hero") === "short") st.hero = "short"; if (U.get("end") === "off") st.end = "off";
+  if (U.has("sample")) st.chosen = clone(SAMPLE);
+  if (NAME[U.get("part")]) st.part = U.get("part");
+  renderPhone(); if (U.get("mode") === "edit") open(st.part); else go(U.get("mode") === "ask" ? "ask" : "home");
+})();
