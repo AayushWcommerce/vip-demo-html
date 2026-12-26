@@ -843,8 +843,12 @@ button.bk{border:0;background:none;padding:0}
   }
   function sheet(t, body) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3></div>' + body + '</div>'; }
   function askSheet() {
-    return sheet("Choose a category", '<div class="lst">' + ORDER.map(function (c) { var n = count(st.chosen, c); return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + photo(ITEMS[POOL[typesOf(c, POOL)[0]][0]], 120) + '</span><span><b>' + NAME[c] + '</b><small>' + (n ? n + " chosen" : "None chosen") + '</small></span>' + I.go + '</button>'; }).join("") + '</div>');
+    return sheet("Choose a category", '<div class="lst">' + ORDER.map(function (c) { var n = count(st.chosen, c); return '<button type="button" class="op" data-part="' + c + '"><span class="thumb" style="flex:none">' + photo(ITEMS[POOL[typesOf(c, POOL)[0]][0]], 120) + '</span><span><b>' + NAME[c] + '</b><small>' + (n ? n + " chosen" : "None chosen") + '</small></span>' + I.go + '</button>'; }).join("") + '</div><button type="button" class="pbtn" data-act="shut">Done</button>');
   }
+  function leaveSheet() { return sheet("Save your changes?", '<p style="margin:0;font-size:14px;font-weight:400;color:#545A70">The pieces you changed are not saved yet.</p><div class="two-b"><button type="button" class="pbtn ol" style="flex:1" data-act="drop">Don\'t save</button><button type="button" class="pbtn" data-act="keep">Save</button></div>'); }
+  // Leaving the pieces screen: unsaved changes are asked about first, never dropped silently.
+  function leave(to) { if (st.mode === "edit" && dirty()) { st.leave = to; renderPartner(); } else go(to); }
+  function saveNow() { st.chosen = norm(clone(st.d)); st.cat = st.part; st.type = st.draft.length ? (st.lay !== "a" && (FLAT[st.part] || st.part === "pre") ? st.part : st.key) : null; renderPhone(); }
   function acard(id, i) {
     var x = ITEMS[id];
     return '<div class="card' + (x.mid ? " mid" : "") + '" data-id="' + id + '"><div class="im" style="position:relative">' + photo(x, 340) + '</div><span class="num">' + (i + 1) + '</span><button type="button" class="grip" aria-label="Move ' + esc(x.name) + ', place ' + (i + 1) + '. Use the arrow keys.">' + DOTS + '</button><button type="button" class="rmx" style="color:#2C2C2C" data-rm="' + id + '" aria-label="Remove ' + esc(x.name) + '">' + I.x + '</button><div class="bd"><div class="n">' + esc(x.name) + '</div><div class="p">' + money(x.mrp) + '</div></div></div>';
@@ -858,7 +862,7 @@ button.bk{border:0;background:none;padding:0}
   function sorts() { return '<div class="qs one" role="group" aria-label="Sort">' + QUICK.map(function (s) { return '<button type="button" class="l-chip" data-q="' + s[0] + '" aria-pressed="' + (st.quick === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>'; }
   function edit() {
     var ks = typesOf(st.part, POOL), n = st.draft.length, tot = count(st.d, st.part), arr = n > 0 && (st.flow === "2" || st.view === "order"), g;
-    var h = head(NAME[st.part], 'data-act="home"') + (ks.length > 1 ? '<div class="ty" role="group" aria-label="Types">' + ks.map(function (k) { var m = (st.d[k] || []).length; return '<button type="button" data-key="' + esc(k) + '" aria-pressed="' + (k === st.key) + '">' + esc(k.split("|")[1]) + (m ? " · " + m : "") + '</button>'; }).join("") + '</div>' : "");
+    var h = head(NAME[st.part], 'data-act="back"') + (ks.length > 1 ? '<div class="ty" role="group" aria-label="Types">' + ks.map(function (k) { var m = (st.d[k] || []).length; return '<button type="button" data-key="' + esc(k) + '" aria-pressed="' + (k === st.key) + '">' + esc(k.split("|")[1]) + (m ? " · " + m : "") + '</button>'; }).join("") + '</div>' : "");
     if (st.flow === "1") {
       h += '<div class="seg"><button type="button" data-view="pick" aria-pressed="' + !arr + '">Choose</button><button type="button" data-view="order" aria-pressed="' + arr + '"' + (n ? "" : " disabled") + '>Arrange' + (n ? " · " + n : "") + '</button></div>';
       g = arr ? sorts() + '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(acard).join("") + '</div></div>'
@@ -867,7 +871,7 @@ button.bk{border:0;background:none;padding:0}
       g = n ? '<div class="tools"><button type="button" class="addtop" data-act="add"' + (n === POOL[st.key].length ? " disabled" : "") + '>' + I.plus + 'Add pieces</button></div>' + sorts() + '<div class="pscroll arr" id="pscroll"><div class="pgrid">' + st.draft.map(acard).join("") + '</div></div>'
         : '<div class="pscroll" id="pscroll"><div class="zero"><b>No pieces chosen yet</b><button type="button" class="addtop" data-act="add">' + I.plus + 'Add pieces</button></div></div>';
     }
-    return h + g + '<div class="pbar"><button type="button" class="pbtn ol" data-act="home">Cancel</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save' + (tot ? " · " + tot : "") + '</button></div>';
+    return h + g + '<div class="pbar"><button type="button" class="pbtn ol" data-act="back">' + (dirty() ? "Cancel" : "Back") + '</button><button type="button" class="pbtn" data-act="save"' + (dirty() ? "" : " disabled") + '>Save' + (tot ? " · " + tot : "") + '</button></div>';
   }
   function addSheet() {
     var l = POOL[st.key].filter(function (id) { return st.draft.indexOf(id) < 0; }), k = st.adding.length;
@@ -875,7 +879,7 @@ button.bk{border:0;background:none;padding:0}
   }
   function renderPartner() {
     var P = $("#partner"), keep = function (s) { var e = $(s); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; }, a = keep("#pscroll"), t = keep("#partner .ty"), l = keep("#partner .lst"), q = keep("#partner .qs"), cf = keep("#cform"), hu = keep("#partner .hues");
-    P.innerHTML = (st.mode === "edit" ? edit() : st.mode === "new" ? createForm() : coupons()) + (st.mode === "mk" ? pageSheet() : st.mode === "ask" ? askSheet() : st.adding ? addSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
+    P.innerHTML = (st.mode === "edit" ? edit() : st.mode === "new" ? createForm() : coupons()) + (st.mode === "mk" ? pageSheet() : st.mode === "ask" ? askSheet() : st.leave ? leaveSheet() : st.adding ? addSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
     [["#pscroll", a], ["#partner .ty", t], ["#partner .lst", l], ["#partner .qs", q], ["#cform", cf], ["#partner .hues", hu]].forEach(function (z) { var e = $(z[0]); if (e) { e.scrollTop = z[1][0]; e.scrollLeft = z[1][1]; } });
     $$("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === ({ "new": "home", ask: "edit" }[st.mode] || st.mode)); });
   }
@@ -883,7 +887,7 @@ button.bk{border:0;background:none;padding:0}
   function snack(m) { var s = $("#snack"); s.innerHTML = '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + m + '</span></div>'; s.className = "snack on"; clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 4000); }
   function openType(k) { st.key = k; st.draft = st.d[k] = st.d[k] || []; st.quick = null; if (!st.draft.length) st.view = "pick"; }
   function open(c) { st.part = c; st.mode = "edit"; st.d = clone(st.chosen); st.view = "pick"; openType(typesOf(c, POOL)[0]); renderPartner(); $("#pscroll").scrollTop = 0; panel(); }
-  function go(m) { st.mode = m; st.adding = null; if (m === "mk") st.pf = clone({ title: "", sub: "", color: HUES[0][1] }), st.pg && (st.pf = clone(st.pg)); renderPartner(); panel(); }
+  function go(m) { st.mode = m; st.adding = null; st.leave = null; if (m === "mk") st.pf = clone({ title: "", sub: "", color: HUES[0][1] }), st.pg && (st.pf = clone(st.pg)); renderPartner(); panel(); }
   $("#partner").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-act],[data-pc],[data-who],[data-ch],[data-sw],[data-hue],[data-part],[data-key],[data-view],[data-tog],[data-rm],[data-q],[data-add]"); if (!b || b.disabled) return; var d = b.dataset, i;
     if (d.pc) { st.form.percent = Math.max(1, Math.min(10, st.form.percent + +d.pc)); renderPartner(); return; }
@@ -905,10 +909,13 @@ button.bk{border:0;background:none;padding:0}
     if (d.add) { i = st.adding.indexOf(d.add); if (i < 0) st.adding.push(d.add); else st.adding.splice(i, 1); renderPartner(); return; }
     if (d.act === "ask") go("ask");
     if (d.act === "home") go("home");
-    if (d.act === "shut") { if (st.adding) { st.adding = null; renderPartner(); } else go("home"); }
+    if (d.act === "back") leave("ask");
+    if (d.act === "drop") go(st.leave);
+    if (d.act === "keep") { var to = st.leave; saveNow(); go(to); snack("Saved. Shoppers see it now."); }
+    if (d.act === "shut") { if (st.leave) { st.leave = null; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else go("home"); }
     if (d.act === "add") { st.adding = []; renderPartner(); }
     if (d.act === "addok") { st.adding.forEach(function (id) { st.draft.push(id); }); st.adding = null; st.quick = null; renderPartner(); }
-    if (d.act === "save") { st.chosen = norm(clone(st.d)); st.cat = st.part; st.type = st.draft.length ? (st.lay !== "a" && (FLAT[st.part] || st.part === "pre") ? st.part : st.key) : null; renderPhone(); renderPartner(); snack("Saved. Shoppers see it now."); }
+    if (d.act === "save") { saveNow(); renderPartner(); snack("Saved. Shoppers see it now."); }
   });
   $("#partner").addEventListener("input", function (ev) {
     var t = ev.target, v = t.value;
@@ -929,9 +936,9 @@ button.bk{border:0;background:none;padding:0}
   function fill(on) { setCoupon(on ? clone(DEMO) : null); st.pg = on ? { title: "Winter picks", sub: "", color: HUES[0][1] } : null; st.own = false; st.chosen = on ? clone(SAMPLE) : {}; st.f = {}; st.more = {}; st.cat = st.type = st.sheet = null; renderSheet(); $("#page").scrollTop = 0; renderPhone(); go("home"); }
   $$("[data-opt]").forEach(function (g) { g.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; var o = g.dataset.opt; st[o] = b.dataset.v; st.adding = null; if (o === "lay") { st.type = st.sheet = null; st.f = {}; st.more = {}; renderSheet(); $("#page").scrollTop = 0; } renderPhone(); if (o === "flow") { st.view = "pick"; renderPartner(); } panel(); }); });
   $("#sample").onclick = function () { fill(true); }; $("#fresh").onclick = function () { fill(false); };
-  $("#tabs").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; var m = b.dataset.mode; if (m !== "home" && !st.cp) { go("home"); snack("Create a coupon first"); return; } if (m !== "home" && st.cp.who !== "ALL") { go("home"); snack("This coupon has no landing page"); return; } if (m === "edit" && !st.pg) { go("mk"); snack("Create the page first"); return; } if (m === "edit") { if (st.mode !== "edit") open(st.part); } else go(b.dataset.mode); });
+  $("#tabs").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; var m = b.dataset.mode; if (m !== "home" && !st.cp) { go("home"); snack("Create a coupon first"); return; } if (m !== "home" && st.cp.who !== "ALL") { go("home"); snack("This coupon has no landing page"); return; } if (m === "edit" && !st.pg) { go("mk"); snack("Create the page first"); return; } if (m === "edit") { if (st.mode !== "edit") open(st.part); } else leave(m); });
   $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
-  addEventListener("keydown", function (ev) { if (ev.key !== "Escape") return; if (st.mode === "mk") { go("home"); return; } if (st.sheet) { st.sheet = null; renderSheet(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.mode === "ask") go("home"); });
+  addEventListener("keydown", function (ev) { if (ev.key !== "Escape") return; if (st.mode === "mk") { go("home"); return; } if (st.sheet) { st.sheet = null; renderSheet(); } else if (st.leave) { st.leave = null; renderPartner(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.mode === "edit") leave("ask"); else if (st.mode === "ask") go("home"); });
   // ── Drag: same as the live Arrange. The dots drag at once, a finger elsewhere holds 200 ms first ──
   var drag = null, hold = null;
   function lift(c, x, y, pid) {
