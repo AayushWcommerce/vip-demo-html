@@ -472,6 +472,26 @@ button.bk{border:0;background:none;padding:0}
 .op .thumb .coll,.op .thumb .ph{position:absolute}
 .partner button:focus-visible,.phone button:focus-visible{outline-offset:-2px}
 .fgrid .ft .ct{display:none}
+/* size row under a sized piece (CardSizeRow) */
+.szr{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:-2px}
+.szr span{margin-right:2px;font-size:8px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#707078}
+.szr i{font-style:normal;font-size:8.5px;font-weight:500;line-height:1.35;padding:1px 4px;border:1px solid #E8EAF0;border-radius:4px;color:#2C2C2C}
+.szr i.out{color:#707078;text-decoration:line-through;border-style:dashed;background:#F5F5F5}
+/* create coupon form (Pages/Products/Coupons) */
+.nocp{padding:24px;border:1px dashed #D1D5DB;border-radius:12px;text-align:center;font-size:14px;color:#6B7280}
+.cf{gap:20px;padding-bottom:24px}.cf>*{flex:none}.cf b{font-size:14px;font-weight:500;color:#111827}.cf small{display:block;margin-top:4px;font-size:12px;color:#6B7280}
+.cf .pct{display:flex;align-items:center;gap:16px;margin-top:8px}.cf .pct button{width:40px;height:40px;border:1px solid #E5E7EB;border-radius:12px;background:#fff;color:#4862EE;font-size:20px;font-weight:500}
+.cf .pct span{width:96px;text-align:center;font-size:30px;font-weight:500}.cf .pct small{display:inline;font-size:18px;color:#9CA3AF}
+.tip{margin-top:8px;padding:8px 12px;border-radius:8px;background:#EEF2FF;color:#4338CA;font-size:12px}
+.in{display:block;width:100%;margin-top:8px;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;color:#192438;font-size:16px;color-scheme:light}.in.mono{font-family:ui-monospace,Consolas,monospace;font-weight:500;letter-spacing:.025em}
+.tg{display:flex;gap:8px;margin-top:8px}.tg button{flex:1;min-height:38px;padding:0 4px;border:0;border-radius:8px;background:#F3F4F6;color:#6B7280;font-size:14px;font-weight:500}.tg button[aria-checked=true]{background:#fff;color:#192438;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px #E5E7EB}
+.dt{display:flex;gap:12px;margin-top:12px}.dt label{flex:1;min-width:0;font-size:12px;color:#6B7280}.dt .in{margin-top:4px;padding:8px;font-size:14px}
+.cf .err{color:#EF4444}.r2{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px}
+.gb{padding:12px;border-radius:8px;background:#F3F4F6;font-size:12px;color:#4B5563}.gb b{font-size:12px}.bx{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #E5E7EB;border-radius:8px}.bx>div{flex:1}
+.pbtn.wide{width:100%;flex:none}
+.swb{position:relative;flex:none;width:40px;height:24px;padding:0;border:0;border-radius:999px;background:#D4D4D8}.swb::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.swb[aria-checked=true]{background:#4862EE}.swb[aria-checked=true]::after{left:19px}
+.waya button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -481,10 +501,11 @@ button.bk{border:0;background:none;padding:0}
 </div>
 <div class="stage">
   <div class="device">
-    <div class="switch"><div class="swlabel" style="padding:6px 0"><span>Shopper</span><b>thecraftsarchive.com/winter15</b></div></div>
+    <div class="switch"><div class="swlabel" style="padding:6px 0"><span>Shopper</span><b>thecraftsarchive.com</b></div></div>
     <div class="phone" id="phone"><div class="page" id="page"></div><div id="psheet"></div></div>
   </div>
   <div class="panel">
+    <div class="pcard"><div class="eyebrow">Creator steps</div><ol><li>Tap <b style="font-weight:500">Start from zero</b> below, then <b style="font-weight:500">+ Create coupon</b>.</li><li>Fill the form and create it.</li><li>Tap <b style="font-weight:500">Create landing page</b>: title, subtitle, colour.</li><li>Choose pieces and save. The shopper page opens.</li></ol></div>
     <div class="pcard"><div class="eyebrow">Shopper layout</div>
       <div class="pos one" data-opt="lay">
         <button type="button" data-v="a">A · Categories, then types<span>Two rows, like today without "All"</span></button>
@@ -500,13 +521,13 @@ button.bk{border:0;background:none;padding:0}
       <div class="pos" data-opt="hero"><button type="button" data-v="full">Banner as today</button><button type="button" data-v="short">Shorter banner</button></div>
       <div class="pos" data-opt="end"><button type="button" data-v="on">With Shop more</button><button type="button" data-v="off">Without it</button></div></div>
     <div class="pcard"><div class="eyebrow">Page state</div>
-      <div class="pos"><button type="button" id="sample">Sample page<span>Pieces already chosen</span></button><button type="button" id="fresh">Start from zero<span>Nothing chosen</span></button></div></div>
+      <div class="pos"><button type="button" id="sample">Sample page<span>Coupon, page and pieces ready</span></button><button type="button" id="fresh">Start from zero<span>Create a coupon first</span></button></div></div>
     <div class="pcard"><div class="eyebrow">Link to this view</div>
       <div class="linkbox"><input id="link" readonly aria-label="Link to this view"><button type="button" id="copy">Copy</button></div></div>
   </div>
   <div class="col3">
     <div class="tabs" id="tabs" role="tablist" aria-label="Partner app screen">
-      <button type="button" role="tab" data-mode="home">1 · Coupon</button><button type="button" role="tab" data-mode="ask">2 · Category</button><button type="button" role="tab" data-mode="edit">3 · Pieces</button>
+      <button type="button" role="tab" data-mode="home">1 · Coupon</button><button type="button" role="tab" data-mode="mk">2 · Page details</button><button type="button" role="tab" data-mode="edit">3 · Pieces</button>
     </div>
     <section class="partner" id="partner" aria-label="Partner app"></section>
   </div>
@@ -618,6 +639,9 @@ button.bk{border:0;background:none;padding:0}
   }
   var QUICK = [["latest", "Latest to oldest", function (a, b) { return b.added - a.added; }], ["oldest", "Oldest to latest", function (a, b) { return a.added - b.added; }], ["az", "A to Z", function (a, b) { return a.name.localeCompare(b.name); }],
     ["high", "Price high to low", function (a, b) { return b.mrp - a.mrp; }], ["low", "Price low to high", function (a, b) { return a.mrp - b.mrp; }]];
+  var HUES = [["Indigo", "#0E3B57", "#F6A623"], ["Midnight", "#1B2140", "#E8C06A"], ["Peacock", "#0F5257", "#F4B860"], ["Forest", "#1F4D3A", "#E9C46A"],
+    ["Maroon", "#6B1D2A", "#F2C46D"], ["Rani pink", "#9C1F5A", "#FFD27A"], ["Terracotta", "#9A3F24", "#FBDDB0"], ["Saffron", "#B9531A", "#FFE7B3"],
+    ["Plum", "#43264F", "#F0B8D0"], ["Mehndi", "#4A5320", "#F3D27A"], ["Coffee", "#4A2E22", "#E9B872"], ["Charcoal", "#2E2E33", "#E0B15C"]];
   function svg(d, w) { return '<svg viewBox="0 0 24 24"' + (w ? ' width="' + w + '" height="' + w + '"' : "") + ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var I = { burger: svg('<path d="M3 6h18M3 12h12M3 18h18"/>').replace("<svg", '<svg class="bg"'), cart: svg('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>', 21), back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>', 24),
     arr: svg('<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>'), x: svg('<path d="M6 6l12 12M18 6L6 18"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), go: svg('<path d="M9 6l6 6-6 6"/>').replace("<svg", '<svg class="ch"'), find: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>') };
@@ -648,14 +672,25 @@ button.bk{border:0;background:none;padding:0}
   var TORD = ["Sarees", "Ready to Wear Sarees", "Kurti Sets", "Kurti Tops", "Dresses", "Co-ord Sets", "Earrings", "Necklaces", "Bangles"];
   var SZ = ["S", "M", "L", "XL", "XXL"], PAGE = 8;
   delete ITEMS.y9.later;
-  Object.keys(ITEMS).forEach(function (id, i) { var x = ITEMS[id]; if (SIZED[x.cat] && x.kind === "piece") x.sizes = SZ.filter(function (_, k) { return (k + i) % 3 !== 0; }); });
+  Object.keys(ITEMS).forEach(function (id, i) { var x = ITEMS[id]; if (SIZED[x.cat] && x.kind === "piece") { x.all = SZ; x.sizes = SZ.filter(function (_, k) { return (k + i) % 4 !== 0; }); } });
+  ["p1", "p2", "p3", "p4"].forEach(function (id, i) { var x = clone(ITEMS[id]); x.id = "s" + id; x.kind = "piece"; x.name = x.name.replace(", woven to order", ""); x.added = 10 - i; ITEMS[x.id] = x; });
   function keyOf(x) { var c = catOf(x); return c + "|" + (FLAT[c] ? "" : x.cat); }
   var POOL = {};
   Object.keys(ITEMS).map(function (k) { return ITEMS[k]; }).sort(function (a, b) { return b.added - a.added; }).forEach(function (x) { (POOL[keyOf(x)] = POOL[keyOf(x)] || []).push(x.id); });
   function typesOf(c, src) { return Object.keys(src).filter(function (k) { return k.split("|")[0] === c && src[k].length; }).sort(function (a, b) { var i = TORD.indexOf(a.split("|")[1]), j = TORD.indexOf(b.split("|")[1]); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  var SAMPLE = {}; ["clothing", "jewelry", "bundles", "decor"].forEach(function (c) { typesOf(c, POOL).forEach(function (k) { SAMPLE[k] = POOL[k].slice(0, 11); }); });
-  var st = { lay: "a", flow: "1", hero: "full", end: "on", chosen: {}, mode: "home", part: "clothing", key: null, d: null, draft: [], view: "pick", adding: null, quick: null, cat: null, type: null, more: {}, f: {}, sheet: null };
+  var SAMPLE = {}; ["clothing", "jewelry", "bundles", "decor"].forEach(function (c) { typesOf(c, POOL).forEach(function (k) { SAMPLE[k] = POOL[k].slice(); }); });
+  // The offer and its page, as in the real app: a coupon first, then its landing page.
+  var DEMO = { code: "WINTER10", percent: 10, who: "ALL", start: "2026-12-20", end: "2027-01-31", display: true };
+  function iso(d) { return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+  var TODAY = iso(new Date());
+  function newForm() { return { percent: 10, code: "", who: "ALL", channel: "custom", start: "", end: "", noEnd: false, display: true }; }
+  function hueOf(c) { return HUES.filter(function (h) { return h[1] === c; })[0] || HUES[0]; }
+  function hue() { var h = hueOf(st.pg && st.pg.color); return "--bg:" + h[1] + ";--acc:" + h[2]; }
+  function dm(d) { return new Date(d + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+  function subHint() { return "Handpicked by Satish. " + (st.cp.end ? "Offer ends " + dm(st.cp.end) + "." : "Use code " + st.cp.code + "."); }
+  function setCoupon(c) { st.cp = c; OFF = c ? c.percent : 10; }
+  var st = { cp: null, pg: null, form: null, pf: null, lay: "a", flow: "1", hero: "full", end: "on", chosen: {}, mode: "home", part: "clothing", key: null, d: null, draft: [], view: "pick", adding: null, quick: null, cat: null, type: null, more: {}, f: {}, sheet: null };
 
   // ── Shopper ──
   function empty(f) { return !f || f.min == null && f.max == null && !(f.sizes || []).length; }
@@ -672,6 +707,10 @@ button.bk{border:0;background:none;padding:0}
     });
     return out;
   }
+  function stile(id) {
+    var x = ITEMS[id], h = tile(id); if (!x.all) return h;
+    return h.replace(/<\/div>$/, '<div class="szr"><span>Size</span>' + x.all.map(function (z) { return x.sizes.indexOf(z) >= 0 ? '<i>' + z + '</i>' : '<i class="out">' + z + '</i>'; }).join("") + '</div></div>');
+  }
   function pic(ids) { var x = ITEMS[ids[0]], im = x.kind === "bundle" ? x.img[0] : x.img; return '<img loading="lazy" src="' + src(im, 200) + '" alt=""' + (x.mid ? ' style="object-position:center"' : "") + '>'; }
   function pics(l, on, a) { return '<div class="row" role="group" aria-label="Types">' + l.map(function (e) { return '<button type="button" class="tp" data-' + a + '="' + esc(e.id) + '" aria-pressed="' + (e.id === on) + '"><i><span>' + pic(e.ids) + '</span></i>' + esc(e.name) + '</button>'; }).join("") + '</div>'; }
   function chips(e, n) {
@@ -683,14 +722,16 @@ button.bk{border:0;background:none;padding:0}
   function grid(e, vis, first) {
     var lim = st.more[e.id] || first;
     if (!vis.length) return '<div class="none">No pieces match.<br><button type="button" data-clr="' + esc(e.id) + '">Clear filters</button></div>';
-    return '<div class="fgrid">' + vis.slice(0, lim).map(function (id) { return tile(id); }).join("") + '</div>' + (vis.length > lim ? '<button type="button" class="seeall" data-more="' + esc(e.id) + '" data-n="' + (lim + PAGE) + '">See more ' + esc(e.name.toLowerCase()) + '</button>' : "");
+    return '<div class="fgrid">' + vis.slice(0, lim).map(stile).join("") + '</div>' + (vis.length > lim ? '<button type="button" class="seeall" data-more="' + esc(e.id) + '" data-n="' + (lim + PAGE) + '">See more ' + esc(e.name.toLowerCase()) + '</button>' : "");
   }
   function vis(e) { return e.ids.filter(function (id) { return pass(id, st.f[e.id]); }); }
   function renderPhone() {
     var P = $("#page"), y = P.scrollTop, rows = [].map.call(P.querySelectorAll(".row,.cl-ch"), function (r) { return r.scrollLeft; }), E = entries();
     var hd = '<header class="f-hd">' + I.burger + '<img src="' + LOGO + '" alt=""><div><b>The Crafts Archive</b><small>A store by Satish</small></div>' + I.cart + '</header>';
-    if (!E.length) { P.innerHTML = hd + '<div class="nolp"><b>Page not open yet</b><span>It opens once the creator chooses at least one piece.</span><button type="button" data-sample>Show a sample page</button></div>'; return; }
-    var hero = '<section class="hero' + (st.hero === "short" ? " short" : "") + '"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">15% OFF · TILL 31 JAN</div><h2 class="fest">Winter picks</h2><p>Handpicked by Satish. The offer ends 31 Jan.</p><div class="of"><b class="fest">15% off</b>till 31 Jan</div><div class="cd"><b>WINTER15</b>Auto-applied at checkout</div></div></section>';
+    $(".swlabel b").textContent = "thecraftsarchive.com" + (st.cp ? "/" + st.cp.code.toLowerCase() : "");
+    if (!E.length || !st.pg) { P.innerHTML = hd + '<div class="nolp"><b>' + (st.pg ? "No pieces yet" : "No landing page yet") + '</b><span>' + (!st.cp ? "The creator makes a coupon first." : !st.pg ? "The creator taps Create landing page on the coupon." : "The page opens once the creator chooses at least one piece.") + '</span><button type="button" data-sample>Show a sample page</button></div>'; return; }
+    var c = st.cp, till = c.end ? "till " + dm(c.end) : "";
+    var hero = '<section class="hero' + (st.hero === "short" ? " short" : "") + '" style="' + hue() + '"><div class="ln"></div><div class="dots"></div><div class="in"><div class="eb">' + c.code + ' · ' + c.percent + '% OFF</div><h2 class="fest">' + esc(st.pg.title || "Satish's picks") + '</h2><p>' + esc(st.pg.sub || subHint()) + '</p><div class="of"><b class="fest">' + c.percent + '% off</b>' + till + '</div><div class="cd"><b>' + c.code + '</b>Auto-applied at checkout</div></div></section>';
     var body = "", e, v;
     if (st.lay === "a") {
       var cs = ORDER.filter(function (c) { return typesOf(c, st.chosen).length; }); if (cs.indexOf(st.cat) < 0) st.cat = cs[0];
@@ -701,9 +742,9 @@ button.bk{border:0;background:none;padding:0}
       e = E.filter(function (t) { return t.id === st.type; })[0] || E[0]; v = vis(e);
       body = '<section class="sec" style="padding-top:18px">' + pics(E, e.id, "type") + '<div class="stick">' + chips(e, v.length) + '</div>' + grid(e, v, PAGE) + '</section>';
     } else {
-      body = '<section class="sec" style="padding-top:4px"><div class="stick line"><div class="cl-ch" aria-label="Jump to">' + E.map(function (t) { return '<button type="button" data-jump="' + esc(t.id) + '">' + esc(t.name) + '</button>'; }).join("") + '</div></div>' + E.map(function (t) { var w = vis(t); return '<div class="sct" data-sct="' + esc(t.id) + '"><div class="top"><h3 class="fest">' + esc(t.name) + '</h3></div>' + chips(t, w.length) + grid(t, w, 4) + '</div>'; }).join("") + '</section>';
+      body = '<section class="sec" style="padding-top:4px"><div class="stick line"><div class="cl-ch" aria-label="Jump to">' + E.map(function (t) { return '<button type="button" data-jump="' + esc(t.id) + '">' + esc(t.name) + '</button>'; }).join("") + '</div></div>' + E.map(function (t) { var w = vis(t); return '<div class="sct" data-sct="' + esc(t.id) + '"><div class="top"><h3 class="fest">' + esc(t.name) + '</h3></div>' + chips(t, w.length) + grid(t, w, PAGE) + '</div>'; }).join("") + '</section>';
     }
-    P.innerHTML = hd + hero + body + (st.end === "on" ? '<section class="clos"><div class="dots"></div><h3 class="fest" style="font-size:30px">Shop more from The Crafts Archive</h3><div>Shop the full catalog →</div></section>' : '<div style="height:40px"></div>');
+    P.innerHTML = hd + hero + body + (st.end === "on" ? '<section class="clos" style="' + hue() + '"><div class="dots"></div><h3 class="fest" style="font-size:30px">Shop more from The Crafts Archive</h3><div>Shop the full catalog →</div></section>' : '<div style="height:40px"></div>');
     P.scrollTop = y; [].forEach.call(P.querySelectorAll(".row,.cl-ch"), function (r, i) { r.scrollLeft = rows[i] || 0; });
     if (st.lay === "c") mark();
   }
@@ -741,13 +782,42 @@ button.bk{border:0;background:none;padding:0}
   // ── Partner app ──
   function head(t, b) { return '<div class="th"><button type="button" class="bk" ' + (b || 'tabindex="-1"') + ' aria-label="Back">' + I.back + '</button><h2>' + t + '</h2></div>'; }
   function count(o, c) { return Object.keys(o).reduce(function (n, k) { return n + (!c || k.split("|")[0] === c ? o[k].length : 0); }, 0); }
+  function sw(on, k, label, off) { return '<button type="button" class="swb" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-sw="' + k + '"' + (off ? " disabled" : "") + '></button>'; }
   function coupons() {
-    var n = count(st.chosen);
-    return head("Discounts & Coupons") + '<div class="cw"><div style="display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500"><span>Your coupons</span><span class="mk">+ Create coupon</span></div>' +
-      '<div class="cbox"><div class="r"><span class="code">WINTER15</span><span class="off">15% OFF</span><span class="stt">live</span></div><div class="sm">2027-01-20 → 2027-01-31 · Once per customer</div>' +
-      '<div class="ln"><div class="r"><span style="font-size:12px;font-weight:500">Landing page</span><span class="sm" style="margin:0 0 0 auto">' + (n ? n + (n === 1 ? " piece" : " pieces") + " chosen" : "No pieces chosen yet") + '</span></div>' +
-      '<div class="waya"><span class="newtag" style="top:-6px;right:8px">NEW</span><button type="button" data-act="ask">' + (n ? I.arr + "Edit pieces" : I.plus + "Choose pieces") + '</button></div></div>' +
+    var c = st.cp, n = count(st.chosen), out = head("Discounts & Coupons") + '<div class="cw"><div class="cbox"><div class="r"><span class="up">Store-wide discount</span><span class="lk">Set one up →</span></div><div class="sm" style="font-size:14px;color:#6B7280">No store-wide discount active — set 5% or 10% off on the Store Discounts screen.</div></div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500"><span>Your coupons</span><button type="button" class="mk" style="border:0" data-act="new">+ Create coupon</button></div>';
+    if (!c) return out + '<div class="nocp">No coupons yet. Reward loyal shoppers with a festival or seasonal coupon — capped at 10% so your margin stays healthy.</div></div>';
+    var sch = c.start > TODAY, lp = "";
+    if (c.who === "ALL") lp = !st.pg ? '<div class="ln"><div class="waya"><button type="button" data-act="mk"' + (c.display ? "" : " disabled") + '>Create landing page</button></div><div class="sm" style="font-size:11px;color:#9CA3AF">' + (c.display ? "A page for this offer, with your pieces by category. Share one link." : "Turn on “Show on my storefront” first") + '</div></div>'
+      : '<div class="ln"><div class="r"><span style="width:8px;height:8px;border-radius:50%;background:' + (n && !sch ? "#16A34A" : "#F59E0B") + '"></span><span style="font-size:12px;font-weight:500">' + (!n ? "Choose pieces to open your page" : sch ? "Landing page goes live " + c.start : "Landing page is live") + '</span><span class="sm" style="margin:0 0 0 auto">' + (n ? n + (n === 1 ? " piece" : " pieces") : "") + '</span></div>' +
+        '<div class="waya two-a"><button type="button" data-act="mk">Edit details</button><button type="button" data-act="ask">' + (n ? "Edit pieces" : "Choose pieces") + '</button></div></div>';
+    return out + '<div class="cbox"><div class="r"><span class="code">' + c.code + '</span><span class="off">' + c.percent + '% OFF</span><span class="stt"' + (sch ? ' style="background:#EEF2FF;color:#4F46E5"' : "") + '>' + (sch ? "scheduled" : "live") + '</span></div><div class="sm">' + (c.who === "ALL" ? "" : (c.who === "REPEAT" ? "Repeat" : "First-time") + " · ") + c.start + ' → ' + (c.end || "No end date") + ' · Once per customer</div>' +
+      '<div class="r" style="margin-top:8px"><span style="font-size:12px;font-weight:500;color:#B45309">Pause</span>' + (c.who === "REPEAT" ? "" : '<span style="margin-left:auto;font-size:12px;color:#668091">' + (c.who === "ALL" ? (c.display ? "On my store" : "Hidden") : c.display ? "Added automatically" : "Code only") + '</span>' + sw(c.display, "cp", "Show " + c.code + " on my storefront")) + '</div>' + lp +
       '<div class="ln"><span style="font-size:12px;font-weight:500;color:#DC3F3F">Delete</span></div></div></div>';
+  }
+  function okForm() { var f = st.form; return /^[A-Z0-9]{3,12}$/.test(f.code) && f.channel === "custom" && !!f.start && (f.noEnd || f.end >= f.start && f.end >= TODAY); }
+  function badDates() { var f = st.form; return !f.noEnd && f.start && f.end && (f.end < f.start || f.end < TODAY); }
+  function createForm() {
+    var f = st.form, who = [["ALL", "All customers", "Every customer can use it."], ["FIRST_TIME", "First-time", "Only for a customer's first order from your store. It can be used along with one All customers coupon."], ["REPEAT", "Repeat", "Only for customers who have ordered from your store before. They type the code in the cart, so share it with them."]];
+    function tabs(l, on, k) { return '<div class="tg" role="radiogroup">' + l.map(function (x) { return '<button type="button" role="radio" aria-checked="' + (x[0] === on) + '" data-' + k + '="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>'; }
+    return head("Discounts & Coupons", 'data-act="list"') + '<div class="cw cf" id="cform">' +
+      '<div><b>How much off?</b><div class="pct"><button type="button" data-pc="-1" aria-label="Less">−</button><span>' + f.percent + '<small>%</small></span><button type="button" data-pc="1" aria-label="More">+</button></div><div class="tip">Coupons max out at 10% — this keeps your margin healthy.</div><small>On a ₹320 saree at 25% margin, a ' + f.percent + '% coupon leaves you ≈' + (25 - f.percent) + '% margin.</small></div>' +
+      '<div><b>Coupon code</b><input class="in mono" id="ccode" maxlength="12" placeholder="WINTER10" autocomplete="off" aria-label="Coupon code" value="' + f.code + '"><small>3–12 letters or numbers.</small></div>' +
+      '<div><b>Who is it for?</b>' + tabs(who, f.who, "who") + '<small>' + who.filter(function (w) { return w[0] === f.who; })[0][2] + (f.who === "ALL" ? "" : " No landing page for this type.") + '</small></div>' +
+      '<div><b>When does it run?</b>' + (f.who === "ALL" ? tabs([["festival", "Festival"], ["custom", "Custom dates"]], f.channel, "ch") : '<div class="r2"><span>No end date</span>' + sw(f.noEnd, "noend", "No end date") + '</div>') +
+        (f.channel === "festival" ? '<div class="tip" style="margin-top:10px">A festival coupon gets the festival page, not this one. Pick Custom dates to try this demo.</div>' : '<div class="dt"><label>Starts<input class="in" type="date" id="cs" min="' + TODAY + '" value="' + f.start + '"></label>' + (f.noEnd ? "" : '<label>Ends<input class="in" type="date" id="ce" min="' + TODAY + '" value="' + f.end + '"></label>') + '</div>') +
+        '<small class="err" id="derr"' + (badDates() ? "" : " hidden") + '>End date must be on/after the start date and not in the past.</small></div>' +
+      '<div class="gb">Usage: <b>Once per customer</b>.</div>' +
+      (f.who === "REPEAT" ? "" : '<div class="bx"><div><b>' + (f.who === "ALL" ? "Show on my storefront" : "Add automatically in cart") + '</b><small>' + (!f.display ? "Hidden from shoppers. The code still works if you share it with someone." : f.who === "ALL" ? "Shoppers see this code on your store and it applies automatically." : "First-time customers get it in their cart without typing the code.") + '</small></div>' + sw(f.display, "form", "Show this coupon on the storefront") + '</div>') +
+      '<button type="button" class="pbtn wide" id="cgo" data-act="create"' + (okForm() ? "" : " disabled") + '>Create coupon</button></div>';
+  }
+  function pageSheet() {
+    var f = st.pf, h = hueOf(f.color);
+    return sheet(st.pg ? "Page details" : "Create landing page", '<p style="margin:0;font-size:13px;font-weight:400;color:#545A70">Leave the title or subtitle empty to use the grey suggestion.</p>' +
+      '<label class="fld"><span>Title</span><input id="pt" maxlength="40" placeholder="Satish\'s picks" value="' + esc(f.title) + '"><small class="cnt" id="ptc">' + f.title.length + '/40</small></label>' +
+      '<label class="fld"><span>Subtitle</span><input id="ps" maxlength="80" placeholder="' + esc(subHint()) + '" value="' + esc(f.sub) + '"><small class="cnt" id="psc">' + f.sub.length + '/80</small></label>' +
+      '<div class="fld"><span class="hul">Banner colour <b class="hun">' + h[0] + '</b><small class="swp">Swipe for more →</small></span><div class="hues" role="radiogroup" aria-label="Banner colour">' + HUES.map(function (x) { return '<button type="button" class="hu" role="radio" data-hue="' + x[1] + '" aria-checked="' + (x === h) + '" aria-label="' + x[0] + '" style="--bg:' + x[1] + ';--acc:' + x[2] + '"><i></i><b>' + st.cp.percent + '%</b><small>' + x[0] + '</small></button>'; }).join("") + '</div></div>' +
+      '<div class="fld ro"><span>Page link</span><b>thecraftsarchive.com/' + st.cp.code.toLowerCase() + '</b></div><button type="button" class="pbtn" style="flex:none" data-act="mkok">' + (st.pg ? "Save details" : "Next: choose pieces") + '</button>');
   }
   function sheet(t, body) { return '<div class="scrim" data-act="shut"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + t + '"><div class="bar"></div><div class="hd"><h3>' + t + '</h3></div>' + body + '</div>'; }
   function askSheet() {
@@ -782,18 +852,28 @@ button.bk{border:0;background:none;padding:0}
     return sheet("Add " + (st.key.split("|")[1] || NAME[st.part]).toLowerCase(), '<div class="lst">' + l.map(function (id) { var x = ITEMS[id]; return '<button type="button" class="op" data-add="' + id + '" aria-pressed="' + (st.adding.indexOf(id) >= 0) + '"><span class="thumb" style="flex:none">' + photo(x, 160) + '</span><span><b>' + esc(x.name) + '</b><small>' + money(x.mrp) + '</small></span><i class="cbx"></i></button>'; }).join("") + '</div><button type="button" class="pbtn" data-act="addok"' + (k ? "" : " disabled") + '>' + (k ? "Add " + k + (k === 1 ? " piece" : " pieces") : "Select pieces") + '</button>');
   }
   function renderPartner() {
-    var P = $("#partner"), keep = function (s) { var e = $(s); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; }, a = keep("#pscroll"), t = keep("#partner .ty"), l = keep("#partner .lst"), q = keep("#partner .qs");
-    P.innerHTML = (st.mode === "edit" ? edit() : coupons()) + (st.mode === "ask" ? askSheet() : st.adding ? addSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
-    [["#pscroll", a], ["#partner .ty", t], ["#partner .lst", l], ["#partner .qs", q]].forEach(function (z) { var e = $(z[0]); if (e) { e.scrollTop = z[1][0]; e.scrollLeft = z[1][1]; } });
-    $$("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === st.mode); });
+    var P = $("#partner"), keep = function (s) { var e = $(s); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; }, a = keep("#pscroll"), t = keep("#partner .ty"), l = keep("#partner .lst"), q = keep("#partner .qs"), cf = keep("#cform"), hu = keep("#partner .hues");
+    P.innerHTML = (st.mode === "edit" ? edit() : st.mode === "new" ? createForm() : coupons()) + (st.mode === "mk" ? pageSheet() : st.mode === "ask" ? askSheet() : st.adding ? addSheet() : "") + '<div class="snack" id="snack" role="status"></div>';
+    [["#pscroll", a], ["#partner .ty", t], ["#partner .lst", l], ["#partner .qs", q], ["#cform", cf], ["#partner .hues", hu]].forEach(function (z) { var e = $(z[0]); if (e) { e.scrollTop = z[1][0]; e.scrollLeft = z[1][1]; } });
+    $$("#tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === ({ "new": "home", ask: "edit" }[st.mode] || st.mode)); });
   }
   var snackT;
   function snack(m) { var s = $("#snack"); s.innerHTML = '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + m + '</span></div>'; s.className = "snack on"; clearTimeout(snackT); snackT = setTimeout(function () { s.classList.remove("on"); }, 4000); }
   function openType(k) { st.key = k; st.draft = st.d[k] = st.d[k] || []; st.quick = null; if (!st.draft.length) st.view = "pick"; }
   function open(c) { st.part = c; st.mode = "edit"; st.d = clone(st.chosen); st.view = "pick"; openType(typesOf(c, POOL)[0]); renderPartner(); $("#pscroll").scrollTop = 0; panel(); }
-  function go(m) { st.mode = m; st.adding = null; renderPartner(); panel(); }
+  function go(m) { st.mode = m; st.adding = null; if (m === "mk") st.pf = clone({ title: "", sub: "", color: HUES[0][1] }), st.pg && (st.pf = clone(st.pg)); renderPartner(); panel(); }
   $("#partner").addEventListener("click", function (ev) {
-    var b = ev.target.closest("[data-act],[data-part],[data-key],[data-view],[data-tog],[data-rm],[data-q],[data-add]"); if (!b || b.disabled) return; var d = b.dataset, i;
+    var b = ev.target.closest("[data-act],[data-pc],[data-who],[data-ch],[data-sw],[data-hue],[data-part],[data-key],[data-view],[data-tog],[data-rm],[data-q],[data-add]"); if (!b || b.disabled) return; var d = b.dataset, i;
+    if (d.pc) { st.form.percent = Math.max(1, Math.min(10, st.form.percent + +d.pc)); renderPartner(); return; }
+    if (d.who) { var all = d.who === "ALL"; st.form.who = d.who; st.form.channel = "custom"; st.form.noEnd = !all; if (!all && !st.form.start) st.form.start = TODAY; renderPartner(); return; }
+    if (d.ch) { st.form.channel = d.ch; renderPartner(); return; }
+    if (d.sw) { if (d.sw === "noend") st.form.noEnd = !st.form.noEnd; else { var o = d.sw === "cp" ? st.cp : st.form; o.display = !o.display; } renderPartner(); return; }
+    if (d.hue) { st.pf.color = d.hue; renderPartner(); return; }
+    if (d.act === "new") { st.form = newForm(); go("new"); $("#cform").scrollTop = 0; return; }
+    if (d.act === "list") { go("home"); return; }
+    if (d.act === "create") { var f = st.form; setCoupon({ code: f.code, percent: f.percent, who: f.who, start: f.start, end: f.noEnd ? "" : f.end, display: f.display }); st.pg = null; st.chosen = {}; st.f = {}; st.more = {}; st.own = true; renderPhone(); go("home"); snack("Coupon " + f.code + " created"); return; }
+    if (d.act === "mk") { go("mk"); return; }
+    if (d.act === "mkok") { var first = !st.pg; st.pg = { title: st.pf.title.trim(), sub: st.pf.sub.trim(), color: st.pf.color }; st.own = true; renderPhone(); $("#page").scrollTop = 0; go(first ? "ask" : "home"); if (!first) snack("Details saved."); return; }
     if (d.part) return open(d.part);
     if (d.key) { openType(d.key); renderPartner(); $("#pscroll").scrollTop = 0; return; }
     if (d.view) { st.view = d.view; renderPartner(); $("#pscroll").scrollTop = 0; return; }
@@ -808,21 +888,28 @@ button.bk{border:0;background:none;padding:0}
     if (d.act === "addok") { st.adding.forEach(function (id) { st.draft.push(id); }); st.adding = null; st.quick = null; renderPartner(); }
     if (d.act === "save") { st.chosen = norm(clone(st.d)); st.cat = st.part; st.type = st.draft.length ? (st.lay !== "a" && (FLAT[st.part] || st.part === "pre") ? st.part : st.key) : null; renderPhone(); renderPartner(); snack("Saved. Shoppers see it now."); }
   });
+  $("#partner").addEventListener("input", function (ev) {
+    var t = ev.target, v = t.value;
+    if (t.id === "pt" || t.id === "ps") { st.pf[t.id === "pt" ? "title" : "sub"] = v; $("#" + t.id + "c").textContent = v.length + (t.id === "pt" ? "/40" : "/80"); return; }
+    if (t.id === "ccode") { t.value = st.form.code = v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); }
+    else if (t.id === "cs") st.form.start = v; else if (t.id === "ce") st.form.end = v; else return;
+    $("#cgo").disabled = !okForm(); $("#derr").hidden = !badDates();
+  });
   function doSwap(a, b) { var i = st.draft.indexOf(a), j = st.draft.indexOf(b); if (i < 0 || j < 0) return; st.draft[i] = b; st.draft[j] = a; st.quick = null; renderPartner(); [a, b].forEach(function (id) { $('#pscroll [data-id="' + id + '"]').classList.add("flash"); }); }
 
   // ── Panel ──
   function panel() {
     $$("[data-opt]").forEach(function (g) { [].forEach.call(g.children, function (b) { var on = st[g.dataset.opt] === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); });
-    var q = "?lay=" + st.lay + "&flow=" + st.flow + "&hero=" + st.hero + "&end=" + st.end + (count(st.chosen) ? "&sample" : "") + (st.mode === "home" ? "" : "&mode=" + st.mode + "&part=" + st.part);
+    var q = "?lay=" + st.lay + "&flow=" + st.flow + "&hero=" + st.hero + "&end=" + st.end + (st.cp && !st.own ? "&sample" : "") + (st.own || st.mode === "home" || st.mode === "new" ? "" : "&mode=" + st.mode + "&part=" + st.part);
     $("#link").value = location.href.split("?")[0].split("#")[0] + q;
     try { history.replaceState(null, "", q + (document.body.classList.contains("hidepanel") ? "&hidepanel" : "")); } catch (e) {}
   }
-  function fill(on) { st.chosen = on ? clone(SAMPLE) : {}; st.f = {}; st.more = {}; st.cat = st.type = st.sheet = null; renderSheet(); $("#page").scrollTop = 0; renderPhone(); go("home"); }
+  function fill(on) { setCoupon(on ? clone(DEMO) : null); st.pg = on ? { title: "Winter picks", sub: "", color: HUES[0][1] } : null; st.own = false; st.chosen = on ? clone(SAMPLE) : {}; st.f = {}; st.more = {}; st.cat = st.type = st.sheet = null; renderSheet(); $("#page").scrollTop = 0; renderPhone(); go("home"); }
   $$("[data-opt]").forEach(function (g) { g.addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; var o = g.dataset.opt; st[o] = b.dataset.v; st.adding = null; if (o === "lay") { st.type = st.sheet = null; st.f = {}; st.more = {}; renderSheet(); $("#page").scrollTop = 0; } renderPhone(); if (o === "flow") { st.view = "pick"; renderPartner(); } panel(); }); });
   $("#sample").onclick = function () { fill(true); }; $("#fresh").onclick = function () { fill(false); };
-  $("#tabs").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; if (b.dataset.mode === "edit") { if (st.mode !== "edit") open(st.part); } else go(b.dataset.mode); });
+  $("#tabs").addEventListener("click", function (ev) { var b = ev.target.closest("button"); if (!b) return; var m = b.dataset.mode; if (m !== "home" && !st.cp) { go("home"); snack("Create a coupon first"); return; } if (m !== "home" && st.cp.who !== "ALL") { go("home"); snack("This coupon has no landing page"); return; } if (m === "edit" && !st.pg) { go("mk"); snack("Create the page first"); return; } if (m === "edit") { if (st.mode !== "edit") open(st.part); } else go(b.dataset.mode); });
   $("#copy").onclick = function () { $("#link").select(); try { navigator.clipboard.writeText($("#link").value).then(function () { $("#copy").textContent = "Copied"; setTimeout(function () { $("#copy").textContent = "Copy"; }, 1500); }, function () {}); } catch (e) {} };
-  addEventListener("keydown", function (ev) { if (ev.key !== "Escape") return; if (st.sheet) { st.sheet = null; renderSheet(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.mode === "ask") go("home"); });
+  addEventListener("keydown", function (ev) { if (ev.key !== "Escape") return; if (st.mode === "mk") { go("home"); return; } if (st.sheet) { st.sheet = null; renderSheet(); } else if (st.adding) { st.adding = null; renderPartner(); } else if (st.mode === "ask") go("home"); });
   // ── Drag: same as the live Arrange. The dots drag at once, a finger elsewhere holds 200 ms first ──
   var drag = null, hold = null;
   function lift(c, x, y, pid) {
@@ -871,9 +958,9 @@ button.bk{border:0;background:none;padding:0}
   document.body.classList.toggle("hidepanel", U.has("hidepanel"));
   [["lay", "abc"], ["flow", "12"]].forEach(function (o) { var v = U.get(o[0]); if (v && v.length === 1 && o[1].indexOf(v) >= 0) st[o[0]] = v; });
   if (U.get("hero") === "short") st.hero = "short"; if (U.get("end") === "off") st.end = "off";
-  if (U.has("sample")) st.chosen = clone(SAMPLE);
+  if (U.has("sample")) fill(true);
   if (NAME[U.get("part")]) st.part = U.get("part");
-  renderPhone(); if (U.get("mode") === "edit") open(st.part); else go(U.get("mode") === "ask" ? "ask" : "home");
+  var M = st.cp && U.get("mode"); renderPhone(); if (M === "edit") open(st.part); else go(M === "ask" || M === "mk" ? M : "home");
 })();
 </script>
 </body>
