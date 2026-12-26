@@ -60,9 +60,11 @@
   }
   function pic(ids) { var x = ITEMS[ids[0]], im = x.kind === "bundle" ? x.img[0] : x.img; return '<img loading="lazy" src="' + src(im, 200) + '" alt=""' + (x.mid ? ' style="object-position:center"' : "") + '>'; }
   function pics(l, on, a) { return '<div class="row" role="group" aria-label="Types">' + l.map(function (e) { return '<button type="button" class="tp" data-' + a + '="' + esc(e.id) + '" aria-pressed="' + (e.id === on) + '"><i><span>' + pic(e.ids) + '</span></i>' + esc(e.name) + '</button>'; }).join("") + '</div>'; }
+  // The filters this list has, in the store's order. "all" = the store's Filters button: every filter in one sheet.
+  function avail(ids) { var r = range(ids); return (r[1] > r[0] ? ["price"] : []).concat(MK.filter(function (k) { return opts(k, ids).length >= MF[k].min; })); }
   function chips(e, n) {
-    var f = st.f[e.id] || {}, r = range(e.ids), p = f.min != null || f.max != null, id = esc(e.id);
-    return '<div class="flt"><div class="row">' + (r[1] > r[0] ? '<button type="button" class="fc' + (p ? " on" : "") + '" data-fs="price" data-e="' + id + '">' + (p ? "✓ " : "") + 'Price</button>' : "") +
+    var f = st.f[e.id] || {}, r = range(e.ids), p = f.min != null || f.max != null, id = esc(e.id), tot = (p ? 1 : 0) + MK.reduce(function (t, k) { return t + (f[k] || []).length; }, 0);
+    return '<div class="flt"><div class="row">' + (avail(e.ids).length ? '<button type="button" class="fc' + (tot ? " on" : "") + '" data-fs="all" data-e="' + id + '">' + (tot ? "✓ " : "") + '<svg viewBox="0 0 512 512" width="14" height="14" aria-hidden="true"><path d="M32 144h448M112 256h288M208 368h96" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round"/></svg>Filters' + (tot ? " · " + tot : "") + '</button>' : "") + (r[1] > r[0] ? '<button type="button" class="fc' + (p ? " on" : "") + '" data-fs="price" data-e="' + id + '">' + (p ? "✓ " : "") + 'Price</button>' : "") +
       MK.map(function (k) { var m = (f[k] || []).length; return opts(k, e.ids).length < MF[k].min ? "" : '<button type="button" class="fc' + (m ? " on" : "") + '" data-fs="' + k + '" data-e="' + id + '">' + (m ? "✓ " : "") + MF[k].name + (m ? " · " + m : "") + '</button>'; }).join("") + '</div></div>' +
       (empty(f) ? "" : '<div class="ap">' + (p ? '<button type="button" data-rmf="price" data-e="' + id + '">' + (f.min == null ? "Under " + money(f.max) : f.max == null ? "Over " + money(f.min) : money(f.min) + " – " + money(f.max)) + ' ✕</button>' : "") + MK.map(function (k) { return (f[k] || []).map(function (v) { return '<button type="button" data-rmf="' + k + '" data-v="' + esc(v) + '" data-e="' + id + '">' + (k === "size" ? "Size " : "") + esc(lab(k, v)) + ' ✕</button>'; }).join(""); }).join("") + '</div>') +
       '<div class="cnt2">' + n + (n === 1 ? " piece" : " pieces") + '</div>';
@@ -110,17 +112,20 @@
   function entry(id) { return entries().filter(function (e) { return e.id === id; })[0] || { id: id, name: "", ids: st.chosen[id] || [] }; }
   function renderSheet() {
     var S = $("#psheet"), s = st.sheet; if (!s) { S.innerHTML = ""; return; }
-    var e = entry(s.e), r = range(e.ids), price = s.k === "price", T = price ? "Price" : MF[s.k].name, n = e.ids.filter(function (id) { return pass(id, s.f); }).length;
-    S.innerHTML = '<div class="scrim" data-x="shut"></div><div class="sheet fs" role="dialog" aria-modal="true" aria-label="' + T + '"><div class="bar"></div><div class="hd"><h3>' + T + '</h3><button type="button" data-x="clear">Clear</button></div>' +
-      (price ? '<h4>Price (₹' + r[0] + ' – ₹' + r[1] + ')</h4><div class="mm"><label>Min<input type="number" inputmode="numeric" id="fmin" placeholder="' + r[0] + '" value="' + (s.f.min == null ? "" : s.f.min) + '"></label><label>Max<input type="number" inputmode="numeric" id="fmax" placeholder="' + r[1] + '" value="' + (s.f.max == null ? "" : s.f.max) + '"></label></div>'
-        : '<div class="sz">' + opts(s.k, e.ids).map(function (z) { var on = (s.f[s.k] || []).indexOf(z) >= 0; return '<button type="button" class="' + (s.k === "colour" ? "swt" : "fc") + (on ? " on" : "") + '" data-z="' + esc(z) + '" aria-pressed="' + on + '">' + (s.k === "colour" ? '<i style="background:' + SWATCH[z] + '"></i>' : on ? "✓ " : "") + esc(lab(s.k, z)) + '</button>'; }).join("") + '</div>') +
+    var e = entry(s.e), r = range(e.ids), all = s.k === "all", T = all ? "Filters" : s.k === "price" ? "Price" : MF[s.k].name, n = e.ids.filter(function (id) { return pass(id, s.f); }).length, old = S.querySelector(".fbody"), y = old ? old.scrollTop : 0;
+    function part(k) {
+      if (k === "price") return '<h4>Price (₹' + r[0] + ' – ₹' + r[1] + ')</h4><div class="mm"><label>Min<input type="number" inputmode="numeric" id="fmin" placeholder="' + r[0] + '" value="' + (s.f.min == null ? "" : s.f.min) + '"></label><label>Max<input type="number" inputmode="numeric" id="fmax" placeholder="' + r[1] + '" value="' + (s.f.max == null ? "" : s.f.max) + '"></label></div>';
+      return (all ? '<h4>' + MF[k].name + '</h4>' : "") + '<div class="sz">' + opts(k, e.ids).map(function (z) { var on = (s.f[k] || []).indexOf(z) >= 0; return '<button type="button" class="' + (k === "colour" ? "swt" : "fc") + (on ? " on" : "") + '" data-k="' + k + '" data-z="' + esc(z) + '" aria-pressed="' + on + '">' + (k === "colour" ? '<i style="background:' + SWATCH[z] + '"></i>' : on ? "✓ " : "") + esc(lab(k, z)) + '</button>'; }).join("") + '</div>';
+    }
+    S.innerHTML = '<div class="scrim" data-x="shut"></div><div class="sheet fs" role="dialog" aria-modal="true" aria-label="' + T + '"><div class="bar"></div><div class="hd"><h3>' + T + '</h3><button type="button" data-x="clear">' + (all ? "Clear all" : "Clear") + '</button></div><div class="fbody">' + (all ? avail(e.ids) : [s.k]).map(part).join("") + '</div>' +
       '<button type="button" class="go" data-x="ok">Show ' + n + (n === 1 ? " piece" : " pieces") + '</button></div>';
+    S.querySelector(".fbody").scrollTop = y;
   }
   $("#psheet").addEventListener("input", function (ev) { var v = ev.target.value === "" ? null : Number(ev.target.value); st.sheet.f[ev.target.id === "fmin" ? "min" : "max"] = v; var n = entry(st.sheet.e).ids.filter(function (id) { return pass(id, st.sheet.f); }).length; $("#psheet .go").textContent = "Show " + n + (n === 1 ? " piece" : " pieces"); });
   $("#psheet").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-x],[data-z]"); if (!b) return; var s = st.sheet;
-    if (b.dataset.z) { var l = s.f[s.k] = s.f[s.k] || [], i = l.indexOf(b.dataset.z); if (i < 0) l.push(b.dataset.z); else l.splice(i, 1); renderSheet(); return; }
-    if (b.dataset.x === "clear") { if (s.k === "price") s.f.min = s.f.max = null; else s.f[s.k] = []; renderSheet(); return; }
+    if (b.dataset.z) { var k = b.dataset.k, l = s.f[k] = s.f[k] || [], i = l.indexOf(b.dataset.z); if (i < 0) l.push(b.dataset.z); else l.splice(i, 1); renderSheet(); return; }
+    if (b.dataset.x === "clear") { if (s.k === "all") s.f = {}; else if (s.k === "price") s.f.min = s.f.max = null; else s.f[s.k] = []; renderSheet(); return; }
     if (b.dataset.x === "ok") { st.f[s.e] = s.f; delete st.more[s.e]; }
     st.sheet = null; renderSheet(); renderPhone();
   });
