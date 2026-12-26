@@ -65,3 +65,8 @@
 .swb[aria-checked=true]{background:#4862EE}.swb[aria-checked=true]::after{left:19px}
 .waya button:disabled{opacity:.5;cursor:default}
 .hero .art{top:16px;height:auto}
+/* filters: chips scroll in one row, the count sits under them */
+.flt .row{flex:1;min-width:0;padding-bottom:0}.cnt2{margin-top:10px;font-size:13px;color:#5C5C5C}.stick{padding-bottom:0}
+/* colour swatches: the festival page's pill (round swatch + name) */
+.swt{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 7px;border:1.5px solid #E2DDD6;border-radius:22px;background:#fff;color:#1A1A1A;font-size:13px;font-weight:500}
+.swt i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.swt.on{border-color:#4862EE;background:#F4F5FF;color:#4862EE}
