@@ -85,3 +85,5 @@
 /* Filters sheet: the choices scroll, the button stays */
 .fs{display:flex;flex-direction:column;max-height:85%}.fs>*{flex:none}.fs .fbody{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:4px}
 .fs h4{margin-top:18px}
+/* the same filters on the creator's Choose screen */
+.cflt{flex:none;padding:0 16px 10px}.cflt .flt{margin-top:0}
