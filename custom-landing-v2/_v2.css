@@ -87,3 +87,18 @@
 .fs h4{margin-top:18px}
 /* the same filters on the creator's Choose screen */
 .cflt{flex:none;padding:0 16px 10px}.cflt .flt{margin-top:0}
+/* 28 Dec: short banner keeps the subtitle; F keeps the categories on top too */
+.hero.short p{display:block;font-size:14px;line-height:1.4;max-width:260px}.hero.short .cd{font-size:12px;line-height:1.4}
+.catbar{position:sticky;top:0;z-index:4;margin:0 -16px;padding:10px 16px;background:#fff;box-shadow:0 1px 0 #EFEAE4}.catbar .cl-ch{padding-bottom:0}
+.catbar+.side{margin-top:0}.catbar+.side .rail{top:59px;max-height:calc(min(812px,100vh - 110px) - 59px)}.catbar+.side .stick,.catbar+.solo .stick{top:59px}
+/* looks, picks, journal */
+.look.one{grid-template-columns:1fr 1fr}.look.one .big{grid-column:auto;grid-row:auto}
+.frow .nth{background:var(--nb,#0E3B57);color:var(--na,#F6A623)}
+.post{margin-top:16px;border:1px solid #ECE6DE;border-radius:18px;overflow:hidden;background:#fff}.post .pi{position:relative;aspect-ratio:16/9;background:#F7F4F0}.post img{width:100%;height:100%;object-fit:cover;object-position:top}
+.post .pi span{position:absolute;left:14px;top:14px;padding:5px 10px;border-radius:6px;background:#D9411E;color:#fff;font-size:11px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase}
+.post .pt{padding:16px 18px 18px}.post b{display:block;font-size:22px;line-height:1.25}.post small{display:block;margin-top:10px;color:#B8361A;font-size:13px;font-weight:500}
+/* the search box of the partner app's Review Products */
+.partner>.find input{height:50px;background:#fff;box-shadow:0 10px 30px rgba(25,36,56,.12);font-weight:300}.partner>.find button{height:50px}
+.line1{display:flex;justify-content:space-between;gap:10px}.line1 b{flex:none;font-weight:500;color:#4862EE}
+.grp{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:6px 0 0;font-size:14px;font-weight:500;color:#192438}.grp span{padding:3px 8px;border-radius:999px;background:#ECEFF2;color:#545A70;font-size:11px}
+.pgn{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 4px;font-size:13px;font-weight:400;color:#545A70}.pgn button{min-height:44px;padding:0 22px;border:1px solid #4862EE;border-radius:8px;background:#F1F3FE;color:#4862EE;font-size:14px;font-weight:500}
